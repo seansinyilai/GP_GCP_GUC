@@ -1,0 +1,806 @@
+﻿{
+  "_t": "EqpBase",
+  "IsModify": false,
+  "StationNO": "Main",
+  "EqpAlarmViewModel": {
+    "DataCollection": []
+  },
+  "EqpDVViewModel": {
+    "DataCollection": [
+      {
+        "Name": "LotIDStarted",
+        "ID": "1000",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotIDStarted"
+      },
+      {
+        "Name": "LotIDCompleted",
+        "ID": "1001",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotIDCompleted"
+      },
+      {
+        "Name": "LotIDAdded",
+        "ID": "1002",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotIDAdded"
+      },
+      {
+        "Name": "LotIDRemoved",
+        "ID": "1003",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotIDRemoved"
+      },
+      {
+        "Name": "InputID",
+        "ID": "1030",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "InputID"
+      },
+      {
+        "Name": "OutputID",
+        "ID": "1031",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "OutputID"
+      }
+    ]
+  },
+  "EqpECViewModel": {
+    "DataCollection": []
+  },
+  "EqpEventViewModel": {
+    "DataCollection": [
+      {
+        "Name": "PanelIn",
+        "ID": "500",
+        "Definition": "PanelIn",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelOut",
+        "ID": "501",
+        "Definition": "PanelOut",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotStart",
+        "ID": "512",
+        "Definition": "LotStart",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotCompleted",
+        "ID": "513",
+        "Definition": "LotCompleted",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotAdded",
+        "ID": "514",
+        "Definition": "LotAdded",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotRemoved",
+        "ID": "515",
+        "Definition": "LotRemoved",
+        "Trigger": ""
+      },
+      {
+        "Name": "GEM_Process_State_Changed",
+        "ID": "1001",
+        "Definition": "GEM_Process_State_Changed",
+        "Trigger": ""
+      }
+    ]
+  },
+  "EqpSVViewModel": {
+    "DataCollection": [
+      {
+        "Name": "PanelList",
+        "ID": "1700",
+        "Type": "LIST",
+        "Length": "50",
+        "Unit": "",
+        "Definition": "PanelList",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID0",
+        "ID": "1701",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID0",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID1",
+        "ID": "1702",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID1",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID2",
+        "ID": "1703",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID2",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID3",
+        "ID": "1704",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID3",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID4",
+        "ID": "1705",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID4",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID5",
+        "ID": "1706",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID5",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID6",
+        "ID": "1707",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID6",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID7",
+        "ID": "1708",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID7",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID8",
+        "ID": "1709",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID8",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID9",
+        "ID": "1710",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID9",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID10",
+        "ID": "1711",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID10",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID11",
+        "ID": "1712",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID11",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID12",
+        "ID": "1713",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID12",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID13",
+        "ID": "1714",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID13",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID14",
+        "ID": "1715",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID14",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID15",
+        "ID": "1716",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID15",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID16",
+        "ID": "1717",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID16",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID17",
+        "ID": "1718",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID17",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID18",
+        "ID": "1719",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID18",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID19",
+        "ID": "1720",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID19",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID20",
+        "ID": "1721",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID20",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID21",
+        "ID": "1722",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID21",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID22",
+        "ID": "1723",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID22",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID23",
+        "ID": "1724",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID23",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID24",
+        "ID": "1725",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID24",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID25",
+        "ID": "1726",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID25",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID26",
+        "ID": "1727",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID26",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID27",
+        "ID": "1728",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID27",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID28",
+        "ID": "1729",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID28",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID29",
+        "ID": "1730",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID29",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID30",
+        "ID": "1731",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID30",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID31",
+        "ID": "1732",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID31",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID32",
+        "ID": "1733",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID32",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID33",
+        "ID": "1734",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID33",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID34",
+        "ID": "1735",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID34",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID35",
+        "ID": "1736",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID35",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID36",
+        "ID": "1737",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID36",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID37",
+        "ID": "1738",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID37",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID38",
+        "ID": "1739",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID38",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID39",
+        "ID": "1740",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID39",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID40",
+        "ID": "1741",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID40",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID41",
+        "ID": "1742",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID41",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID42",
+        "ID": "1743",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID42",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID43",
+        "ID": "1744",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID43",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID44",
+        "ID": "1745",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID44",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID45",
+        "ID": "1746",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID45",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID46",
+        "ID": "1747",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID46",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID47",
+        "ID": "1748",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID47",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID48",
+        "ID": "1749",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID48",
+        "Trigger": ""
+      },
+      {
+        "Name": "PanelID49",
+        "ID": "1750",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "PanelID49",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotIDList",
+        "ID": "2000",
+        "Type": "LIST",
+        "Length": "25",
+        "Unit": "",
+        "Definition": "LotIDList",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID0",
+        "ID": "2001",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID0",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID1",
+        "ID": "2002",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID1",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID2",
+        "ID": "2003",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID2",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID3",
+        "ID": "2004",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID3",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID4",
+        "ID": "2005",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID4",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID5",
+        "ID": "2006",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID5",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID6",
+        "ID": "2007",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID6",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID7",
+        "ID": "2008",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID7",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID8",
+        "ID": "2009",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID8",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID9",
+        "ID": "2010",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID9",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID10",
+        "ID": "2011",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID10",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID11",
+        "ID": "2012",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID11",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID12",
+        "ID": "2013",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID12",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID13",
+        "ID": "2014",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID13",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID14",
+        "ID": "2015",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID14",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID15",
+        "ID": "2016",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID15",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID16",
+        "ID": "2017",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID16",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID17",
+        "ID": "2018",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID17",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID18",
+        "ID": "2019",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID18",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID19",
+        "ID": "2020",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID19",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID20",
+        "ID": "2021",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID20",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID21",
+        "ID": "2022",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID21",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID22",
+        "ID": "2023",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID22",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID23",
+        "ID": "2024",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID23",
+        "Trigger": ""
+      },
+      {
+        "Name": "LotID24",
+        "ID": "2025",
+        "Type": "ASCII",
+        "Length": "80",
+        "Unit": "",
+        "Definition": "LotID24",
+        "Trigger": ""
+      }
+    ]
+  }
+}

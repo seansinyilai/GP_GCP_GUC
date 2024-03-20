@@ -1,0 +1,31 @@
+//OBJTYPE: ObjType , AttrID numbers
+//   AttrID , VID(SV/DV)
+OBJTYPE: Carrier , 8
+  Capacity                   ,20001
+  CarrierIDStatus            ,20002
+  CarrierAccessingStatus     ,20003
+//ContentMap                 ,20004
+  LocationID                 ,20005
+  SlotMap                    ,20006
+  SlotMapStatus              ,20007
+  SubstrateCount             ,20008
+  Usage                      ,20009  
+  
+//OBJTYPE: PROCESSJOB , 6
+// PRJobState                 ,5001
+// PRMtlNameList              ,5002
+// PRMtlType                  ,5003
+// PRProcessStart             ,5004
+// PRRecipeMethod             ,5005
+// RecId                      ,5006
+
+//OBJTYPE: ControlJob , 5
+// CurrentPRJob               ,5001
+// ProcessingCtrlSpecs        ,5002
+// ProcessOrderMgmt           ,5003
+// StartMethod                ,5004
+// State                      ,5005
+ 
+//OBJTYPE: ReticleLoc , 2
+// ReticleID                  ,5001
+// ReticleLocationState       ,5004

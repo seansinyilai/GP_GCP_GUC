@@ -1,0 +1,147 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:GP_GCP_GUC="clr-namespace:GP_GCP_GUC">
+    <DataTemplate x:Key="TempControllerView" DataType="GP_GCP_GUC:TempController">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="2" Background="FloralWhite">
+                <Viewbox Margin="2">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                <Binding Path="ControllerName" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="1"
+                Grid.Column="0"
+                Background="AliceBlue">
+                <Viewbox Margin="2">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[TempSV], Source={StaticResource LanguagesControl}}" />
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="1"
+                Grid.Column="1"
+                Background="PaleVioletRed">
+                <Viewbox StretchDirection="DownOnly">
+                    <TextBlock
+                        Margin="4"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding TargTempValue, StringFormat={}{0}°C}" />
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="2"
+                Grid.Column="0"
+                Background="Yellow">
+                <Viewbox Margin="2">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[TempPV], Source={StaticResource LanguagesControl}}" />
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="2"
+                Grid.Column="1"
+                Background="Gold">
+                <Viewbox StretchDirection="DownOnly">
+                    <TextBlock
+                        Margin="4"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding TemperaturePVValue, StringFormat={}{0}°C}" />
+                </Viewbox>
+            </Border>
+        </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="UVControllerView" DataType="GP_GUCJ:UVController">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.ColumnSpan="2" Background="FloralWhite">
+                <Viewbox Margin="2">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                <Binding Path="ControllerName" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </Viewbox>
+            </Border>
+
+            <Border
+                Grid.Row="1"
+                Grid.Column="0"
+                Background="AliceBlue">
+                <Viewbox Margin="4" StretchDirection="DownOnly">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PowerOn], Source={StaticResource LanguagesControl}}" />
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="1"
+                Grid.Column="1"
+                Background="PaleVioletRed">
+                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                            <Binding Path="PowerOn" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+            </Border>
+            <Border
+                Grid.Row="2"
+                Grid.Column="0"
+                Background="Yellow">
+                <Viewbox Margin="4" StretchDirection="DownOnly">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EnergeSV], Source={StaticResource LanguagesControl}}" />
+                </Viewbox>
+            </Border>
+            <Border
+                Grid.Row="2"
+                Grid.Column="1"
+                Background="Gold">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Text="{Binding EnergeSV, StringFormat={}{0}%}" />
+            </Border>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

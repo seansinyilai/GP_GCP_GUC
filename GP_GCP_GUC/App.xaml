@@ -1,0 +1,55 @@
+﻿<Application
+    x:Class="GP_GCP_GUC.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:GP_GCP_GUC"
+    StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <local:CheckPopUp x:Key="CheckPopUp" />
+            <local:LanguagesControl x:Key="LanguagesControl" />
+            <local:OPInputViewModel x:Key="OPInputViewModel" />
+            <local:StaffLogIn x:Key="StaffLogIn" />
+            <local:PPSelectViewModel x:Key="PPSelectViewModel" />
+            <local:ADDLOTViewModel x:Key="ADDLOTViewModel" />
+            <local:REMOVELOTViewModel x:Key="REMOVELOTViewModel" />
+            <local:TerminalReplyViewModel x:Key="TerminalReplyViewModel" />
+            <local:GCPGUCClass x:Key="GCPGUCClass" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resource\Converters.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/shared.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Brushes_Classic.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/GPView.xaml" />
+                <!--  Brushes_Vogue.xaml  -->
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Converters.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Shared.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Button.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/CheckBox.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/RadioButton.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/ComboBox.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/ListBox.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Menu.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/ScrollBar.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Expander.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/GroupBox.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Label.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/TabControl.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/ProgressBar.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/slider.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/textbox.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/tooltip.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/treeview.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/scrollviewer.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/toolbar.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/statusbar.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/window.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/navigationwindow.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/datagrid.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/togglebutton.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Thumb.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/calendar.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/datepicker.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

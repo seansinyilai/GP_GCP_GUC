@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <OutputType>WinExe</OutputType>
+    <Platforms>AnyCPU;x86;x64</Platforms>
+    <AssemblyVersion>24.02.06.0</AssemblyVersion>
+    <FileVersion>24.02.06.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Resource\GPL.png" />
+    <None Remove="Resource\Project1.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <COMReference Include="QGACTIVEXLib">
+      <WrapperTool>tlbimp</WrapperTool>
+      <VersionMinor>0</VersionMinor>
+      <VersionMajor>1</VersionMajor>
+      <Guid>dcf453ea-d30f-47d6-a916-cfd254b85739</Guid>
+      <Lcid>0</Lcid>
+      <Isolated>false</Isolated>
+      <EmbedInteropTypes>true</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="QSACTIVEXLib">
+      <WrapperTool>tlbimp</WrapperTool>
+      <VersionMinor>0</VersionMinor>
+      <VersionMajor>1</VersionMajor>
+      <Guid>b25f3585-0060-40de-b95f-80146b9365e6</Guid>
+      <Lcid>0</Lcid>
+      <Isolated>false</Isolated>
+      <EmbedInteropTypes>true</EmbedInteropTypes>
+    </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="GPCore" Version="1.0.56" />
+    <PackageReference Include="GPMVVM" Version="23.12.9.12" />
+    <PackageReference Include="GP_SECS_GEM" Version="1.38.0" />
+    <PackageReference Include="OxyPlot.Wpf" Version="2.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Configuration.Install" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resource\GPL.png" />
+    <Resource Include="Resource\Project1.ico" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+[GCF.SubstrateLength]
+SubstrateLength = 511
+[GCF.SubstrateWidth]
+SubstrateWidth = 511
+[GCF.SubstrateThickness]
+SubstrateThickness = 0.1
+[GCF.BakeTime]
+BakeTime = 25
+[GCF.TempController1]
+SV = 50
+[GCF.TempController2]
+SV = 50
+[GCF.TempController3]
+SV = 50
+[GUCJ.ConveyorSpeed]
+ConveyorSpeed = 2
+[GUCJ.UVController1]
+UVPower = 50
+[GUCJ.UVController2]
+UVPower = 50
+[GUCJ.UVController3]
+UVPower = 50
+[GUCJ.UVController4]
+UVPower = 50

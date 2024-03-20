@@ -1,0 +1,133 @@
+﻿<UserControl
+    x:Class="GP_GCP_GUC.View.TemperatureHistoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:GPGCF_GUCJ="clr-namespace:GP_GCP_GUC"
+    xmlns:GPMVVM_VIEW="clr-namespace:GPMVVM.Views;assembly=GPMVVM"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:GP_GCP_GUC.View"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance IsDesignTimeCreatable=False,
+                                     Type=GPGCF_GUCJ:TemperatureHistory}"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <Grid TextBlock.FontSize="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="10*" />
+            <RowDefinition Height="3*" />
+        </Grid.RowDefinitions>
+        <local:TemperatureView DataContext="{Binding MachineTemperatureChartView}" />
+        <Grid Grid.Row="1" Background="{StaticResource WindowBackgroundBrush2}">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Margin="4">
+                    <Border Width="50">
+                        <TextBlock
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Text="Date:" />
+                    </Border>
+                    <DatePicker
+                        Margin="8,0,0,0"
+                        Background="White"
+                        BorderThickness="0"
+                        IsEnabled="{Binding Standby}"
+                        Text="{Binding SearchDate, Mode=TwoWay}" />
+                </DockPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Margin="4">
+                    <Border Width="50" DockPanel.Dock="Left">
+                        <TextBlock
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Text="Hour:" />
+                    </Border>
+                    <GPMVVM_VIEW:NumericTextBox
+                        Width="50"
+                        Margin="8,0,0,0"
+                        Background="White"
+                        BorderThickness="0"
+                        DockPanel.Dock="Left"
+                        IntOnly="True"
+                        IsEnabled="{Binding Standby}"
+                        Max="23"
+                        Min="0"
+                        Text="{Binding SearchStartTime}" />
+                    <Border Width="50" DockPanel.Dock="Left">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="To" />
+                    </Border>
+                    <GPMVVM_VIEW:NumericTextBox
+                        Width="50"
+                        Margin="8,0,0,0"
+                        Background="White"
+                        BorderThickness="0"
+                        DockPanel.Dock="Left"
+                        IntOnly="True"
+                        IsEnabled="{Binding Standby}"
+                        Max="23"
+                        Min="0"
+                        Text="{Binding SearchEndTime}" />
+                </DockPanel>
+            </Grid>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="4*" />
+                </Grid.ColumnDefinitions>
+                <Button
+                    Grid.Column="2"
+                    Margin="3"
+                    Background="#FF669999"
+                    Content="Default">
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="Click">
+                            <i:InvokeCommandAction Command="{Binding ButtonDefault, Mode=OneWay}" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </Button>
+                <Button
+                    Grid.Column="3"
+                    Margin="3"
+                    Background="#FF669999"
+                    IsEnabled="{Binding Standby}">
+                    <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[DataSearch], Source={StaticResource LanguagesControl}}" TextElement.FontSize="22" />
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="Click">
+                            <i:InvokeCommandAction Command="{Binding ButtonSearch, Mode=OneWay}" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </Button>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

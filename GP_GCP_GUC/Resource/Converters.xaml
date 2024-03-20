@@ -1,0 +1,20 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:GP_GCP_GUC">
+    <local:BoolNot x:Key="BoolNot" />
+    <local:BoolNotVis x:Key="BoolNotVis" />
+    <local:MultiCheckLinkStatus x:Key="MultiCheckLinkStatus" />
+    <local:MultiNonCheckLinkStatus x:Key="MultiNonCheckLinkStatus" />
+    <local:LinkStatus x:Key="LinkStatus" />
+    <local:SubSystemConvert x:Key="SubSystemConvert" />
+    <local:GetDayofDate x:Key="GetDayofDate" />
+    <!--<local:EnumConvertWithLanguage x:Key="EnumConvertWithLanguage" />-->
+    <local:CheckEnableControlMultiBinding x:Key="CheckEnableControlMultiBinding" />
+    <local:PriorityListConvert x:Key="PriorityListConvert" />
+    <local:PriorityConvert x:Key="PriorityConvert" />
+    <local:PriorityCompareConvert x:Key="PriorityCompareConvert" />
+    <PathGeometry x:Key="Arrow" Figures="M 545.71427,254.28573 A 272.85714,254.28571 0 0 1 272.85714,508.57143 272.85714,254.28571 0 0 1 0,254.28573 272.85714,254.28571 0 0 1 272.85714,0 272.85714,254.28571 0 0 1 545.71427,254.28573 Z" />
+    <local:DateTimeString x:Key="DateTimeString" />
+    <local:PLCDescriptionDescrip x:Key="PLCDescriptionDescrip" />
+</ResourceDictionary>

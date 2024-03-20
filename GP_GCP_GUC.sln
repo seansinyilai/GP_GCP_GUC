@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.32126.317
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BE5BECF1-C7A6-45C2-A10E-497DE16B6E0E}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GP_GCP_GUC", "GP_GCP_GUC\GP_GCP_GUC.csproj", "{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
+EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "GP_GCP_GUCInstall", "GP_GCP_GUCInstall\GP_GCP_GUCInstall.vdproj", "{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Debug|x86.ActiveCfg = Debug|x86
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Debug|x86.Build.0 = Debug|x86
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Release|x86.ActiveCfg = Release|x86
+		{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}.Release|x86.Build.0 = Release|x86
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Debug|Any CPU.ActiveCfg = Debug
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Debug|Any CPU.Build.0 = Debug
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Debug|x86.ActiveCfg = Debug
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Debug|x86.Build.0 = Debug
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Release|Any CPU.ActiveCfg = Release
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Release|Any CPU.Build.0 = Release
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Release|x86.ActiveCfg = Release
+		{ED210FD3-5924-416E-8EA0-41EFB38BCFD3}.Release|x86.Build.0 = Release
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {58C446BF-A4E7-43AD-9EAD-9579392C68B9}
+	EndGlobalSection
+EndGlobal
