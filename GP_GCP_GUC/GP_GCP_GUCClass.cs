@@ -921,10 +921,10 @@ namespace GP_GCP_GUC
                 {
                     return HCACKValule.Acknowledge;
                 }
-                else if (!GUCJRPLC?.LampState.DemoVal.Equals("2") ?? true)
-                {
-                    return HCACKValule.CantPerform;
-                }
+                //else if (!GUCJRPLC?.LampState.DemoVal.Equals("2") ?? true)
+                //{
+                //    return HCACKValule.CantPerform;
+                //}
                 else
                 {
                     LoadUnLoadPLC.StartCommand = true;

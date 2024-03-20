@@ -12,12 +12,12 @@ namespace GP_GCP_GUC
     /// </summary>
     public enum GUCControlPoint
     {
-        /// <summary> Auto</summary>
-        [PointInfo(Device.M, "Auto")]
-        M8600,
-        /// <summary> LightOn</summary>
-        [PointInfo(Device.M, "LightOn")]
-        M8601,
+        ///// <summary> Auto</summary>
+        //[PointInfo(Device.M, "Auto")]
+        //M8600,
+        ///// <summary> LightOn</summary>
+        //[PointInfo(Device.M, "LightOn")]
+        //M8601,
         ///// <summary> Auto</summary>
         //[PointInfo(Device.M, "Auto")]
         //M8608,

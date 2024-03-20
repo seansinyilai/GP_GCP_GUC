@@ -10,7 +10,7 @@ namespace GP_GCP_GUC
     public static class OvenDeviceDictionary
     {
         /// <summary> 烤箱裝置描述</summary>
-        public static readonly Dictionary<String, String> DeviceDictionary = new Dictionary<String, String>{
+        public static readonly Dictionary<string, string> DeviceDictionary = new Dictionary<string, string>{
             #region "畫面描述代碼設定區段"      
             { $"{TempControllers.TempController1}_{TempControllerStatusValue.SV}", "D800" },
             { $"{TempControllers.TempController1}_{TempControllerStatusValue.PV}", "D900" },

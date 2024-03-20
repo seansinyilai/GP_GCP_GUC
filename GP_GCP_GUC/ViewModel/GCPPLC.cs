@@ -1,4 +1,4 @@
-﻿using GP_GCP_GUC.Enum.GCP;
+﻿using GP_GCP_GUC;
 using GP_SECS_GEM;
 using GP_SECS_GEM.E116;
 using GPCore;
@@ -67,14 +67,14 @@ namespace GP_GCP_GUC
                 EqpProcessStateChange(EPTState.Blocked, EPTTaskType.NoTask, "", EPTBlockedReason.SafetyThreshold, "");
             }
         }
-        /// <summary> 加熱狀態</summary>
-        public GPPLCValueInfo WarmUpState
-        {
-            get
-            {
-                return GPPLCInfoList.Find(o => o.Point.Equals(StatusPoint.D8608.ToString()));
-            }
-        }
+        ///// <summary> 加熱狀態</summary>
+        //public GPPLCValueInfo WarmUpState
+        //{
+        //    get
+        //    {
+        //        return GPPLCInfoList.Find(o => o.Point.Equals(StatusPoint.D8608.ToString()));
+        //    }
+        //}
         /// <summary> 全版彈跳視窗繫結</summary>
         public CheckPopUp CheckPopUp
         {
@@ -373,7 +373,7 @@ namespace GP_GCP_GUC
                             switch (p.Description)
                             {
                                 case "PCLink":
-                                    GPServiceClien.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] { "M8700" }, new string[1] { "0" });
+                                    //GPServiceClien.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] { "M8700" }, new string[1] { "0" });
                                     NotifyPropertyChanged(nameof(PCLink));
                                     break;
                             }

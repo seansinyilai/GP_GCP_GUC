@@ -65,22 +65,22 @@ namespace GP_GCP_GUC
                 return GPPLCInfoList.Find(o => o.Description.Equals("PCBMoveStop"));
             }
         }
-        /// <summary> 輸送速度</summary>
-        public GPPLCValueInfo ConveyorSpeed
-        {
-            get
-            {
-                return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8600.ToString()));
-            }
-        }
-        /// <summary> 點燈狀態</summary>
-        public GPPLCValueInfo LampState
-        {
-            get
-            {
-                return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8601.ToString()));
-            }
-        }
+        ///// <summary> 輸送速度</summary>
+        //public GPPLCValueInfo ConveyorSpeed
+        //{
+        //    get
+        //    {
+        //        return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8600.ToString()));
+        //    }
+        //}
+        ///// <summary> 點燈狀態</summary>
+        //public GPPLCValueInfo LampState
+        //{
+        //    get
+        //    {
+        //        return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8601.ToString()));
+        //    }
+        //}
 
         /// <summary> 點燈啟動</summary>
         public GPPLCValueInfo LightOn

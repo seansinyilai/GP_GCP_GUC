@@ -5,8 +5,8 @@
     <LangVersion>latest</LangVersion>
     <OutputType>WinExe</OutputType>
     <Platforms>AnyCPU;x86;x64</Platforms>
-    <AssemblyVersion>24.02.06.0</AssemblyVersion>
-    <FileVersion>24.02.06.0</FileVersion>
+    <AssemblyVersion>24.03.20.0</AssemblyVersion>
+    <FileVersion>24.03.20.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Resource\GPL.png" />
@@ -33,7 +33,6 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="GPCore" Version="1.0.56" />
     <PackageReference Include="GPMVVM" Version="23.12.9.12" />
     <PackageReference Include="GP_SECS_GEM" Version="1.38.0" />
     <PackageReference Include="OxyPlot.Wpf" Version="2.1.2" />

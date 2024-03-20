@@ -9,10 +9,10 @@ namespace GP_GCP_GUC
 {
     public enum GUCStatusPoint
     {
-        [PointInfo(Device.D, "UVConveyorSpeedSV", LoggedActionPoint = "TRUE", Operator = Operator.DivisionC, OperatorA = "100")]
-        [SECSSV]
-        D8600,
-        [PointInfo(Device.D, "LampState")]
-        D8601,
+        //[PointInfo(Device.D, "UVConveyorSpeedSV", LoggedActionPoint = "TRUE", Operator = Operator.DivisionC, OperatorA = "100")]
+        //[SECSSV]
+        //D8600,
+        //[PointInfo(Device.D, "LampState")]
+        //D8601,
     }
 }

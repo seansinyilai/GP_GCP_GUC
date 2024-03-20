@@ -38,12 +38,12 @@ namespace GP_GCP_GUC
         //D820,
         [PointInfo(Device.D, "GCP_StepTime", Operator = Operator.DivisionC, OperatorA = "10")]
         D820,
-        //[PointInfo(Device.D, "GCP.TempController1.SV", Operator = Operator.DivisionC, OperatorA = "10")]
-        //D800,
-        //[PointInfo(Device.D, "GCP.TempController2.SV", Operator = Operator.DivisionC, OperatorA = "10")]
-        //D801,
-        //[PointInfo(Device.D, "GCP.TempController3.SV", Operator = Operator.DivisionC, OperatorA = "10")]
-        //D802,
+        [PointInfo(Device.D, "GCP.TempController1.SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D800,
+        [PointInfo(Device.D, "GCP.TempController2.SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D801,
+        [PointInfo(Device.D, "GCP.TempController3.SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D802,
         //[PointInfo(Device.D, "GCP.TempController4.SV", Operator = Operator.DivisionC, OperatorA = "10")]
         //D803,
         //[PointInfo(Device.D, "GCP.TempController5.SV", Operator = Operator.DivisionC, OperatorA = "10")]
