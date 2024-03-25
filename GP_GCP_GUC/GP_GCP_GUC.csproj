@@ -44,4 +44,7 @@
     <Resource Include="Resource\GPL.png" />
     <Resource Include="Resource\Project1.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Document\ITRIinit\ProcessJob\" />
+  </ItemGroup>
 </Project>

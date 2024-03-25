@@ -1544,7 +1544,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 暫定PLC連線資訊</summary>
-        void IGPServiceCallback.StatusBack(String PLCInfo, bool val)
+        void IGPServiceCallback.StatusBack(string PLCInfo, bool val)
         {
             try
             {

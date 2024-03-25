@@ -62,7 +62,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> 回饋警報狀態 </summary>
-        public IEnumerable<String> AlarmList
+        public IEnumerable<string> AlarmList
         {
             get
             {

@@ -14,5 +14,9 @@ namespace GP_GCP_GUC
         //D8600,
         //[PointInfo(Device.D, "LampState")]
         //D8601,
+        [PointInfo(Device.D, "UV_LampState")]
+        M530,
+        [PointInfo(Device.D, "UV_MachineState")]
+        M630,
     }
 }

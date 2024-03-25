@@ -200,13 +200,19 @@ namespace GP_GCP_GUC
                     };
                     Tmp.ValChanged += o =>
                     {
-                        if ((Tmp.LoggedActionPoint ?? String.Empty).Equals("TRUE") && PLCConnect.Equals(true))
+                        var ii = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, o.Description, Convert.ToDouble(o.DemoVal));
+                        if (ii != null && !ii.Equals(0))
+                        {
+                            Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {o.Description}, Code = {ii}");
+                        }
+
+                        if ((Tmp.LoggedActionPoint ?? string.Empty).Equals("TRUE") && PLCConnect.Equals(true))
                         {
                             MachineRecordRecord = true;
                         }
                         if (Tmp.Description.Equals("WarmUpState"))
                         {
-                            SECSTool.GEM.GemSVDataUpdateNew(base.EqpBase.EqpSVViewModel, "GCF_WarmUpState", Tmp.DemoVal);
+                            var i = SECSTool.GEM.GemSVDataUpdateNew(base.EqpBase.EqpSVViewModel, "GCF_WarmUpState", Tmp.DemoVal);
                             switch (Tmp.DemoVal)
                             {
                                 case "0":
@@ -227,7 +233,7 @@ namespace GP_GCP_GUC
                         }
                         else if (o.Description.Equals("SubstrateThickness") || o.Description.Equals("SubstrateLength") || o.Description.Equals("SubstrateWidth"))
                         {
-                            int? tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{base.PLCStation}_{o.Description}", Convert.ToDouble(o.DemoVal));
+                            var tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{base.PLCStation}_{o.Description}", Convert.ToDouble(o.DemoVal));
                             if (tmp != null && !tmp.Equals(0))
                             {
                                 Log.Logger.Warning($"StatusPoint UpdateSV Error, Name = {o.Description}, Code = {tmp}");

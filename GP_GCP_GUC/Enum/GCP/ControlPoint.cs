@@ -12,9 +12,6 @@ namespace GP_GCP_GUC
         /// <summary> PCLink</summary>
         [PointInfo(Device.M, "PCLink")]
         M130,
-        /// <summary> LotManagementEnabled</summary>
-        [PointInfo(Device.M, "LotManagementEnabled")]
-        M5010,
         ///// <summary> FrameUp</summary>
         //[PointInfo(Device.M, "FrameUp")]
         //M8600,

@@ -149,7 +149,7 @@ namespace GP_GCP_GUC
                     {
                         Tmp.ValChanged += o =>
                         {
-                            int? tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{PLCStation}_{o.Description}", Convert.ToDouble(o.DemoVal));
+                            var tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{PLCStation}_{o.Description}", Convert.ToDouble(o.DemoVal));
                             if (tmp != null && !tmp.Equals(0))
                             {
                                 Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {o.Description }, Code = {tmp}");
@@ -159,11 +159,18 @@ namespace GP_GCP_GUC
                     }
                     Tmp.ValChanged += o =>
                     {
-                        if ((Tmp.LoggedActionPoint ?? String.Empty).Equals("TRUE") && PLCConnect.Equals(true))
+                        if ((Tmp.LoggedActionPoint ?? string.Empty).Equals("TRUE") && PLCConnect.Equals(true))
                         {
                             MachineRecordRecord = true;
                         }
-                       
+
+                        var tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{PLCStation}_{o.Description}", Convert.ToDouble(o.DemoVal));
+                        if (tmp != null && !tmp.Equals(0))
+                        {
+                            Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {o.Description}, Code = {tmp}");
+                        }
+                        MachineRecordRecord = true;
+
                         if (Tmp.Description.Equals("LampState"))
                         {
                             SECSTool.GEM.GemSVDataUpdateNew(base.EqpBase.EqpSVViewModel, "GUCJR_LampState", Tmp.DemoVal);

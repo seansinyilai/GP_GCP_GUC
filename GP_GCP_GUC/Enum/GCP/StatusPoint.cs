@@ -24,5 +24,8 @@ namespace GP_GCP_GUC
         //D8609,
         [PointInfo(Device.D, "ProcessState")]
         D740,
+        /// <summary> LotManagementEnabled</summary>
+        [PointInfo(Device.M, "LotManagementEnabled")]
+        M5010,
     }
 }
