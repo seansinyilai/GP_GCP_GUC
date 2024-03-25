@@ -24,6 +24,5 @@ namespace GP_GCP_GUC
         //D8609,
         [PointInfo(Device.D, "ProcessState")]
         D740,
-        //59600//59610//6 words
     }
 }

@@ -2,65 +2,17 @@
 // CCODE: [command code name], command Code(CCODE), process parameter number , Comment
 //  PParmName, Type, Min.Value, Max.Value, Comment
 
-CCODE: [GUCF_UVController1_UVPower], 101, 1 , Comment 1
- UVPower, INT_4,      20,        100,
-
-CCODE: [GUCF_UVController2_UVPower], 102, 1 , Comment 1
- UVPower, INT_4,      20,        100,
-
-CCODE: [GUCF_UVController3_UVPower], 103, 1 , Comment 1
- UVPower, INT_4,      20,        100,
-
-CCODE: [GUCF_UVController4_UVPower], 104, 1 , Comment 1
- UVPower, INT_4,      20,        100,
-
-CCODE: [GUCF_UVController1_PowerOn], 105, 1 , Comment 1
- IsUse, BOOLEAN,    False, True,
-
-CCODE: [GUCF_UVController2_PowerOn], 106, 1 , Comment 1
- IsUse, BOOLEAN,    False, True,
-
-CCODE: [GUCF_UVController3_PowerOn], 107, 1 , Comment 1
- IsUse, BOOLEAN,   False, True,
-
-CCODE: [GUCF_UVController4_PowerOn], 108, 1 , Comment 1
- IsUse, BOOLEAN,    False, True,
- 
-CCODE: [GUCF_ConveyorSpeed], 109, 1 , Comment 1
- ConveyorSpeed, FT_4,      0,        6,
-
-CCODE: [GCP_StepTime], 200, 1 , Comment 1
- SV, INT_4,      1,        999,
-
-CCODE: [GCP_TempController1_SV], 201, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController2_SV], 202, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController3_SV], 203, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController4_SV], 204, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController5_SV], 205, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController6_SV], 206, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController7_SV], 207, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController8_SV], 208, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController9_SV], 209, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController10_SV], 210, 1 , Comment 1
- SV, FT_4,      30,        150,
-
-CCODE: [GCP_TempController11_SV], 211, 1 , Comment 1
- SV, FT_4,      30,        150,
+CCODE: [TempController], 101, 13 , Comment 1
+ GCP1_TempController1_SV, FT_4,      20,        999,
+ GCP1_TempController2_SV, FT_4,      20,        999,
+ GCP1_TempController3_SV, FT_4,      20,        999,
+ StepTimeSet, FT_4,      1,        60,
+ UVController1_PowerOn, FT_4,      0,        1,
+ UVController1_UVPower, FT_4,      20,        100,
+ UVController2_PowerOn, FT_4,      0,        1,
+ UVController2_UVPower, FT_4,      20,        100,
+ UVController3_PowerOn, FT_4,      0,        1,
+ UVController3_UVPower, FT_4,      20,        100,
+ UVController4_PowerOn, FT_4,      0,        1,
+ UVController4_UVPower, FT_4,      20,        100,
+ UVSpeed, FT_4,      1,        5,

@@ -1,8 +1,1 @@
 //Name,ID,Type,Length,Unit,Definition
-Name,ID,Type,Length,Unit,Definition
-LotIDStarted,1000,ASCII,80,,LotIDStarted
-LotIDCompleted,1001,ASCII,80,,LotIDCompleted
-LotIDAdded,1002,ASCII,80,,LotIDAdded
-LotIDRemoved,1003,ASCII,80,,LotIDRemoved
-InputID,1030,ASCII,80,,InputID
-OutputID,1031,ASCII,80,,OutputID

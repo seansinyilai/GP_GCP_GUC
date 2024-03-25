@@ -531,7 +531,7 @@ namespace GP_GCP_GUC
             {
                 try
                 {
-                    if (Point.Description != null && Point.Description != String.Empty)
+                    if (Point.Description != null && Point.Description != string.Empty)
                     {
                         GPPLCValueInfo Tmp = GPPLCInfoList.First(o => o.Description == Point.Description);
                         Tmp.Val = Value;
