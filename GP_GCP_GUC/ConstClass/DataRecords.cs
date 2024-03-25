@@ -106,9 +106,9 @@ namespace GP_GCP_GUC
         /// <summary> 紀錄Alarm資料 </summary>
         /// <param name="Alid">Alarm ID</param>
         /// <param name="Status"> Alarm狀態</param>
-        public static void AlarmRecord(String Alid, Boolean Status)
+        public static void AlarmRecord(string Alid, bool Status)
         {
-            var T = new AlarmRecord(Alid, Status, String.Empty);
+            var T = new AlarmRecord(Alid, Status, string.Empty);
             DBConnect.InsertData("GCP_GUC", "AlarmRecord", T);
             if (int.TryParse(Alid.Substring(0, 1), out int Tmp))
                 OutputAlarmDataToCsv(((PLCStation)(Tmp - 1)), T);

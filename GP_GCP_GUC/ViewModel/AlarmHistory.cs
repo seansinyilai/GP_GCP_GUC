@@ -35,9 +35,9 @@ namespace GP_GCP_GUC
         /// <summary> LayOut</summary>
         public ICommand ButtonLayOut { get; set; }
         /// <summary> 判斷是否正在查詢資料</summary>
-        public Boolean _Standby;
+        public bool _Standby;
         /// <summary> 判斷是否正在查詢資料</summary>
-        public Boolean Standby
+        public bool Standby
         {
             get
             {

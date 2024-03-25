@@ -27,10 +27,10 @@ namespace GP_GCP_GUC
         protected GPPLCGate GPServiceClien;
 
         /// <summary> 確認與PLC連線狀態</summary>
-        private Boolean _PLCConnect;
+        private bool _PLCConnect;
 
         /// <summary> 確認與PLC連線狀態</summary>
-        public Boolean PLCConnect
+        public bool PLCConnect
         {
             get { return _PLCConnect; }
             set
@@ -46,7 +46,7 @@ namespace GP_GCP_GUC
             get;
         }
         /// <summary> 回饋警報狀態 </summary>
-        public Boolean AlarmState
+        public bool AlarmState
         {
             get
             {
@@ -70,10 +70,10 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 與PLC連線心跳數值</summary>
-        private Boolean _PLCConnectSignal;
+        private bool _PLCConnectSignal;
 
         /// <summary> 與PLC連線心跳數值</summary>
-        public Boolean PLCConnectSignal
+        public bool PLCConnectSignal
         {
             get { return _PLCConnectSignal; }
             set
@@ -86,7 +86,7 @@ namespace GP_GCP_GUC
         /// <summary> 目前的 機器配方參數 </summary>
         public MachineRecord CurrentMachineRecord;
         /// <summary> 目前參數是否有異動 </summary>
-        public Boolean MachineRecordRecord;
+        public bool MachineRecordRecord;
         /// <summary> GP PLC Info</summary>
         public List<GPPLCValueInfo> GPPLCInfoList { get; private set; }
 

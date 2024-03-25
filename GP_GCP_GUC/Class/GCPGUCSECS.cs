@@ -709,7 +709,7 @@ namespace GP_GCP_GUC
         /// <summary> S16F27 Process Job Command Request</summary>
         public override E94ControlJobCommandAck E94ControlJobCommandAckReq(E94ControlJobCommand e94Commamd)
         {
-            Boolean ACKA = false;
+            bool ACKA = false;
             switch (e94Commamd.CTLJOBCMD)
             {
                 case CTLJOBCMD.Start:
@@ -741,21 +741,21 @@ namespace GP_GCP_GUC
             return new E94ControlJobCommandAck(ACKA);
         }
         /// <summary> Host下達ControlJob Command(Start)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdStart;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdStart;
         /// <summary> Host下達ControlJob Command(Pause)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdPause;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdPause;
         /// <summary> Host下達ControlJob Command(Resume)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdResume;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdResume;
         /// <summary> Host下達ControlJob Command(Cancel)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdCancel;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdCancel;
         /// <summary> Host下達ControlJob Command(Deselect)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdDeselect;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdDeselect;
         /// <summary> Host下達ControlJob Command(Stop)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdStop;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdStop;
         /// <summary> Host下達ControlJob Command(Abort)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdAbort;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdAbort;
         /// <summary> Host下達ControlJob Command(HOQ)</summary>
-        public Func<E94ControlJobCommand, Boolean> ControlJobCmdHOQ;
+        public Func<E94ControlJobCommand, bool> ControlJobCmdHOQ;
         #endregion "E94補充"
     }
 }

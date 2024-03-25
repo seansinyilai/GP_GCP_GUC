@@ -174,10 +174,10 @@ namespace GP_GCP_GUC
         private Timer Checker;
 
         /// <summary> 確認與WCF連線狀態</summary>
-        private Boolean _WCFConnect = false;
+        private bool _WCFConnect = false;
 
         /// <summary> 確認與WCF連線狀態</summary>
-        public Boolean WCFConnect
+        public bool WCFConnect
         {
             get { return _WCFConnect; }
             set
@@ -1128,12 +1128,12 @@ namespace GP_GCP_GUC
                             {
                                 var CompositePointError
                                 = plc.GPPLCInfoList.Where(o => o.Device.Equals(Device.CAL) && o.Operator.Equals(Operator.Composite)
-                                    && (plc.GPPLCInfoList.Where(t => t.Point.Equals(o.OperandA) && t.Description.Equals(String.Empty)).Count() > 0
-                                    || plc.GPPLCInfoList.Where(t => t.Point.Equals(o.OperandB) && t.Description.Equals(String.Empty)).Count() > 0)
+                                    && (plc.GPPLCInfoList.Where(t => t.Point.Equals(o.OperandA) && t.Description.Equals(string.Empty)).Count() > 0
+                                    || plc.GPPLCInfoList.Where(t => t.Point.Equals(o.OperandB) && t.Description.Equals(string.Empty)).Count() > 0)
                                 );
                                 if (CompositePointError.Count() < 1)
                                 {
-                                    await GPPLCGate.GPServiceClient.Initial2_2Async(Provider.Mitsubishi, "", ((int)plc.PLCStation).ToString(), plc.GPPLCInfoList.Where(o => o.Description != null && o.Description != String.Empty).ToArray());
+                                    await GPPLCGate.GPServiceClient.Initial2_2Async(Provider.Mitsubishi, "", ((int)plc.PLCStation).ToString(), plc.GPPLCInfoList.Where(o => o.Description != null && o.Description != string.Empty).ToArray());
                                 }
                                 else
                                 {

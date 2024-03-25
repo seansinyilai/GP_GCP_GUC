@@ -193,7 +193,7 @@ namespace GP_GCP_GUC
         /// 確認Recipe內容正確
         /// </summary>
         /// <returns></returns>
-        public Boolean CheckRecipeCCAmount(int amount)
+        public bool CheckRecipeCCAmount(int amount)
         {
             //if (ProcessProgramItems.Count.Equals(12))
             if (ProcessProgramItems.Count.Equals(amount))
@@ -216,7 +216,7 @@ namespace GP_GCP_GUC
         /// <summary>
         /// CCode
         /// </summary>
-        public String CCode { get; set; }
+        public string CCode { get; set; }
         public List<ProcessProgramItemParameter> ProcessProgramItemParameters { get; set; }
         /// <summary> 設定最大最小值 </summary>
         public void SetValueMinMax()
@@ -226,8 +226,8 @@ namespace GP_GCP_GUC
                 {
                     try
                     {
-                        String min = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Min;
-                        String max = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Max;
+                        string min = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Min;
+                        string max = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Max;
                         //String comment = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(Ccode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Comment;
                         par.SetValueMinMax(min, max);
                         //par.SetComment(comment)
@@ -240,7 +240,7 @@ namespace GP_GCP_GUC
                 );
         }
         /// <summary> ProcessProgram 各Item資料</summary>
-        public ProcessProgramItem(String ccode)
+        public ProcessProgramItem(string ccode)
         {
             CCode = ccode;
             ProcessProgramItemParameters = new List<ProcessProgramItemParameter>();
@@ -258,14 +258,14 @@ namespace GP_GCP_GUC
     public class ProcessProgramItemParameter : INotifyPropertyChanged
     {
         /// <summary> ProcessProgram 各Item資料</summary>
-        public ProcessProgramItemParameter(String pParamName, SECSMObject value)
+        public ProcessProgramItemParameter(string pParamName, SECSMObject value)
         {
             PParamName = pParamName;
             Value = value;
         }
-        private String _PParamName;
+        private string _PParamName;
         /// <summary> PParamName</summary>
-        public String PParamName
+        public string PParamName
         {
             set
             {
@@ -321,14 +321,14 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> ValueMin </summary>
-        private String _ValueMin;
+        private string _ValueMin;
         /// <summary> ValueMax </summary>
-        private String _ValueMax;
+        private string _ValueMax;
         /// <summary> Comment </summary>
-        private String _Comment;
+        private string _Comment;
         /// <summary> 設定最大值最小值</summary>
         /// <param name="MinV"></param>
-        public void SetValueMinMax(String MinV, String MaxV)
+        public void SetValueMinMax(string MinV, string MaxV)
         {
             if (_ValueMin == null || _ValueMax == null || !_ValueMin.Equals(MinV) || !_ValueMax.Equals(MaxV))
             {
@@ -339,20 +339,20 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 設定comment</summary>
-        public void SetComment(String comment)
+        public void SetComment(string comment)
         {
             _Comment = comment;
         }
         /// <summary> 拉霸每格設定值</summary>
-        public String TickFrequency { get { return GetTickFrequency(); } }
+        public string TickFrequency { get { return GetTickFrequency(); } }
         /// <summary> Get Min </summary>
-        public String Min { get { return _ValueMin; } }
+        public string Min { get { return _ValueMin; } }
         /// <summary> Get Min </summary>
         public bool IsInt { get { return GetIsInt(); } }
         /// <summary> Get Max </summary>
-        public String Max { get { return _ValueMax; } }
+        public string Max { get { return _ValueMax; } }
         /// <summary> 對應參數的註解</summary>
-        public String Comment { get { return _Comment; } }
+        public string Comment { get { return _Comment; } }
         /// <summary>
         /// 拉霸每格設定值
         /// </summary>
@@ -372,7 +372,7 @@ namespace GP_GCP_GUC
         /// <returns></returns>
         public bool GetIsInt()
         {
-            string Tmp = String.Empty;
+            string Tmp = string.Empty;
             if (Value.ObjectType.Equals(QSACTIVEXLib.SECSII_DATA_TYPE.FT_4_TYPE))
                 return false;
             else

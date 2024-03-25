@@ -13,7 +13,7 @@ namespace GP_GCP_GUC
 {
     public class CheckPopUp : INotifyPropertyChanged, IDialogService
     {
-        public async Task<bool> Show(string msg, Boolean support_cancel)
+        public async Task<bool> Show(string msg, bool support_cancel)
         {
             if (support_cancel == false)
             {

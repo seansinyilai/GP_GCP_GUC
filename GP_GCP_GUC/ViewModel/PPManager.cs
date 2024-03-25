@@ -27,7 +27,7 @@ namespace GP_GCP_GUC
             CheckPopUp = Application.Current.FindResource("CheckPopUp") as CheckPopUp;
         }
         /// <summary> 判斷是否儲存或是其他動作</summary>
-        public override Boolean BeforeSaveData()
+        public override bool BeforeSaveData()
         {
             if ((base.DataCollection.GroupBy(o => o.ProcessProgramName).Count() != base.DataCollection.Count()))
             {

@@ -127,7 +127,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 確認PC可控</summary>
-        public Boolean PCLink
+        public bool PCLink
         {
             get
             {
@@ -152,9 +152,9 @@ namespace GP_GCP_GUC
                 return result;
             }
         }
-        private Boolean _StartCommand = false;
+        private bool _StartCommand = false;
         /// <summary> 是否接受啟動命令</summary>
-        public Boolean StartCommand
+        public bool StartCommand
         {
             get => _StartCommand;
             set
@@ -413,7 +413,7 @@ namespace GP_GCP_GUC
         private void InitialTemperatureController()
         {
             //foreach (TempControllers tempController in Enum.GetValues(typeof(TempControllers)))
-            for (TempControllers tempController = GP_GCP_GUC.TempControllers.TempController1; tempController <= GP_GCP_GUC.TempControllers.TempController11; tempController++)
+            for (TempControllers tempController = GP_GCP_GUC.TempControllers.TempController1; tempController <= GP_GCP_GUC.TempControllers.TempController3; tempController++)
             {
                 var Tmp = new GPPLCValueInfo()
                 {

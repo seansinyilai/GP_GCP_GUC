@@ -137,7 +137,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 輸入資料完整性</summary>
-        public Boolean EnterComplete
+        public bool EnterComplete
         {
             get
             {

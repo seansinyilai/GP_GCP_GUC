@@ -10,7 +10,7 @@ namespace GP_GCP_GUC
     /// <summary> 全版確認框框服務</summary>
     public interface IDialogService
     {
-        Task<bool> Show(string msg, Boolean support_cancel);
+        Task<bool> Show(string msg, bool support_cancel);
 
         Task Show(string msg, TimeSpan delay);
     }
