@@ -92,16 +92,16 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 點燈關閉</summary>
-        public String LightOff
-        {
-            get
-            {
-                if (LightOn.Val.Equals("1"))
-                    return "0";
-                else
-                    return "1";
-            }
-        }
+        //public String LightOff
+        //{
+        //    get
+        //    {
+        //        if (LightOn.Val.Equals("1"))
+        //            return "0";
+        //        else
+        //            return "1";
+        //    }
+        //}
         #endregion "Property Define"
         #region "Initial"
         private static readonly Type DefaultSP = typeof(GUCStatusPoint);
@@ -296,7 +296,7 @@ namespace GP_GCP_GUC
                                 switch (p.Description)
                                 {
                                     case "LightOn":
-                                        NotifyPropertyChanged(nameof(LightOff));
+                                        //NotifyPropertyChanged(nameof(LightOff));
                                         break;
                                     default:
                                         break;
@@ -312,7 +312,7 @@ namespace GP_GCP_GUC
                             switch (p.Description)
                             {
                                 case "LightOn":
-                                    NotifyPropertyChanged(nameof(LightOff));
+                                    //NotifyPropertyChanged(nameof(LightOff));
                                     break;
                                 default:
                                     break;
