@@ -22,6 +22,8 @@ using GPCore.ProcessProgram;
 using GPCore.GPPLCServices;
 using GPCore.PLCConnect;
 using System.Diagnostics;
+using GPCore.Helpers;
+using GPCore.AbandonClass;
 
 namespace GP_GCP_GUC
 {

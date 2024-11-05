@@ -3,6 +3,7 @@ using GP_SECS_GEM;
 using GP_SECS_GEM.E116;
 using GPCore;
 using GPCore.Alarm;
+using GPCore.Helpers;
 using GPCore.PLCConnect;
 using GPCore.ProcessProgram;
 using MongodbConnect;

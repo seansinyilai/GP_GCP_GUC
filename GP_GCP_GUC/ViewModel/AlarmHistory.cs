@@ -281,17 +281,15 @@ namespace GP_GCP_GUC
             Standby = false;
             Task.Factory.StartNew(() =>
             {
-
-
                 String FileName = "Alarm";
                 if (FileName == "")
                     FileName = DateTime.Now.ToString("yyyyMMdd");
-                String strFilePath = $@"D:\LayoutCSV"; //\{PLCType.ToString()}
+                String strFilePath = $@"C:\LayoutCSV"; //\{PLCType.ToString()}
                 if (!Directory.Exists(strFilePath))
                 {
                     Directory.CreateDirectory(strFilePath);
                 }
-                strFilePath = $@"D:\LayoutCSV\{FileName}.csv"; //\{PLCType.ToString()}
+                strFilePath = $@"C:\LayoutCSV\{FileName}.csv"; //\{PLCType.ToString()}
                 if (File.Exists(strFilePath))
                 {
                     //刪除檔案
@@ -301,7 +299,6 @@ namespace GP_GCP_GUC
                 {
                     using (StreamWriter sw = new StreamWriter(strFilePath))
                     {
-
                         sw.Write("ALID,");
                         sw.Write("Time,");
                         sw.Write("Status,");
@@ -342,7 +339,7 @@ namespace GP_GCP_GUC
            }
        });
             });
-            string myPath = @"D:\LayoutCSV";
+            string myPath = @"C:\LayoutCSV";
             System.Diagnostics.Process prc = new System.Diagnostics.Process();
             prc.StartInfo.FileName = myPath;
             prc.Start();

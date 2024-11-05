@@ -1,4 +1,5 @@
 ﻿using GPCore;
+using GPCore.AbandonClass;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Legends;
