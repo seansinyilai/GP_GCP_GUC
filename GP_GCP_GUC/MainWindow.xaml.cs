@@ -46,7 +46,7 @@ namespace GP_GCP_GUC
         {
             try
             {
-                string myPath = @"D:\Layout\ProductData";
+                string myPath = @"C:\Layout\ProductData";
                 System.Diagnostics.Process prc = new System.Diagnostics.Process();
                 prc.StartInfo.FileName = myPath;
                 prc.Start();
@@ -58,7 +58,7 @@ namespace GP_GCP_GUC
         {
             try
             {
-                string myPath = @"D:\Layout\MachineRecord";
+                string myPath = @"C:\Layout\MachineRecord";
                 System.Diagnostics.Process prc = new System.Diagnostics.Process();
                 prc.StartInfo.FileName = myPath;
                 prc.Start();
@@ -70,7 +70,7 @@ namespace GP_GCP_GUC
         {
             try
             {
-                string myPath = @"D:\Layout\Alarm";
+                string myPath = @"C:\Layout\Alarm";
                 System.Diagnostics.Process prc = new System.Diagnostics.Process();
                 prc.StartInfo.FileName = myPath;
                 prc.Start();
@@ -82,7 +82,7 @@ namespace GP_GCP_GUC
         {
             try
             {
-                string myPath = @"D:\Layout\TemperatureRecord";
+                string myPath = @"C:\Layout\TemperatureRecord";
                 System.Diagnostics.Process prc = new System.Diagnostics.Process();
                 prc.StartInfo.FileName = myPath;
                 prc.Start();

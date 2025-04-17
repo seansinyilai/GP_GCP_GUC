@@ -189,12 +189,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_B24ADB0713D74B13AFA22C92A070A104"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_B4D3A33153C1490C9752F7A5980E41A0"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -265,6 +259,12 @@
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
+        "Entry"
+        {
+        "MsmKey" = "8:_EEBE2065A81D412096152FBC62C98820"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
     }
     "Configurations"
     {
@@ -327,17 +327,17 @@
     {
         "CustomAction"
         {
-            "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_2CF40BAA5B084F0E88A296BC00ED133B"
+            "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_1BCACFF396874FA2A4B4F4FA707F590A"
             {
             "Name" = "8:主要輸出 from GP_GCP_GUC (Active)"
             "Condition" = "8:"
-            "Object" = "8:_B24ADB0713D74B13AFA22C92A070A104"
+            "Object" = "8:_EEBE2065A81D412096152FBC62C98820"
             "FileType" = "3:2"
             "InstallAction" = "3:1"
             "Arguments" = "8:"
             "EntryPoint" = "8:"
             "Sequence" = "3:1"
-            "Identifier" = "8:_B6C49105_CB0C_43C8_B07B_4306B50DD694"
+            "Identifier" = "8:_8A428CE1_1788_4E72_9EA0_99D0B1DEAD2B"
             "InstallerClass" = "11:TRUE"
             "CustomActionData" = "8:/CON=[CON]"
             }
@@ -1341,7 +1341,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:GP_GCP_GUCInstall"
         "ProductCode" = "8:{A575480D-81BA-4D27-B65F-50C9B58EDAC9}"
-        "PackageCode" = "8:{C79C1988-E7BE-4D64-BE2B-665B0672E466}"
+        "PackageCode" = "8:{37790EF1-07D3-4A2C-99DE-DD470EDE8103}"
         "UpgradeCode" = "8:{EE8B614B-6FF5-45BB-BC6C-49B9DECEF9B1}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1461,7 +1461,7 @@
         }
         "Shortcut"
         {
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_14D9E6954A5345F29124BC4C3A5B7A76"
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_67B9194CDF204ABB9F1CFD9812443CBE"
             {
             "Name" = "8:GP_GCP_GUC"
             "Arguments" = "8:"
@@ -1469,13 +1469,13 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_B24ADB0713D74B13AFA22C92A070A104"
+            "Target" = "8:_EEBE2065A81D412096152FBC62C98820"
             "Folder" = "8:_65988ECAE1D349608F269D362B95BCDA"
             "WorkingFolder" = "8:_FEB96CB2E70942068330717342B56DDC"
             "Icon" = "8:_4CA729EDCA8A44B281328B1D9E8EBEE8"
             "Feature" = "8:"
             }
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_C83FCE31DA734D40A371E1D71AC06B18"
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_D45CB89A13CD43EEBFD1DB5BF972F850"
             {
             "Name" = "8:GP_GCP_GUC"
             "Arguments" = "8:"
@@ -1483,7 +1483,7 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_B24ADB0713D74B13AFA22C92A070A104"
+            "Target" = "8:_EEBE2065A81D412096152FBC62C98820"
             "Folder" = "8:_1D70134422F349AA983A1817D29D481C"
             "WorkingFolder" = "8:_FEB96CB2E70942068330717342B56DDC"
             "Icon" = "8:_4CA729EDCA8A44B281328B1D9E8EBEE8"
@@ -2014,7 +2014,7 @@
         }
         "ProjectOutput"
         {
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_30D24BC15C9543B88E24EFA298FBF789"
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_085F279F929742789CF371F43932C2CC"
             {
             "SourcePath" = "8:"
             "TargetName" = "8:"
@@ -2042,91 +2042,7 @@
                 {
                 }
             }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_35A8E8EEBB6C4956A8DDFB8E76964666"
-            {
-            "SourcePath" = "8:"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:ContentFiles"
-            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
-            "ShowKeyOutput" = "11:TRUE"
-                "ExcludeFilters"
-                {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_6684A0ECFE164C2386698DE8FB458E9C"
-            {
-            "SourcePath" = "8:"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:PublishItems"
-            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
-            "ShowKeyOutput" = "11:TRUE"
-                "ExcludeFilters"
-                {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_B24ADB0713D74B13AFA22C92A070A104"
-            {
-            "SourcePath" = "8:..\\GP_GCP_GUC\\obj\\x86\\Debug\\net48\\GP_GCP_GUC.exe"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:Built"
-            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
-            "ShowKeyOutput" = "11:TRUE"
-                "ExcludeFilters"
-                {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CD85B49B7B7E4778AF299F63723E527E"
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_20FC5EE9C5DC4FB99F7B06D287C01291"
             {
             "SourcePath" = "8:"
             "TargetName" = "8:"
@@ -2154,7 +2070,7 @@
                 {
                 }
             }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_F25F6B171E7D48C79BF679BD0E68755B"
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_3573459D41324490B5A5316E47955CA7"
             {
             "SourcePath" = "8:"
             "TargetName" = "8:"
@@ -2176,6 +2092,90 @@
             "ProjectOutputGroupRegister" = "3:1"
             "OutputConfiguration" = "8:"
             "OutputGroupCanonicalName" = "8:SourceFiles"
+            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_BBAE16585B864BB187EFEADCF2A43647"
+            {
+            "SourcePath" = "8:"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItems"
+            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_E26D898B096F4299801770758CE4CA2D"
+            {
+            "SourcePath" = "8:"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:ContentFiles"
+            "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_EEBE2065A81D412096152FBC62C98820"
+            {
+            "SourcePath" = "8:..\\GP_GCP_GUC\\obj\\x86\\Debug\\net48\\GP_GCP_GUC.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_FEB96CB2E70942068330717342B56DDC"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:Built"
             "OutputProjectGuid" = "8:{256C76CB-26D3-49EF-A271-DC44C1D6EB6A}"
             "ShowKeyOutput" = "11:TRUE"
                 "ExcludeFilters"

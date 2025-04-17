@@ -442,7 +442,7 @@ namespace GP_GCP_GUC
                     LastDownloadPPID = PPID;
                     break;
                 case PP_TYPE.PP_DOWNLOAD_S7F23:
-                    //GPCore.StreamReaderIni A = new GPCore.StreamReaderIni($"D:\\ITRIinit\\ProcessJob\\{PPID}.pjb");
+                    //GPCore.StreamReaderIni A = new GPCore.StreamReaderIni($"C:\\ITRIinit\\ProcessJob\\{PPID}.pjb");
                     LastDownloadPPID = PPID;
                     break;
                 case PP_TYPE.PP_DELETE_END://9

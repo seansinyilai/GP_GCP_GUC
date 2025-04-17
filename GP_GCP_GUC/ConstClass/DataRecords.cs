@@ -17,7 +17,7 @@ namespace GP_GCP_GUC
     public static class DataRecords
     {
         /// <summary> Debug用紀錄器</summary>
-        private static readonly ILogger I = new LoggerConfiguration().WriteTo.File("D:\\Trace.txt").CreateLogger();
+        private static readonly ILogger I = new LoggerConfiguration().WriteTo.File("C:\\Trace.txt").CreateLogger();
         /// <summary> 電機資料輸出</summary>
         public static ILogger ServomechanismLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\Servomechanism\ErrorLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8).MinimumLevel.Debug().CreateLogger();
         /// <summary> Debug用計數器</summary>
@@ -172,12 +172,12 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"D:\Layout\TemperatureRecord\{pLCStation}";
+                    String strFilePath = $@"C:\Layout\TemperatureRecord\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
                     }
-                    strFilePath = $@"D:\Layout\TemperatureRecord\{pLCStation}\{FileName}.csv";
+                    strFilePath = $@"C:\Layout\TemperatureRecord\{pLCStation}\{FileName}.csv";
                     if (!File.Exists(strFilePath))
                     {
                         using (StreamWriter sw = new StreamWriter(strFilePath))
@@ -226,12 +226,12 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"D:\Layout\MachineRecord\{pLCStation}";
+                    String strFilePath = $@"C:\Layout\MachineRecord\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
                     }
-                    strFilePath = $@"D:\Layout\MachineRecord\{pLCStation}\{FileName}.csv";
+                    strFilePath = $@"C:\Layout\MachineRecord\{pLCStation}\{FileName}.csv";
                     if (!File.Exists(strFilePath))
                     {
                         using (StreamWriter sw = new StreamWriter(strFilePath))
@@ -281,12 +281,12 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"D:\Layout\Alarm\{pLCStation}";
+                    String strFilePath = $@"C:\Layout\Alarm\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
                     }
-                    strFilePath = $@"D:\Layout\Alarm\{pLCStation}\{FileName}.csv";
+                    strFilePath = $@"C:\Layout\Alarm\{pLCStation}\{FileName}.csv";
                     if (!File.Exists(strFilePath))
                     {
                         using (StreamWriter sw = new StreamWriter(strFilePath))
@@ -339,12 +339,12 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"D:\Layout\OPInputData\{PLCType}";
+                    String strFilePath = $@"C:\Layout\OPInputData\{PLCType}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
                     }
-                    strFilePath = $@"D:\Layout\OPInputData\{PLCType}\{FileName}.csv";
+                    strFilePath = $@"C:\Layout\OPInputData\{PLCType}\{FileName}.csv";
                     if (!File.Exists(strFilePath))
                     {
                         using (StreamWriter sw = new StreamWriter(strFilePath))
@@ -392,12 +392,12 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"D:\Layout\ProductData";/*\{PLCType.ToString()}*/
+                    String strFilePath = $@"C:\Layout\ProductData";/*\{PLCType.ToString()}*/
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
                     }
-                    strFilePath = $@"D:\Layout\ProductData\{FileName}.csv";/*\{ PLCType.ToString()}*/
+                    strFilePath = $@"C:\Layout\ProductData\{FileName}.csv";/*\{ PLCType.ToString()}*/
                     if (!File.Exists(strFilePath))
                     {
                         using (StreamWriter sw = new StreamWriter(strFilePath))

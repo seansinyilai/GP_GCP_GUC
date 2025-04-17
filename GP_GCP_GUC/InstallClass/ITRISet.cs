@@ -20,8 +20,8 @@ namespace GP_GCP_GUC.InstallClass
                 //DBConnect.DeleteData("GPSECS", "MutiEqpBase", DBConnect.FindData<EqpBase>("GPSECS", "MutiEqpBase"));
                 CollectionPort.BsonImport("C:\\ITRIinit\\" + "GCP.bson", @"GPSECS", @"MutiEqpBase");
                 CollectionPort.BsonImport("C:\\ITRIinit\\" + "GUCF.bson", @"GPSECS", @"MutiEqpBase");
-                CollectionPort.BsonImport("C:\\ITRIinit\\" + "GUCR.bson", @"GPSECS", @"MutiEqpBase");
-                CollectionPort.BsonImport("C:\\ITRIinit\\" + "Main.bson", @"GPSECS", @"MutiEqpBase");
+                //CollectionPort.BsonImport("C:\\ITRIinit\\" + "GUCR.bson", @"GPSECS", @"MutiEqpBase");
+                //CollectionPort.BsonImport("C:\\ITRIinit\\" + "Main.bson", @"GPSECS", @"MutiEqpBase");
             }
             ////取得使用者輸入的參數值(這邊的Parameter名稱很重要喔，後面的Custom Action還要用到)
             //string param1 = Context.Parameters["Param1"];
