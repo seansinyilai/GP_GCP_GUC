@@ -41,7 +41,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 個別控制器的Base(目前因為跟PLC有關 SO...)</summary>
-        public ControllerBase(GPPLCGate link, PLCStation pLCStation, String Name, EqpBase eqpBase)
+        public ControllerBase(GPPLCGate link, PLCStation pLCStation, string Name, EqpBase eqpBase)
         {
             EqpBase = eqpBase;
             _Link = link;
@@ -49,14 +49,14 @@ namespace GP_GCP_GUC
             _ControllerName = Name;
         }
         /// <summary> 設定參數</summary>
-        protected void SetValue(String Define, String Value)
+        protected void SetValue(string Define, string Value)
         {
             Link.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new string[1] { $"{ControllerName}_{Define}" }, new string[1] { Value });
         }
         /// <summary> 為了值變而值變</summary>
         protected void ValueChanged(GPPLCValueInfo o)
         {
-            int? tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, o.Description, Convert.ToDouble(o.DemoVal));
+            var tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, o.Description, Convert.ToDouble(o.DemoVal));
             if (tmp != null && !tmp.Equals(0))
             {
                 Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {o.Description}, Code = {tmp}");
