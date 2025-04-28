@@ -350,6 +350,11 @@ namespace GP_GCP_GUC
                     };
                     Tmp.ValChanged += o =>
                     {
+                        var tmp = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, $"{o.Description}", Convert.ToDouble(o.DemoVal));
+                        if (tmp != null && !tmp.Equals(0))
+                        {
+                            Log.Logger.Warning($"InitRecipeSetting UpdateSV Error, Name = {o.Description}, Code = {tmp}");
+                        }
                     };
                     GPPLCInfoList.Add(Tmp);
                 }

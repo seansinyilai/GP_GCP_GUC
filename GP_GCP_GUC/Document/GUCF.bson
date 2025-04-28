@@ -87,6 +87,87 @@
         "Unit": "",
         "Definition": "GUCF_UVController4_PowerOn",
         "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp1UsedHours",
+        "ID": "1050",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp1UsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp2UsedHours",
+        "ID": "1051",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp2UsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp3UsedHours",
+        "ID": "1052",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp3UsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp4UsedHours",
+        "ID": "1053",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp4UsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp1TotalUsedHours",
+        "ID": "1054",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp1TotalUsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp2TotalUsedHours",
+        "ID": "1055",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp2TotalUsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp3TotalUsedHours",
+        "ID": "1056",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp3TotalUsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_Lamp4TotalUsedHours",
+        "ID": "1057",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_Lamp4TotalUsedHours",
+        "Trigger": ""
+      },
+      {
+        "Name": "GUCF_ConveyorSpeed",
+        "ID": "1058",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GUCF_ConveyorSpeed",
+        "Trigger": ""
       }
     ]
   }
