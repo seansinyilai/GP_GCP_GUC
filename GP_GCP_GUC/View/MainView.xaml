@@ -226,33 +226,139 @@
                             <RowDefinition />
                             <RowDefinition />
                             <RowDefinition />
+                            <RowDefinition />
                         </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Row="0" Grid.Column="0">
+                            <Border Background="{StaticResource NormalBorderBrush}" Opacity="0.6" />
+                            <Viewbox StretchDirection="DownOnly">
                                 <TextBlock
                                     VerticalAlignment="Center"
                                     Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CoveyorSpeed], Source={StaticResource LanguagesControl}}"
                                     TextAlignment="Center" />
-                            </Border>
+                            </Viewbox>
+                        </Grid>
+                        <Grid Grid.Row="0" Grid.Column="1">
+                            <Border Background="{StaticResource WindowBackgroundBrush}" Opacity="0.6" />
+                            <Viewbox StretchDirection="DownOnly">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{Binding [GUCF_ConveyorSpeed].DemoVal, StringFormat={}{0}M/min}"
+                                    TextAlignment="Center" />
+                            </Viewbox>
+                        </Grid>
+
+                        <Grid Grid.Row="1" Grid.Column="0">
                             <Border
-                                Width="48"
-                                Margin="4"
+                                Background="{StaticResource NormalBorderBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="Lamp1 UsedTime"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="1" Grid.Column="1">
+                            <Border
                                 Background="{StaticResource WindowBackgroundBrush}"
                                 DockPanel.Dock="Left"
                                 Opacity="0.6">
                                 <Viewbox StretchDirection="DownOnly">
                                     <TextBlock
                                         VerticalAlignment="Center"
-                                        Text="{Binding [UVConveyorSpeedSV].DemoVal, StringFormat={}{0}M/min}"
+                                        Text="{Binding [Lamp1UsedHours].DemoVal, StringFormat={}{0}H}"
                                         TextAlignment="Center" />
                                 </Viewbox>
                             </Border>
-                        </DockPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="2" Grid.Column="0">
+                            <Border
+                                Background="{StaticResource NormalBorderBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="Lamp2 UsedTime"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="2" Grid.Column="1">
+                            <Border
+                                Background="{StaticResource WindowBackgroundBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox StretchDirection="DownOnly">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{Binding [Lamp2UsedHours].DemoVal, StringFormat={}{0}H}"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="3" Grid.Column="0">
+                            <Border
+                                Background="{StaticResource NormalBorderBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="Lamp3 UsedTime"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="3" Grid.Column="1">
+                            <Border
+                                Background="{StaticResource WindowBackgroundBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox StretchDirection="DownOnly">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{Binding [Lamp3UsedHours].DemoVal, StringFormat={}{0}H}"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="4" Grid.Column="0">
+                            <Border
+                                Background="{StaticResource NormalBorderBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="Lamp4 UsedTime"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="4" Grid.Column="1">
+                            <Border
+                                Background="{StaticResource WindowBackgroundBrush}"
+                                DockPanel.Dock="Left"
+                                Opacity="0.6">
+                                <Viewbox StretchDirection="DownOnly">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{Binding [Lamp4UsedHours].DemoVal, StringFormat={}{0}H}"
+                                        TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
+                        </Grid>
                     </Grid>
                 </Border>
                 <ItemsControl Grid.Column="2" ItemsSource="{Binding UVControllers}">
