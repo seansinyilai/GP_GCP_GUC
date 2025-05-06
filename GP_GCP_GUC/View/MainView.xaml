@@ -404,7 +404,7 @@
                     Margin="4,5,2,4"
                     BorderBrush="{StaticResource EnergyBorderBrush}"
                     BorderThickness="2">
-                    <Grid>
+                    <!--<Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition />
                             <RowDefinition />
@@ -515,7 +515,7 @@
                                 </Viewbox>
                             </Border>
                         </DockPanel>
-                    </Grid>
+                    </Grid>-->
                 </Border>
                 <ItemsControl Grid.Column="2" ItemsSource="{Binding TempControllers}">
                     <ItemsControl.Template>
