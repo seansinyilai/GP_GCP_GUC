@@ -3,7 +3,368 @@
   "IsModify": false,
   "StationNO": "GUCF",
   "EqpAlarmViewModel": {
-    "DataCollection": []
+    "DataCollection": [
+      {
+        "Name": "M01:Emergency stop switch error",
+        "ID": "4147",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M01:Emergency stop switch error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M02:Sequence phase relay error",
+        "ID": "4148",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M02:Sequence phase relay error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M03:Loading PCB jam error",
+        "ID": "4149",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M03:Loading PCB jam error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M04:Unloading PCB jam error",
+        "ID": "4150",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M04:Unloading PCB jam error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M05:UV safety door open",
+        "ID": "4151",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M05:UV safety door open",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M06:Blower motor overload",
+        "ID": "4152",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M06:Blower motor overload",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M07:",
+        "ID": "4153",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M07:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M08:Cooling fan A overload",
+        "ID": "4154",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M08:Cooling fan A overload",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M09:Exhaust temperature high",
+        "ID": "4155",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M09:Exhaust temperature high",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M10:Lamp 1 power supply error",
+        "ID": "4156",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M10:Lamp 1 power supply error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M11:Lamp 2 power supply error",
+        "ID": "4157",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M11:Lamp 2 power supply error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M12:Lamp 3 power supply error",
+        "ID": "4158",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M12:Lamp 3 power supply error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M13:Lamp 4 power supply error",
+        "ID": "4159",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M13:Lamp 4 power supply error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M14:Inverter error",
+        "ID": "4160",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M14:Inverter error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M15:Unloading interlock error",
+        "ID": "4161",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M15:Unloading interlock error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M16:Inside PCB limit error",
+        "ID": "4162",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M16:Inside PCB limit error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M17:Convey motor overload",
+        "ID": "4163",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M17:Convey motor overload",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M18:Cooling fan B overload",
+        "ID": "4164",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M18:Cooling fan B overload",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M19:Cooling fan C overload",
+        "ID": "4165",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M19:Cooling fan C overload",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M20:Convey run but lamp not on",
+        "ID": "4166",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M20:Convey run but lamp not on",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M21:Lamp on but convey not run",
+        "ID": "4167",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M21:Lamp on but convey not run",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M22:",
+        "ID": "4168",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M22:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M23:",
+        "ID": "4169",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M23:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M24:",
+        "ID": "4170",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M24:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M25:",
+        "ID": "4171",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M25:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M26:",
+        "ID": "4172",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M26:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M27:UV1 light up error",
+        "ID": "4173",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M27:UV1 light up error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M28:UV2 light up error",
+        "ID": "4174",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M28:UV2 light up error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M29:UV3 light up error",
+        "ID": "4175",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M29:UV3 light up error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M30:UV4 light up error",
+        "ID": "4176",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M30:UV4 light up error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M31:Over 30s after UV light up",
+        "ID": "4177",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M31:Over 30s after UV light up",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M32:UV1 lamp maintain time out",
+        "ID": "4178",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M32:UV1 lamp maintain time out",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M33:UV2 lamp maintain time out",
+        "ID": "4179",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M33:UV2 lamp maintain time out",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M34:UV3 lamp maintain time out",
+        "ID": "4180",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M34:UV3 lamp maintain time out",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M35:UV4 lamp maintain time out",
+        "ID": "4181",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M35:UV4 lamp maintain time out",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M36 Roller maintain time out",
+        "ID": "4182",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M36 Roller maintain time out",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M37:",
+        "ID": "4183",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M37:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M38 ",
+        "ID": "4184",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M38 ",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M39:",
+        "ID": "4185",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M39:",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "M40:Start ECO mode ",
+        "ID": "4186",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "M40:Start ECO mode ",
+        "Trigger": "1",
+        "Down": "0"
+      }
+    ]
   },
   "EqpDVViewModel": {
     "DataCollection": []

@@ -227,7 +227,7 @@ namespace GP_GCP_GUC
             {
                 if (gPPLCValueInfo.Val.Equals("1"))
                 {
-                    if (Int32.TryParse(Tmp.ID, out Int32 VID))
+                    if (int.TryParse(Tmp.ID, out int VID))
                     {
                         //Int32.TryParse(Tmp.CD, out Int32 VCD);
                         var A = SECSTool.GEM?.AxQGWrapper.AlarmReportSend(VID, 255);
@@ -237,7 +237,7 @@ namespace GP_GCP_GUC
                 }
                 else
                 {
-                    if (Int32.TryParse(Tmp.ID, out Int32 VID))
+                    if (int.TryParse(Tmp.ID, out int VID))
                     {
                         var A = SECSTool.GEM?.AxQGWrapper.AlarmReportSend(VID, 0);
                     }
