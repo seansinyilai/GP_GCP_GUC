@@ -1,161 +1,196 @@
 //Name,ID,CD,Enabled,Text,Trigger,Down
-000:Have transmission and has not oriented,4000,,1,000:Have transmission and has not oriented,1,0
-001:Have transmission INV.1 unusual,4001,,1,001:Have transmission INV.1 unusual,1,0
-002:Have transmission and walk into unusual,4002,,1,002:Have transmission and walk into unusual,1,0
-003:Have transmission and is exceeded and has not operated,4003,,1,003:Have transmission and is exceeded and has not operated,1,0
-004:Have the board unusual of transmission card ,4004,,1,004:Have the board unusual of transmission card ,1,0
-005:Have transmission and operate in way by force ,4005,a,1,005:Have transmission and operate in way by force ,1,0
-006:when material loading movements are exceeded ,4006,,1,006:when material loading movements are exceeded ,1,0
-007:Material loading opened the claw unusual by fixed position ,4007,,1,007:Material loading opened the claw unusual by fixed position ,1,0
-008:Material loading grasps unusual by fixed position ,4008,,1,008:Material loading grasps unusual by fixed position ,1,0
-009:Produce material and is wired unusual,4009,,1,009:Produce material and is wired unusual,1,0
-010:Produce material and lose the board unusual,4010,,1,010:Produce material and lose the board unusual,1,0
-011:Produce and transport the card board unusual under material ,4011,,1,011:Produce and transport the card board unusual under material ,1,0
-012:Unloading displacement INV.4 unusual,4012,,1,012:Unloading displacement INV.4 unusual,1,0
-013:The displacement of unloading advances terminal,4013,,1,013:The displacement of unloading advances terminal,1,0
-014:Limit of going backwards of displacement of unloading ,4014,,1,014:Limit of going backwards of displacement of unloading ,1,0
-015:Unloading opened the claw and stretched unusual by fixed position ,4015,,1,015:Unloading opened the claw and stretched unusual by fixed position ,1,0
-016:Unloading opened the claw and drew back unusual by fixed position ,4016,,1,016:Unloading opened the claw and drew back unusual by fixed position ,1,0
-017:Produce long Cheng's rising unusual by fixed position of material ,4017,,1,017:Produce long Cheng's rising unusual by fixed position of material ,1,0
-018:Producing material long Cheng drops unusual by fixed position ,4018,,1,018:Producing material long Cheng drops unusual by fixed position ,1,0
-019:Produce the intersection of material and short distance rise unusual by fixed position ,4019,,1,019:Produce the intersection of material and short distance rise unusual by fixed position ,1,0
-020:Producing short distance of material drops unusual by fixed position ,4020,,1,020:Producing short distance of material drops unusual by fixed position ,1,0
-021:Produce material and rotate competence unusual by fixed position ,4021,,1,021:Produce material and rotate competence unusual by fixed position ,1,0
-022:Produce material and rotate unusual by fixed position vertically ,4022,,1,022:Produce material and rotate unusual by fixed position vertically ,1,0
-023:The feedstock exit opens and warn,4023,,1,023:The feedstock exit opens and warn,1,0
-024:Produce the material exit and open and warn,4024,,1,024:Produce the material exit and open and warn,1,0
-025:when the tension motor movements of the oil pressure are exceeded ,4025,,1,025:when the tension motor movements of the oil pressure are exceeded ,1,0
-026:Give the oil level insufficient of oil automatically ,4026,,1,026:Give the oil level insufficient of oil automatically ,1,0
-027:Overload of the automatic oil-feed pump ,4027,,1,027:Overload of the automatic oil-feed pump ,1,0
-028:Produce material and transport INV.3 unusual,4028,,1,028:Produce material and transport INV.3 unusual,1,0
-029:Motor overload unusual of the oil pressure ,4029,,1,029:Motor overload unusual of the oil pressure ,1,0
-030:It is unable to start not to reach the basic point ,4030,,1,030:It is unable to start not to reach the basic point ,1,0
-031:Main pressure (1) Unusual,4031,,1,031:Main pressure (1) Unusual,1,0
-032:Main pressure (2) Unusual,4032,,1,032:Main pressure (2) Unusual,1,0
-033:The displacement manual operation of unloading warn,4033,,1,033:The displacement manual operation of unloading warn,1,0
-034:The involution of the exit requires,4034,,1,034:The involution of the exit requires,1,0
-035:Urgent to stop the involution and require,4035,,1,035:Urgent to stop the involution and require,1,0
-036:Urgent stop a switch presses and play ,4036,,1,036:Urgent stop a switch presses and play ,1,0
-037:Urgent stop 2 switches press and play,4037,,1,037:Urgent stop 2 switches press and play,1,0
-038:Charge-in transports INV.2 unusual,4038,,1,038:Charge-in transports INV.2 unusual,1,0
-039:Charge-in transports the card board unusual,4039,,1,039:Charge-in transports the card board unusual,1,0
-040:Charge-in draws the servo motor unusual of material ,4040,,1,040:Charge-in draws the servo motor unusual of material ,1,0
-041:The intersection of charge-in and terminal at being servo to draw the material ,4041,,1,041:The intersection of charge-in and terminal at being servo to draw the material ,1,0
-042:Charge-in draws the material servo lower terminal,4042,,1,042:Charge-in draws the material servo lower terminal,1,0
-043:Charge-in transports the splint to detect and examine unusual,4043,,1,043:Charge-in transports the splint to detect and examine unusual,1,0
-044:Charge-in draws the material splint and detects and examines unusual,4044,,1,044:Charge-in draws the material splint and detects and examines unusual,1,0
-045:Have the pressure of oil pressure of transmission and examine and know unusual,4045,,1,045:Have the pressure of oil pressure of transmission and examine and know unusual,1,0
-046:Mould group unusual 1PG,4046,,1,046:Mould group unusual 1PG,1,0
-047:Cool the motor 1 overload  of the windmil,4047,,1,047:Cool the motor 1 overload  of the windmil,1,0
-048:Quiet to put the motor overload  of the windmill,4048,,1,048:Quiet to put the motor overload  of the windmill,1,0
-049:Cool the motor 2 overload  of the windmill,4049,,1,049:Cool the motor 2 overload  of the windmill,1,0
-050:Overload unusual  of the windmill 1,4050,,1,050:Overload unusual  of the windmill 1,1,0
-051:The first section of electric low-temperature alarm,4051,,1,051:The first section of electric low-temperature alarm,1,0
-052:The first section of heaters extremely warn,4052,,1,052:The first section of heaters extremely warn,1,0
-053:The first section of heater EGO extremely wan,4053,,1,053:The first section of heater EGO extremely wan,1,0
-054:Overload unusual of the windmill 2,4054,,1,054:Overload unusual of the windmill 2,1,0
-055:The second section of electric low-temperature alarm,4055,,1,055:The second section of electric low-temperature alarm,1,0
-056:The second section of heaters extremely warn,4056,,1,056:The second section of heaters extremely warn,1,0
-057:The second section of heater EGO extremely warn,4057,,1,057:The second section of heater EGO extremely warn,1,0
-058:Overload unusual of the windmill 3,4058,,1,058:Overload unusual of the windmill 3,1,0
-059:The third section of electric low-temperature alarm,4059,,1,059:The third section of electric low-temperature alarm,1,0
-060:The third section of heaters extremely warn,4060,,1,060:The third section of heaters extremely warn,1,0
-061:The third section of heater EGO extremely warn,4061,,1,061:The third section of heater EGO extremely warn,1,0
-062:Overload unusual of the windmill 4,4062,,1,062:Overload unusual of the windmill 4,1,0
-063:4th section of electric low-temperature alarm,4063,,1,063:4th section of electric low-temperature alarm,1,0
-063:4th section of electric low-temperature alarm,4064,,1,063:4th section of electric low-temperature alarm,1,0
-064:4th section of heaters extremely warn,4065,,1,064:4th section of heaters extremely warn,1,0
-066:Overload unusual of the windmill 5,4066,,1,066:Overload unusual of the windmill 5,1,0
-067:5th section of electric low-temperature alarm,4067,,1,067:5th section of electric low-temperature alarm,1,0
-068:5th section of heaters extremely warn,4068,,1,068:5th section of heaters extremely warn,1,0
-069:5th section of heater EGO extremely warn,4069,,1,069:5th section of heater EGO extremely warn,1,0
-070:Overload unusual of the windmill 6,4070,,1,070:Overload unusual of the windmill 6,1,0
-071:6th section of electric low-temperature alarm,4071,,1,071:6th section of electric low-temperature alarm,1,0
-072:6th section of heaters extremely warn,4072,,1,072:6th section of heaters extremely warn,1,0
-073:6th section of heater EGO extremely warn,4073,,1,073:6th section of heater EGO extremely warn,1,0
-074:Overload unusual of the windmill 7,4074,,1,074:Overload unusual of the windmill 7,1,0
-075:7th section of electric low-temperature alarm,4075,,1,075:7th section of electric low-temperature alarm,1,0
-076:7th section of heaters extremely warn,4076,,1,076:7th section of heaters extremely warn,1,0
-077:7th section of heater EGO extremely wan,4077,,1,077:7th section of heater EGO extremely wan,1,0
-078:Overload unusual of the windmill 8,4078,,1,078:Overload unusual of the windmill 8,1,0
-079:8th section of electric low-temperature alarm,4079,,1,079:8th section of electric low-temperature alarm,1,0
-080:8th section of heaters extremely warn,4080,,1,080:8th section of heaters extremely warn,1,0
-081:8th section of heater EGO extremely warn,4081,,1,081:8th section of heater EGO extremely warn,1,0
-082:Overload unusual of the windmill 9,4082,,1,082:Overload unusual of the windmill 9,1,0
-083:9th section of electric low-temperature alarm,4083,,1,083:9th section of electric low-temperature alarm,1,0
-084:9th section of heaters extremely warn,4084,,1,084:9th section of heaters extremely warn,1,0
-085:9th section of heater EGO extremely warn,4085,,1,085:9th section of heater EGO extremely warn,1,0
-086:while maintaining the way to start,4086,,1,086:while maintaining the way to start,1,0
-087:Charge-in turns the guard and blocks unusua,4087,,1,087:Charge-in turns the guard and blocks unusua,1,0
-088:Charge-in turns the guard and puts unusua,4088,,1,088:Charge-in turns the guard and puts unusua,1,0
-089:Charge-in turns and inserts the claw to put unusual by fixed position,4089,,1,089:Charge-in turns and inserts the claw to put unusual by fixed position,1,0
-090:Charge-in turns and inserts the claw to insert unusual by fixed position,4090,,1,090:Charge-in turns and inserts the claw to insert unusual by fixed position,1,0
-091:Charge-in turns the vertical left unusual by fixed position,4091,,1,091:Charge-in turns the vertical left unusual by fixed position,1,0
-092:Charge-in turns vertical right unusual by fixed position,4092,,1,092:Charge-in turns vertical right unusual by fixed position,1,0
-093:Charge-in turns the horizontal left unusual by fixed position,4093,,1,093:Charge-in turns the horizontal left unusual by fixed position,1,0
-094:Charge-in turns horizontal right unusual by fixed position,4094,,1,094:Charge-in turns horizontal right unusual by fixed position,1,0
-095:Charge-in draws the material and inserts the claw and inserts unusual by fixed position,4095,,1,095:Charge-in draws the material and inserts the claw and inserts unusual by fixed position,1,0
-096:Charge-in draws the material and inserts the claw and puts unusual by fixed position,4096,,1,096:Charge-in draws the material and inserts the claw and puts unusual by fixed position,1,0
-097:Charge-in draws the material and stretches out unusual by fixed position,4097,,1,097:Charge-in draws the material and stretches out unusual by fixed position,1,0
-098:Charge-in draws the material and withdraws unusual by fixed position,4098,,1,098:Charge-in draws the material and withdraws unusual by fixed position,1,0
-099:<customer end> system unusual of air exhaust,4099,,1,099:<customer end> system unusual of air exhaust,1,0
-100:The first section of wind pressure is examined knows,4100,,1,100:The first section of wind pressure is examined knows,1,0
-101:The second section of wind pressure is examined knows,4101,,1,101:The second section of wind pressure is examined knows,1,0
-102:The third section of wind pressure is examined knows,4102,,1,102:The third section of wind pressure is examined knows,1,0
-103:The 4th section of wind pressure is examined knows,4103,,1,103:The 4th section of wind pressure is examined knows,1,0
-104:The 5th section of wind pressure is examined knows,4104,,1,104:The 5th section of wind pressure is examined knows,1,0
-105:The 6th section of wind pressure is examined knows,4105,,1,105:The 6th section of wind pressure is examined knows,1,0
-106:The 7th section of wind pressure is examined knows,4106,,1,106:The 7th section of wind pressure is examined knows,1,0
-107:The 8th section of wind pressure is examined knows,4107,,1,107:The 8th section of wind pressure is examined knows,1,0
+00:No.1 Temperature High Alarm(X46_ON),4000,,1,00:No.1 Temperature High Alarm(X46_ON),1,0
+01:No.2 Temperature High Alarm(X47_ON),4001,,1,01:No.2 Temperature High Alarm(X47_ON),1,0
+02:No.3 Temperature High Alarm(X48_ON),4002,,1,02:No.3 Temperature High Alarm(X48_ON),1,1
+03:No.4 Temperature High Alarm,4003,,1,03:No.4 Temperature High Alarm,1,0
+04:No.5 Temperature High Alarm,4004,,1,04:No.5 Temperature High Alarm,1,0
+05:No.6 Temperature High Alarm,4005,,1,05:No.6 Temperature High Alarm,1,0
+06:No.7 Temperature High Alarm,4006,,1,06:No.7 Temperature High Alarm,1,0
+07:No.8 Temperature High Alarm,4007,,1,07:No.8 Temperature High Alarm,1,0
+08:No.9 Temperature High Alarm,4008,,1,08:No.9 Temperature High Alarm,1,0
+09:No.10 Temperature High Alarm,4009,,1,09:No.10 Temperature High Alarm,1,0
+10:No.11 Temperature High Alarm,4010,,1,10:No.11 Temperature High Alarm,1,0
+11:No.12 Temperature High Alarm,4011,,1,11:No.12 Temperature High Alarm,1,0
+12:No.13 Temperature High Alarm,4012,,1,12:No.13 Temperature High Alarm,1,0
+13:No.14 Temperature High Alarm,4013,,1,13:No.14 Temperature High Alarm,1,0
+14:No.15 Temperature High Alarm,4014,,1,14:No.15 Temperature High Alarm,1,0
+15:No.16 Temperature High Alarm,4015,,1,15:No.16 Temperature High Alarm,1,0
+16:No.1 OTP Over Temperature(X49_ON),4016,,1,16:No.1 OTP Over Temperature(X49_ON),1,0
+17:No.2 OTP Over Temperature(X4A_ON),4017,,1,17:No.2 OTP Over Temperature(X4A_ON),1,0
+18:No.3 OTP Over Temperature(X4B_ON),4018,,1,18:No.3 OTP Over Temperature(X4B_ON),1,0
+19:No.4 OTP Over Temperature,4019,,1,19:No.4 OTP Over Temperature,1,0
+20:No.5 OTP Over Temperature,4020,,1,20:No.5 OTP Over Temperature,1,0
+21:No.6 OTP Over Temperature,4021,,1,21:No.6 OTP Over Temperature,1,0
+22:No.7 OTP Over Temperature,4022,,1,22:No.7 OTP Over Temperature,1,0
+23:No.8 OTP Over Temperature,4023,,1,23:No.8 OTP Over Temperature,1,0
+24:No.9 OTP Over Temperature,4024,,1,24:No.9 OTP Over Temperature,1,0
+25:No.10 OTP Over Temperature,4025,,1,25:No.10 OTP Over Temperature,1,0
+26:No.11 OTP Over Temperature,4026,,1,26:No.11 OTP Over Temperature,1,0
+27:No.12 OTP Over Temperature,4027,,1,27:No.12 OTP Over Temperature,1,0
+28:No.13 OTP Over Temperature,4028,,1,28:No.13 OTP Over Temperature,1,0
+29:No.14 OTP Over Temperature,4029,,1,29:No.14 OTP Over Temperature,1,0
+30:No.15 OTP Over Temperature,4030,,1,30:No.15 OTP Over Temperature,1,0
+31:No.16 OTP Over Temperature,4031,,1,31:No.16 OTP Over Temperature,1,0
+32:No.1 Blower Overload(X40_ON),4032,,1,32:No.1 Blower Overload(X40_ON),1,0
+33:No.2 Blower Overload(X41_ON),4033,,1,33:No.2 Blower Overload(X41_ON),1,0
+34:No.3 Blower Overload(X42_ON),4034,,1,34:No.3 Blower Overload(X42_ON),1,0
+35:No.4 Blower Overload,4035,,1,35:No.4 Blower Overload,1,0
+36:No.5 Blower Overload,4036,,1,36:No.5 Blower Overload,1,0
+37:No.6 Blower Overload,4037,,1,37:No.6 Blower Overload,1,0
+38:No.7 Blower Overload,4038,,1,38:No.7 Blower Overload,1,0
+39:No.8 Blower Overload,4039,,1,39:No.8 Blower Overload,1,0
+40:No.9 Blower Overload,4040,,1,40:No.9 Blower Overload,1,0
+41:No.10 Blower Overload,4041,,1,41:No.10 Blower Overload,1,0
+42:No.11 Blower Overload,4042,,1,42:No.11 Blower Overload,1,0
+43:No.12 Blower Overload,4043,,1,43:No.12 Blower Overload,1,0
+44:No.13 Blower Overload,4044,,1,44:No.13 Blower Overload,1,0
+45:No.14 Blower Overload,4045,,1,45:No.14 Blower Overload,1,0
+46:No.15 Blower Overload,4046,,1,46:No.15 Blower Overload,1,0
+47:No.17 Blower Overload,4047,,1,47:No.17 Blower Overload,1,0
+48:No.1 Temperature Low Alarm(X43_OFF),4048,,1,48:No.1 Temperature Low Alarm(X43_OFF),1,0
+49:No.2 Temperature Low Alarm(X44_OFF),4049,,1,49:No.2 Temperature Low Alarm(X44_OFF),1,0
+50:No.3 Temperature Low Alarm(X45_OFF),4050,,1,50:No.3 Temperature Low Alarm(X45_OFF),1,0
+51:No.4 Temperature Low Alarm,4051,,1,51:No.4 Temperature Low Alarm,1,0
+52:No.5 Temperature Low Alarm,4052,,1,52:No.5 Temperature Low Alarm,1,0
+53:No.6 Temperature Low Alarm,4053,,1,53:No.6 Temperature Low Alarm,1,0
+54:No.7 Temperature Low Alarm,4054,,1,54:No.7 Temperature Low Alarm,1,0
+55:No.8 Temperature Low Alarm,4055,,1,55:No.8 Temperature Low Alarm,1,0
+56:No.9 Temperature Low Alarm,4056,,1,56:No.9 Temperature Low Alarm,1,0
+57:No.10 Temperature Low Alarm,4057,,1,57:No.10 Temperature Low Alarm,1,0
+58:No.11 Temperature Low Alarm,4058,,1,58:No.11 Temperature Low Alarm,1,0
+59:No.12 Temperature Low Alarm,4059,,1,59:No.12 Temperature Low Alarm,1,0
+60:No.13 Temperature Low Alarm,4060,,1,60:No.13 Temperature Low Alarm,1,0
+61:No.14 Temperature Low Alarm,4061,,1,61:No.14 Temperature Low Alarm,1,0
+62:No.15 Temperature Low Alarm,4062,,1,62:No.15 Temperature Low Alarm,1,0
+63:No.16 Temperature Low Alarm,4063,,1,63:No.16 Temperature Low Alarm,1,0
+64:Loading Blower Overload(X20_ON),4064,,1,64:Loading Blower Overload(X20_ON),1,0
+65:Unloading Blower Overload(X21_ON),4065,,1,65:Unloading Blower Overload(X21_ON),1,0
+66:Spare,4066,,1,66:Spare,1,0
+67:Loading Conveyor Inverter Error(X29_OFF),4067,,1,67:Loading Conveyor Inverter Error(X29_OFF),1,0
+68:Unloading Conveyor Inverter Error(X28_OFF),4068,,1,68:Unloading Conveyor Inverter Error(X28_OFF),1,0
+69:Unloading Move Inverter Error(X27_OFF),4069,,1,69:Unloading Move Inverter Error(X27_OFF),1,0
+70:Tension  Oil Pressupe Pump Overload(X24_ON),4070,,1,70:Tension  Oil Pressupe Pump Overload(X24_ON),1,0
+71:Chain Feeding Oil Pump Overload(X25_ON),4071,,1,71:Chain Feeding Oil Pump Overload(X25_ON),1,0
+72:Main Conveyor Inverter Error(X26_OFF),4072,,1,72:Main Conveyor Inverter Error(X26_OFF),1,0
+73:Unloading Move Forward Limit Error(X1E_OFF),4073,,1,73:Unloading Move Forward Limit Error(X1E_OFF),1,0
+74:Unloading Move Backward Limit Error(X1F_OFF),4074,,1,74:Unloading Move Backward Limit Error(X1F_OFF),1,0
+75:Chain Feeding Oil Level Error(X0D_ON),4075,,1,75:Chain Feeding Oil Level Error(X0D_ON),1,0
+76:Unloading Move Position Error,4076,,1,76:Unloading Move Position Error,1,0
+77:Vacuum Blower Motor Overload,4077,,1,77:Vacuum Blower Motor Overload,1,0
+78:Loading Arm Lift Servo Driver Error(XA08_ON),4078,,1,78:Loading Arm Lift Servo Driver Error(XA08_ON),1,0
+79:Unloading Rotate Arm Inverter Error(X2A_OFF),4079,,1,79:Unloading Rotate Arm Inverter Error(X2A_OFF),1,0
+80:Loading Conveyor Vertical Pos. Error(X37_OFF),4080,,1,80:Loading Conveyor Vertical Pos. Error(X37_OFF),1,0
+81:Loading Conveyor Horizontal Pos. Error(X36_OFF),4081,,1,81:Loading Conveyor Horizontal Pos. Error(X36_OFF),1,0
+82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),4082,,1,82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),1,0
+83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),4083,,1,83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),1,0
+84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),4084,,1,84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),1,0
+85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),4085,,1,85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),1,0
+86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),4086,,1,86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),1,0
+87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),4087,,1,87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),1,0
+88:Unloading Arm Vertical Pos. Err(X12_OFF),4088,,1,88:Unloading Arm Vertical Pos. Err(X12_OFF),1,0
+89:Unloading Arm Horizontal Pos. Err(X10_OFF),4089,,1,89:Unloading Arm Horizontal Pos. Err(X10_OFF),1,0
+90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),4090,,1,90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),1,0
+91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),4091,,1,91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),1,0
+92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),4092,,1,92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),1,0
+93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),4093,,1,93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),1,0
+94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),4094,,1,94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),1,0
+95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),4095,,1,95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),1,0
+96:Loading Clip Open Position Error(X2_OFF?X6_ON),4096,,1,96:Loading Clip Open Position Error(X2_OFF?X6_ON),1,0
+97:Loading Clip Close Position Error(X3_OFF),4097,,1,97:Loading Clip Close Position Error(X3_OFF),1,0
+98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),4098,,1,98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),1,0
+99:Unloading Clip Close Position Error(X0A_OFF),4099,,1,99:Unloading Clip Close Position Error(X0A_OFF),1,0
+100:Main Conveyor Step Position Error(X0_OFF),4100,,1,100:Main Conveyor Step Position Error(X0_OFF),1,0
+101:Main Conveyor Step Overtime Error(Y117_ON),4101,,1,101:Main Conveyor Step Overtime Error(Y117_ON),1,0
+102:Main Conveyor No Running Overtime Error,4102,,1,102:Main Conveyor No Running Overtime Error,1,0
+103:Main Conveyor PCB Jam Error(X0B_ON),4103,,1,103:Main Conveyor PCB Jam Error(X0B_ON),1,0
+104:Main Conveyor Force Running Warning,4104,,1,104:Main Conveyor Force Running Warning,1,0
+105:Chain Tension No Tight Error(X8_OFF),4105,,1,105:Chain Tension No Tight Error(X8_OFF),1,0
+106:Spare,4106,,1,106:Spare,1,0
+107:Spare,4107,,1,107:Spare,1,0
 108:Spare,4108,,1,108:Spare,1,0
-109:Spare,4109,,1,109:Spare,1,0
-110:Spare,4110,,1,110:Spare,1,0
+109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),4109,,1,109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),1,0
+110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),4110,,1,110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),1,0
 111:Spare,4111,,1,111:Spare,1,0
-112:Spare,4112,,1,112:Spare,1,0
-113:Spare,4113,,1,113:Spare,1,0
-114:Spare,4114,,1,114:Spare,1,0
-115:The power goes against different often,4115,,1,115:The power goes against different often,1,0
-116:Overload unusual of the windmill 10,4116,,1,116:Overload unusual of the windmill 10,1,0
-117:10th section of electric low-temperature alarm,4117,,1,117:10th section of electric low-temperature alarm,1,0
-118:10th section of heaters extremely warn,4118,,1,118:10th section of heaters extremely warn,1,0
-119:10th section of heater EGO extremely warn,4119,,1,119:10th section of heater EGO extremely warn,1,0
-120:Overload unusual of the windmill 11,4120,,1,120:Overload unusual of the windmill 11,1,0
-121:11th section of electric low-temperature alarm,4121,,1,121:11th section of electric low-temperature alarm,1,0
-122:11th section of heaters extremely warn,4122,,1,122:11th section of heaters extremely warn,1,0
-123:11th section of heater EGO extremely warn,4123,,1,123:11th section of heater EGO extremely warn,1,0
-200:Emergency Stop Switch Error,4124,,1,200:Emergency Stop Switch Error,1,0
-201:Sequence Phase Relay Error,4125,,1,201:Sequence Phase Relay Error,1,0
-200:Load Block Error,4126,,1,200:Load Block Error,1,0
-202:Unload Block Error,4127,,1,202:Unload Block Error,1,0
-200:UV safe door open,4128,,1,200:UV safe door open,1,0
-203:Exhaust Blower Motor Overload,4129,,1,203:Exhaust Blower Motor Overload,1,0
-200:Cooling fan B Overload,4130,,1,200:Cooling fan B Overload,1,0
-204:Cooling fan A Overload,4131,,1,204:Cooling fan A Overload,1,0
-200:Exhaust Temperature EGO Error,4132,,1,200:Exhaust Temperature EGO Error,1,0
-205:Lamp 1 transformer alarm,4133,,1,205:Lamp 1 transformer alarm,1,0
-200:Lamp 2 transformer alarm,4134,,1,200:Lamp 2 transformer alarm,1,0
-206:Lamp 3 transformer alarm,4135,,1,206:Lamp 3 transformer alarm,1,0
-200:Lamp 4 transformer alarm,4136,,1,200:Lamp 4 transformer alarm,1,0
-207:Inverter Error,4137,,1,207:Inverter Error,1,0
-200:Unloading Interlock Error,4138,,1,200:Unloading Interlock Error,1,0
-208:Inside PCB Too Many Error,4139,,1,208:Inside PCB Too Many Error,1,0
-200:PLC Battery Low Error,4140,,1,200:PLC Battery Low Error,1,0
-209:Spare,4141,,1,209:Spare,1,0
-200:Spare,4142,,1,200:Spare,1,0
-210:Convey Running With Lamp Off Alarm,4143,,1,210:Convey Running With Lamp Off Alarm,1,0
-200:Convey stop in lamp on,4144,,1,200:Convey stop in lamp on,1,0
-211:Spare,4145,,1,211:Spare,1,0
-200:Spare,4146,,1,200:Spare,1,0
-212:Spare,4147,,1,212:Spare,1,0
-200:Spare,4148,,1,200:Spare,1,0
-213:Spare,4149,,1,213:Spare,1,0
-200:Cooling fan C Overload,4150,,1,200:Cooling fan C Overload,1,0
-214:Cooling fan D Overload,4151,,1,214:Cooling fan D Overload,1,0
-200:Spare,4152,,1,200:Spare,1,0
-215:Spare,4153,,1,215:Spare,1,0
-200:30 seconds can't be chosen briefing on after UV lights running.,4154,,1,200:30 seconds can't be chosen briefing on after UV lights running.,1,0
-216:Lamp 1 Maintains Time To Point Out.,4155,,1,216:Lamp 1 Maintains Time To Point Out.,1,0
-200:Lamp 2 Maintains Time To Point Out.,4156,,1,200:Lamp 2 Maintains Time To Point Out.,1,0
-217:Lamp 3 Maintains Time To Point Out.,4157,,1,217:Lamp 3 Maintains Time To Point Out.,1,0
-200:Lamp 4 Maintains Time To Point Out.,4158,,1,200:Lamp 4 Maintains Time To Point Out.,1,0
-218:Roller Maintains Time To Point Out.,4159,,1,218:Roller Maintains Time To Point Out.,1,0
+112:Loading Conveyor Running Overtime,4112,,1,112:Loading Conveyor Running Overtime,1,0
+113:Loading Arm Lift Servo Running Overtime,4113,,1,113:Loading Arm Lift Servo Running Overtime,1,0
+114:Loading Conveyor PCB Drop Error,4114,,1,114:Loading Conveyor PCB Drop Error,1,0
+115:Loading Arm PCB Drop Error,4115,,1,115:Loading Arm PCB Drop Error,1,0
+116:Loading Arm Lift Servo Upper Limit Error,4116,,1,116:Loading Arm Lift Servo Upper Limit Error,1,0
+117:Loading Arm Lift Servo Lower Limit Error,4117,,1,117:Loading Arm Lift Servo Lower Limit Error,1,0
+118:Loading Conveyor Have PCB Warning,4118,,1,118:Loading Conveyor Have PCB Warning,1,0
+119:Unloading Conveyor PCB Jam Error(X0F_ON),4119,,1,119:Unloading Conveyor PCB Jam Error(X0F_ON),1,0
+120:Unloading PCB Drop Error(X1C_ON),4120,,1,120:Unloading PCB Drop Error(X1C_ON),1,0
+121:Unloading Conveyor Have PCB Warning,4121,,1,121:Unloading Conveyor Have PCB Warning,1,0
+122:Unloading Move Manual Warning,4122,,1,122:Unloading Move Manual Warning,1,0
+123:Not Origin Error,4123,,1,123:Not Origin Error,1,0
+124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),4124,,1,124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),1,0
+125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),4125,,1,125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),1,0
+126:Oven Inside PCB Drop Error,4126,,1,126:Oven Inside PCB Drop Error,1,0
+127:Main Power Off Error,4127,,1,127:Main Power Off Error,1,0
+128:Emergency Stop Switch Error(X2D_OFF),4128,,1,128:Emergency Stop Switch Error(X2D_OFF),1,0
+129:Power Phase Sequence Error(X2C_ON),4129,,1,129:Power Phase Sequence Error(X2C_ON),1,0
+130:Unloading Air Pressure Low Error(X0C_OFF),4130,,1,130:Unloading Air Pressure Low Error(X0C_OFF),1,0
+131:Utility Exhaust Error(X2F_ON),4131,,1,131:Utility Exhaust Error(X2F_ON),1,0
+132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),4132,,1,132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),1,0
+133:PLC Battery Low Error,4133,,1,133:PLC Battery Low Error,1,0
+134:Month Maintenance Notify,4134,,1,134:Month Maintenance Notify,1,0
+135:Season Maintenance Notify,4135,,1,135:Season Maintenance Notify,1,0
+136:Year Maintenance Notify,4136,,1,136:Year Maintenance Notify,1,0
+137:Loading Pre-Conveyor Inverter Error(X2B_OFF),4137,,1,137:Loading Pre-Conveyor Inverter Error(X2B_OFF),1,0
+138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),4138,,1,138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),1,0
+139:Loading Upper Ionization System Error(X3E_OFF),4139,,1,139:Loading Upper Ionization System Error(X3E_OFF),1,0
+140:Loading Lower Ionization System Error(X3F_OFF),4140,,1,140:Loading Lower Ionization System Error(X3F_OFF),1,0
+141:Auto start heater off,4141,,1,141:Auto start heater off,1,0
+142:Auto start temp. interlock disable,4142,,1,142:Auto start temp. interlock disable,1,0
+143:Unloading Ionization System Error(X11_OFF),4143,,1,143:Unloading Ionization System Error(X11_OFF),1,0
+144:No.1 Exhaust Air Pressure Error,4144,,1,144:No.1 Exhaust Air Pressure Error,1,0
+145:No.2 Exhaust Air Pressure Error,4145,,1,145:No.2 Exhaust Air Pressure Error,1,0
+146:No.3 Exhaust Air Pressure Error,4146,,1,146:No.3 Exhaust Air Pressure Error,1,0
+147:No.4 Exhaust Air Pressure Error,4147,,1,147:No.4 Exhaust Air Pressure Error,1,0
+M01:Emergency stop switch error,4147,,1,M01:Emergency stop switch error,1,1
+148:No.5 Exhaust Air Pressure Error,4148,,1,148:No.5 Exhaust Air Pressure Error,1,0
+M02:Sequence phase relay error,4148,,1,M02:Sequence phase relay error,1,0
+149:No.6 Exhaust Air Pressure Error,4149,,1,149:No.6 Exhaust Air Pressure Error,1,0
+M03:Loading PCB jam error,4149,,1,M03:Loading PCB jam error,1,0
+150:No.7 Exhaust Air Pressure Error,4150,,1,150:No.7 Exhaust Air Pressure Error,1,0
+M04:Unloading PCB jam error,4150,,1,M04:Unloading PCB jam error,1,0
+151:No.8 Exhaust Air Pressure Error,4151,,1,151:No.8 Exhaust Air Pressure Error,1,0
+M05:UV safety door open,4151,,1,M05:UV safety door open,1,0
+152:No.9 Exhaust Air Pressure Error,4152,,1,152:No.9 Exhaust Air Pressure Error,1,0
+M06:Blower motor overload,4152,,1,M06:Blower motor overload,1,0
+153:No.10 Exhaust Air Pressure Error,4153,,1,153:No.10 Exhaust Air Pressure Error,1,0
+M07:,4153,,1,M07:,1,0
+154:No.11 Exhaust Air Pressure Error,4154,,1,154:No.11 Exhaust Air Pressure Error,1,0
+M08:Cooling fan A overload,4154,,1,M08:Cooling fan A overload,1,0
+M09:Exhaust temperature high,4155,,1,M09:Exhaust temperature high,1,0
+M10:Lamp 1 power supply error,4156,,1,M10:Lamp 1 power supply error,1,0
+M11:Lamp 2 power supply error,4157,,1,M11:Lamp 2 power supply error,1,0
+M12:Lamp 3 power supply error,4158,,1,M12:Lamp 3 power supply error,1,0
+M13:Lamp 4 power supply error,4159,,1,M13:Lamp 4 power supply error,1,0
+M14:Inverter error,4160,,1,M14:Inverter error,1,0
+M15:Unloading interlock error,4161,,1,M15:Unloading interlock error,1,0
+M16:Inside PCB limit error,4162,,1,M16:Inside PCB limit error,1,0
+M17:Convey motor overload,4163,,1,M17:Convey motor overload,1,0
+M18:Cooling fan B overload,4164,,1,M18:Cooling fan B overload,1,0
+M19:Cooling fan C overload,4165,,1,M19:Cooling fan C overload,1,0
+M20:Convey run but lamp not on,4166,,1,M20:Convey run but lamp not on,1,0
+M21:Lamp on but convey not run,4167,,1,M21:Lamp on but convey not run,1,0
+M22:,4168,,1,M22:,1,0
+M23:,4169,,1,M23:,1,0
+M24:,4170,,1,M24:,1,0
+M25:,4171,,1,M25:,1,0
+M26:,4172,,1,M26:,1,0
+M27:UV1 light up error,4173,,1,M27:UV1 light up error,1,0
+M28:UV2 light up error,4174,,1,M28:UV2 light up error,1,0
+M29:UV3 light up error,4175,,1,M29:UV3 light up error,1,0
+M30:UV4 light up error,4176,,1,M30:UV4 light up error,1,0
+M31:Over 30s after UV light up,4177,,1,M31:Over 30s after UV light up,1,0
+M32:UV1 lamp maintain time out,4178,,1,M32:UV1 lamp maintain time out,1,0
+M33:UV2 lamp maintain time out,4179,,1,M33:UV2 lamp maintain time out,1,0
+M34:UV3 lamp maintain time out,4180,,1,M34:UV3 lamp maintain time out,1,0
+M35:UV4 lamp maintain time out,4181,,1,M35:UV4 lamp maintain time out,1,0
+M36 Roller maintain time out,4182,,1,M36 Roller maintain time out,1,0
+M37:,4183,,1,M37:,1,0
+M38 ,4184,,1,M38 ,1,0
+M39:,4185,,1,M39:,1,0
+M40:Start ECO mode ,4186,,1,M40:Start ECO mode ,1,0
