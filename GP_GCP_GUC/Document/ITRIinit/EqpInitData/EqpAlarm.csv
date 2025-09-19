@@ -1,7 +1,7 @@
 //Name,ID,CD,Enabled,Text,Trigger,Down
 00:No.1 Temperature High Alarm(X46_ON),4000,,1,00:No.1 Temperature High Alarm(X46_ON),1,0
 01:No.2 Temperature High Alarm(X47_ON),4001,,1,01:No.2 Temperature High Alarm(X47_ON),1,0
-02:No.3 Temperature High Alarm(X48_ON),4002,,1,02:No.3 Temperature High Alarm(X48_ON),1,1
+02:No.3 Temperature High Alarm(X48_ON),4002,,1,02:No.3 Temperature High Alarm(X48_ON),1,0
 03:No.4 Temperature High Alarm,4003,,1,03:No.4 Temperature High Alarm,1,0
 04:No.5 Temperature High Alarm,4004,,1,04:No.5 Temperature High Alarm,1,0
 05:No.6 Temperature High Alarm,4005,,1,05:No.6 Temperature High Alarm,1,0
@@ -146,21 +146,13 @@
 144:No.1 Exhaust Air Pressure Error,4144,,1,144:No.1 Exhaust Air Pressure Error,1,0
 145:No.2 Exhaust Air Pressure Error,4145,,1,145:No.2 Exhaust Air Pressure Error,1,0
 146:No.3 Exhaust Air Pressure Error,4146,,1,146:No.3 Exhaust Air Pressure Error,1,0
-147:No.4 Exhaust Air Pressure Error,4147,,1,147:No.4 Exhaust Air Pressure Error,1,0
-M01:Emergency stop switch error,4147,,1,M01:Emergency stop switch error,1,1
-148:No.5 Exhaust Air Pressure Error,4148,,1,148:No.5 Exhaust Air Pressure Error,1,0
+M01:Emergency stop switch error,4147,,1,M01:Emergency stop switch error,1,0
 M02:Sequence phase relay error,4148,,1,M02:Sequence phase relay error,1,0
-149:No.6 Exhaust Air Pressure Error,4149,,1,149:No.6 Exhaust Air Pressure Error,1,0
 M03:Loading PCB jam error,4149,,1,M03:Loading PCB jam error,1,0
-150:No.7 Exhaust Air Pressure Error,4150,,1,150:No.7 Exhaust Air Pressure Error,1,0
 M04:Unloading PCB jam error,4150,,1,M04:Unloading PCB jam error,1,0
-151:No.8 Exhaust Air Pressure Error,4151,,1,151:No.8 Exhaust Air Pressure Error,1,0
 M05:UV safety door open,4151,,1,M05:UV safety door open,1,0
-152:No.9 Exhaust Air Pressure Error,4152,,1,152:No.9 Exhaust Air Pressure Error,1,0
 M06:Blower motor overload,4152,,1,M06:Blower motor overload,1,0
-153:No.10 Exhaust Air Pressure Error,4153,,1,153:No.10 Exhaust Air Pressure Error,1,0
 M07:,4153,,1,M07:,1,0
-154:No.11 Exhaust Air Pressure Error,4154,,1,154:No.11 Exhaust Air Pressure Error,1,0
 M08:Cooling fan A overload,4154,,1,M08:Cooling fan A overload,1,0
 M09:Exhaust temperature high,4155,,1,M09:Exhaust temperature high,1,0
 M10:Lamp 1 power supply error,4156,,1,M10:Lamp 1 power supply error,1,0
