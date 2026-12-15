@@ -1326,6 +1326,78 @@
         "Text": "146:No.3 Exhaust Air Pressure Error",
         "Trigger": "1",
         "Down": "0"
+      },
+      {
+        "Name": "147:No.4 Exhaust Air Pressure Error",
+        "ID": "4147",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "147:No.4 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "148:No.5 Exhaust Air Pressure Error",
+        "ID": "4148",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "148:No.5 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "149:No.6 Exhaust Air Pressure Error",
+        "ID": "4149",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "149:No.6 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "150:No.7 Exhaust Air Pressure Error",
+        "ID": "4150",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "150:No.7 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "151:No.8 Exhaust Air Pressure Error",
+        "ID": "4151",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "151:No.8 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "152:No.9 Exhaust Air Pressure Error",
+        "ID": "4152",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "152:No.9 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "153:No.10 Exhaust Air Pressure Error",
+        "ID": "4153",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "153:No.10 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
+      },
+      {
+        "Name": "154:No.11 Exhaust Air Pressure Error",
+        "ID": "4154",
+        "CD": "1",
+        "Enabled": "1",
+        "Text": "154:No.11 Exhaust Air Pressure Error",
+        "Trigger": "1",
+        "Down": "0"
       }
     ]
   },
