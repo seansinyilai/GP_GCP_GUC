@@ -420,7 +420,7 @@ namespace GP_GCP_GUC
         private void InitialTemperatureController()
         {
             //foreach (TempControllers tempController in Enum.GetValues(typeof(TempControllers)))
-            for (TempControllers tempController = GP_GCP_GUC.TempControllers.TempController1; tempController <= GP_GCP_GUC.TempControllers.TempController3; tempController++)
+            for (TempControllers tempController = GP_GCP_GUC.TempControllers.TempController1; tempController <= GP_GCP_GUC.TempControllers.TempController12; tempController++)
             {
                 var Tmp = new GPPLCValueInfo()
                 {

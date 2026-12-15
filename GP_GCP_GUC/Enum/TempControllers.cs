@@ -20,6 +20,7 @@ namespace GP_GCP_GUC
         TempController9 = 9,
         TempController10 = 10,
         TempController11 = 11,
+        TempController12 = 12,
     }
     /// <summary> 溫控器有的SV與PV</summary>
     public enum TempControllerStatusValue

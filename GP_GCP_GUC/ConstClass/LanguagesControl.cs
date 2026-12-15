@@ -129,6 +129,7 @@ namespace GP_GCP_GUC
             { $"{PLCStation.GCP}_{TempControllers.TempController9}","電熱9"},
             { $"{PLCStation.GCP}_{TempControllers.TempController10}","電熱10"},
             { $"{PLCStation.GCP}_{TempControllers.TempController11}","電熱11"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController12}","電熱12"},
             { "PLCConnect", "PLCConnect"},
             { "PartID", "料號" },
             { "LotID", "批號" },
@@ -184,6 +185,7 @@ namespace GP_GCP_GUC
             { "GCP_TempController9_SV","溫控器9設定(℃)"},
             { "GCP_TempController10_SV","溫控器10設定(℃)"},
             { "GCP_TempController11_SV","溫控器11設定(℃)"},
+            { "GCP_TempController12_SV","溫控器12設定(℃)"},
         };
 
         //使用NameValueCollection避免連錯在未維護錯誤清單都不知道
@@ -236,6 +238,7 @@ namespace GP_GCP_GUC
             { $"{PLCStation.GCP}_{TempControllers.TempController9}","TC9"},
             { $"{PLCStation.GCP}_{TempControllers.TempController10}","TC10"},
             { $"{PLCStation.GCP}_{TempControllers.TempController11}","TC11"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController12}","TC12"},
             { "PLCConnect", "PLCConnect"},
             { "PartID", "PartID" },
             { "LotID", "LotID" },
@@ -291,6 +294,7 @@ namespace GP_GCP_GUC
             { "GCP_TempController9_SV","TempController9(℃)"},
             { "GCP_TempController10_SV","TempController10(℃)"},
             { "GCP_TempController11_SV","TempController11(℃)"},
+            { "GCP_TempController12_SV","TempController12(℃)"},
         };
         //使用NameValueCollection避免連錯在未維護錯誤清單都不知道
         /// <summary> 畫面描述字典</summary>
@@ -344,6 +348,7 @@ namespace GP_GCP_GUC
             { $"{PLCStation.GCP}_{TempControllers.TempController9}","电热9"},
             { $"{PLCStation.GCP}_{TempControllers.TempController10}","电热10"},
             { $"{PLCStation.GCP}_{TempControllers.TempController11}","电热11"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController12}","电热12"},
             { "PLCConnect", "PLCConnect"},
             { "PartID", "料号" },
             { "LotID", "批号" },
@@ -399,6 +404,7 @@ namespace GP_GCP_GUC
             { "GCP_TempController9_SV","温控器9设定(℃)"},
             { "GCP_TempController10_SV","温控器10设定(℃)"},
             { "GCP_TempController11_SV","温控器11设定(℃)"},
+            { "GCP_TempController12_SV","温控器12设定(℃)"},
         };
         /// <summary> 取得畫面描述的解釋字典</summary>
         public static NameValueCollection GetMonitorTextDescDictionary(Languages Country)

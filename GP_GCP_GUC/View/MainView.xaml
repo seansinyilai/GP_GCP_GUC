@@ -30,8 +30,9 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="40" />
             <RowDefinition />
-            <RowDefinition Height="*" />
-            <RowDefinition />
+            <RowDefinition Height="2*" />
+            <!--  板架資訊列已停用，高度設為 0  -->
+            <RowDefinition Height="0" />
         </Grid.RowDefinitions>
 
         <GPSECSUI:SECSCommunicationControlViewxaml
@@ -527,7 +528,7 @@
                     </ItemsControl.Template>
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <GPCore:UniformGridWithOrientation Orientation="Horizontal" Rows="1" />
+                            <GPCore:UniformGridWithOrientation Orientation="Horizontal" Rows="2" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -622,7 +623,8 @@
             </Grid>
         </Border>-->
 
-        <ScrollViewer
+        <!--  板架資訊列：目前未使用，暫停顯示  -->
+        <!--<ScrollViewer
             Grid.Row="5"
             Grid.ColumnSpan="3"
             HorizontalScrollBarVisibility="Auto">
@@ -654,6 +656,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
+        </ScrollViewer>-->
     </Grid>
 </UserControl>

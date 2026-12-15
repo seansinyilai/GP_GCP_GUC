@@ -1621,6 +1621,15 @@
         "Trigger": ""
       },
       {
+        "Name": "GCP_TempController12_PV",
+        "ID": "1011",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GCP_TempController12_PV",
+        "Trigger": ""
+      },
+      {
         "Name": "GCP_TempController1_SV",
         "ID": "1012",
         "Type": "FT_4",
@@ -1717,6 +1726,15 @@
         "Length": "1",
         "Unit": "",
         "Definition": "GCP_TempController11_SV",
+        "Trigger": ""
+      },
+      {
+        "Name": "GCP_TempController12_SV",
+        "ID": "1023",
+        "Type": "FT_4",
+        "Length": "1",
+        "Unit": "",
+        "Definition": "GCP_TempController12_SV",
         "Trigger": ""
       },
       {
