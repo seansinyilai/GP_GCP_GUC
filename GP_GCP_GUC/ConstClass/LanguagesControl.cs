@@ -59,10 +59,13 @@ namespace GP_GCP_GUC
         /// <summary> 設定語言資料</summary>
         private void ButtonSetLanguageConnect(Object e)
         {
-            if (Languages == Languages.EN)
-                Languages = Languages.ZH_TW;
-            else
+            // 依序切換：繁中 → 英文 → 韓文 → 繁中
+            if (Languages == Languages.ZH_TW)
                 Languages = Languages.EN;
+            else if (Languages == Languages.EN)
+                Languages = Languages.KO;
+            else
+                Languages = Languages.ZH_TW;
             ParameterSet<Languages>.SaveParameter(Languages, "GCP_GUC", "GCP_GUC", "SYS", "Languages");
         }
         #region PropertyChangedEventHandler
@@ -195,8 +198,8 @@ namespace GP_GCP_GUC
             { "SV1","SV1" },
             { "TempSV","Targ Temp" },
             { "TempPV","Temp PV" },
-            { "Languages","中文" },
-            { "ZHChange","中文" },
+            { "Languages","한국어" },
+            { "ZHChange","한국어" },
             { "MachineWork","Machine Work" },
             { "MainPage", "Main"},
             { "AlarmHistory", "Alarm History" },
@@ -295,6 +298,106 @@ namespace GP_GCP_GUC
             { "GCP_TempController10_SV","TempController10(℃)"},
             { "GCP_TempController11_SV","TempController11(℃)"},
             { "GCP_TempController12_SV","TempController12(℃)"},
+        };
+        //使用NameValueCollection避免連錯在未維護錯誤清單都不知道
+        /// <summary> 畫面描述字典(韓文)</summary>
+        static readonly NameValueCollection NameValueCollectionKO = new NameValueCollection
+        {
+            { "SV1","SV1" },
+            { "TempSV","설정 온도" },
+            { "TempPV","실제 온도" },
+            { "Languages","中文" },
+            { "ZHChange","中文" },
+            { "MachineWork","설비 운전" },
+            { "MainPage", "메인"},
+            { "AlarmHistory", "알람 이력" },
+            { "TempHistory","온도 이력" },
+            { "ParemeterSetting", "파라미터 설정"},
+            { "Exit", "프로그램 종료"},
+            { "ProcessProgram" ,"P.P. 이름"},
+            { "PPManager" ,"P.P. 관리"},
+            { "SubstrateId", "기판 ID"},
+            { "255","알람 발생"},
+            { "0","알람 해제"},
+            { "MachineState","설비 상태" },
+            { "AlarmData","알람 데이터"},
+            { "TemperatureData","온도 데이터"},
+            { "MachineSettingData","설비 설정 데이터"},
+            { "ProductData","생산 데이터"},
+            { "Auto","자동"},
+            { "Manual","수동"},
+            { "Movement" ,"이송"},
+            { "Heating","가열"},
+            { "Lighting","점등"},
+            { "Start","시작"},
+            { "Stop","정지"},
+            { "HeaterOn","가열 ON"},
+            { "HeaterOff","가열 OFF"},
+            { "LightOn","점등 ON"},
+            { "LightOff","점등 OFF"},
+            { "GUCJF","전단 UV"},
+            { "GCF","프레임 오븐"},
+            { "GUCJR","후단 UV"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController1}","히터1"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController2}","히터2"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController3}","히터3"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController4}","히터4"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController5}","히터5"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController6}","히터6"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController7}","히터7"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController8}","히터8"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController9}","히터9"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController10}","히터10"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController11}","히터11"},
+            { $"{PLCStation.GCP}_{TempControllers.TempController12}","히터12"},
+            { "PLCConnect", "PLC 연결"},
+            { "PartID", "품번" },
+            { "LotID", "로트 번호" },
+            { "OilID", "잉크 번호" },
+            { "Amount", "수량" },
+            { "RemainingAmount","잔여 수량"},
+            { "StartTime", "생산 시작 시간" },
+            { "EndTime", "생산 종료 시간" },
+            { "WeightHistory","중량 이력"},
+            { "ProductInput","생산 입력"},
+            { "ClearProductData","생산 데이터 초기화"},
+            { "PowerOn","전원 ON"},
+            { "EnergeSV","출력 설정"},
+            { "ON","ON"},
+            { "OFF","OFF"},
+            { "SubstrateWidth","기판 폭"},
+            { "SubstrateLength","기판 길이"},
+            { "SubstrateThickness","기판 두께"},
+            { "OvenTime","베이킹 시간"},
+            { "CoveyorSpeed","컨베이어 속도"},
+            { "LampState","점등 상태"},
+            { "WarmUpState","가열 상태"},
+            { $"{PLCStation.GUCF}_{UVControllers.UVController1}","UV 램프1(하1)"},
+            { $"{PLCStation.GUCF}_{UVControllers.UVController2}","UV 램프2(하2)"},
+            { $"{PLCStation.GUCF}_{UVControllers.UVController3}","UV 램프3(상1)"},
+            { $"{PLCStation.GUCF}_{UVControllers.UVController4}","UV 램프4(상2)"},
+            { "GUCF_ConveyorSpeed","컨베이어 속도(m/분)"},
+            { "GUCF_UVController1_UVPower","1번 램프 출력 설정(%)"},
+            { "GUCF_UVController2_UVPower","2번 램프 출력 설정(%)"},
+            { "GUCF_UVController3_UVPower","3번 램프 출력 설정(%)"},
+            { "GUCF_UVController4_UVPower","4번 램프 출력 설정(%)"},
+            { "GUCF_UVController1_PowerOn","1번 램프 사용 스위치"},
+            { "GUCF_UVController2_PowerOn","2번 램프 사용 스위치"},
+            { "GUCF_UVController3_PowerOn","3번 램프 사용 스위치"},
+            { "GUCF_UVController4_PowerOn","4번 램프 사용 스위치"},
+            { "GCP_StepTime","오븐 스텝 시간(초)"},
+            { "GCP_TempController1_SV","온도 컨트롤러1 설정(℃)"},
+            { "GCP_TempController2_SV","온도 컨트롤러2 설정(℃)"},
+            { "GCP_TempController3_SV","온도 컨트롤러3 설정(℃)"},
+            { "GCP_TempController4_SV","온도 컨트롤러4 설정(℃)"},
+            { "GCP_TempController5_SV","온도 컨트롤러5 설정(℃)"},
+            { "GCP_TempController6_SV","온도 컨트롤러6 설정(℃)"},
+            { "GCP_TempController7_SV","온도 컨트롤러7 설정(℃)"},
+            { "GCP_TempController8_SV","온도 컨트롤러8 설정(℃)"},
+            { "GCP_TempController9_SV","온도 컨트롤러9 설정(℃)"},
+            { "GCP_TempController10_SV","온도 컨트롤러10 설정(℃)"},
+            { "GCP_TempController11_SV","온도 컨트롤러11 설정(℃)"},
+            { "GCP_TempController12_SV","온도 컨트롤러12 설정(℃)"},
         };
         //使用NameValueCollection避免連錯在未維護錯誤清單都不知道
         /// <summary> 畫面描述字典</summary>
@@ -411,6 +514,8 @@ namespace GP_GCP_GUC
         {
             if (Country == Languages.ZH_TW)
                 return NameValueCollection;
+            if (Country == Languages.KO)
+                return NameValueCollectionKO;
             return NameValueCollectionEN;
         }
 
@@ -419,6 +524,8 @@ namespace GP_GCP_GUC
         {
             if (Country == Languages.ZH_TW)
                 return NameValueCollection[Description];
+            else if (Country == Languages.KO)
+                return NameValueCollectionKO[Description];
             else
                 return NameValueCollectionEN[Description];
         }
@@ -818,6 +925,201 @@ namespace GP_GCP_GUC
             #endregion "列印狀態代碼設定區段"
         };
         /// <summary>
+        /// PinterStatus Collection(韓文)
+        /// </summary>
+        static readonly NameValueCollection NameValueCollectionKO = new NameValueCollection
+        {
+            #region "列印狀態代碼設定區段"
+            {"4000","00:No.1 고온 알람(X46_ON)"},
+            {"4001","01:No.2 고온 알람(X47_ON)"},
+            {"4002","02:No.3 고온 알람(X48_ON)"},
+            {"4003","03:No.4 고온 알람"},
+            {"4004","04:No.5 고온 알람"},
+            {"4005","05:No.6 고온 알람"},
+            {"4006","06:No.7 고온 알람"},
+            {"4007","07:No.8 고온 알람"},
+            {"4008","08:No.9 고온 알람"},
+            {"4009","09:No.10 고온 알람"},
+            {"4010","10:No.11 고온 알람"},
+            {"4011","11:No.12 고온 알람"},
+            {"4012","12:No.13 고온 알람"},
+            {"4013","13:No.14 고온 알람"},
+            {"4014","14:No.15 고온 알람"},
+            {"4015","15:No.16 고온 알람"},
+            {"4016","16:No.1 OTP 과온도(X49_ON)"},
+            {"4017","17:No.2 OTP 과온도(X4A_ON)"},
+            {"4018","18:No.3 OTP 과온도(X4B_ON)"},
+            {"4019","19:No.4 OTP 과온도"},
+            {"4020","20:No.5 OTP 과온도"},
+            {"4021","21:No.6 OTP 과온도"},
+            {"4022","22:No.7 OTP 과온도"},
+            {"4023","23:No.8 OTP 과온도"},
+            {"4024","24:No.9 OTP 과온도"},
+            {"4025","25:No.10 OTP 과온도"},
+            {"4026","26:No.11 OTP 과온도"},
+            {"4027","27:No.12 OTP 과온도"},
+            {"4028","28:No.13 OTP 과온도"},
+            {"4029","29:No.14 OTP 과온도"},
+            {"4030","30:No.15 OTP 과온도"},
+            {"4031","31:No.16 OTP 과온도"},
+            {"4032","32:No.1 송풍기 과부하(X40_ON)"},
+            {"4033","33:No.2 송풍기 과부하(X41_ON)"},
+            {"4034","34:No.3 송풍기 과부하(X42_ON)"},
+            {"4035","35:No.4 송풍기 과부하"},
+            {"4036","36:No.5 송풍기 과부하"},
+            {"4037","37:No.6 송풍기 과부하"},
+            {"4038","38:No.7 송풍기 과부하"},
+            {"4039","39:No.8 송풍기 과부하"},
+            {"4040","40:No.9 송풍기 과부하"},
+            {"4041","41:No.10 송풍기 과부하"},
+            {"4042","42:No.11 송풍기 과부하"},
+            {"4043","43:No.12 송풍기 과부하"},
+            {"4044","44:No.13 송풍기 과부하"},
+            {"4045","45:No.14 송풍기 과부하"},
+            {"4046","46:No.15 송풍기 과부하"},
+            {"4047","47:No.16 송풍기 과부하"},
+            {"4048","48:No.1 저온 알람(X43_OFF)"},
+            {"4049","49:No.2 저온 알람(X44_OFF)"},
+            {"4050","50:No.3 저온 알람(X45_OFF)"},
+            {"4051","51:No.4 저온 알람"},
+            {"4052","52:No.5 저온 알람"},
+            {"4053","53:No.6 저온 알람"},
+            {"4054","54:No.7 저온 알람"},
+            {"4055","55:No.8 저온 알람"},
+            {"4056","56:No.9 저온 알람"},
+            {"4057","57:No.10 저온 알람"},
+            {"4058","58:No.11 저온 알람"},
+            {"4059","59:No.12 저온 알람"},
+            {"4060","60:No.13 저온 알람"},
+            {"4061","61:No.14 저온 알람"},
+            {"4062","62:No.15 저온 알람"},
+            {"4063","63:No.16 저온 알람"},
+            {"4064","64:투입부 송풍기 과부하(X20_ON)"},
+            {"4065","65:배출부 송풍기 과부하(X21_ON)"},
+            {"4066","66:예비"},
+            {"4067","67:투입 컨베이어 인버터 이상(X29_OFF)"},
+            {"4068","68:배출 컨베이어 인버터 이상(X28_OFF)"},
+            {"4069","69:배출 이동 인버터 이상(X27_OFF)"},
+            {"4070","70:텐션 유압 펌프 과부하(X24_ON)"},
+            {"4071","71:체인 급유 펌프 과부하(X25_ON)"},
+            {"4072","72:메인 컨베이어 인버터 이상(X26_OFF)"},
+            {"4073","73:배출 이동 전진 리밋 이상(X1E_OFF)"},
+            {"4074","74:배출 이동 후진 리밋 이상(X1F_OFF)"},
+            {"4075","75:체인 급유 유면 이상(X0D_ON)"},
+            {"4076","76:배출 이동 위치 이상"},
+            {"4077","77:진공 송풍기 모터 과부하"},
+            {"4078","78:투입 암 승강 서보 드라이버 이상(XA08_ON)"},
+            {"4079","79:배출 회전 암 인버터 이상(X2A_OFF)"},
+            {"4080","80:투입 컨베이어 수직 위치 이상(X37_OFF)"},
+            {"4081","81:투입 컨베이어 수평 위치 이상(X36_OFF)"},
+            {"4082","82:투입 암 롱 푸시 위치 이상(X3D_OFF、X3C_ON)"},
+            {"4083","83:투입 암 롱 풀 위치 이상(X3C_OFF、X3D_ON)"},
+            {"4084","84:투입 암 클립 닫힘 위치 이상(X3B_OFF、X3A_ON)"},
+            {"4085","85:투입 암 클립 열림 위치 이상(X3A_OFF、X3B_ON)"},
+            {"4086","86:배출 암 좌측 클립 열림 위치 이상(X53_OFF、X57_ON)"},
+            {"4087","87:배출 암 좌측 클립 닫힘 위치 이상(X57_OFF、X53_ON)"},
+            {"4088","88:배출 암 수직 위치 이상(X12_OFF)"},
+            {"4089","89:배출 암 수평 위치 이상(X10_OFF)"},
+            {"4090","90:배출 암 롱 상승 위치 이상(X13_OFF、X15_ON)"},
+            {"4091","91:배출 암 롱 하강 위치 이상(X15_OFF、X13_ON)"},
+            {"4092","92:배출 암 숏 상승 위치 이상(X16_OFF、X17_ON)"},
+            {"4093","93:배출 암 숏 하강 위치 이상(X17_OFF、X16_ON)"},
+            {"4094","94:배출 암 우측 클립 열림 위치 이상(X5B_OFF、X5F_ON)"},
+            {"4095","95:배출 암 우측 클립 닫힘 위치 이상(X5F_OFF、X5B_ON)"},
+            {"4096","96:투입 클립 열림 위치 이상(X2_OFF、X6_ON)"},
+            {"4097","97:투입 클립 닫힘 위치 이상(X3_OFF)"},
+            {"4098","98:배출 클립 열림 위치 이상(X9_OFF、X7_ON)"},
+            {"4099","99:배출 클립 닫힘 위치 이상(X0A_OFF)"},
+            {"4100","100:메인 컨베이어 스텝 위치 이상(X0_OFF)"},
+            {"4101","101:메인 컨베이어 스텝 시간 초과(Y117_ON)"},
+            {"4102","102:메인 컨베이어 미구동 시간 초과"},
+            {"4103","103:메인 컨베이어 PCB 걸림(X0B_ON)"},
+            {"4104","104:메인 컨베이어 강제 구동 경고"},
+            {"4105","105:체인 텐션 부족(X8_OFF)"},
+            {"4106","106:예비"},
+            {"4107","107:예비"},
+            {"4108","108:예비"},
+            {"4109","109:투입 C/V 클립 열림 위치 이상(X34_OFF、X35_ON)"},
+            {"4110","110:투입 C/V 클립 닫힘 위치 이상(X35_OFF、X34_ON)"},
+            {"4111","111:예비"},
+            {"4112","112:투입 컨베이어 구동 시간 초과"},
+            {"4113","113:투입 암 승강 서보 구동 시간 초과"},
+            {"4114","114:투입 컨베이어 PCB 낙하"},
+            {"4115","115:투입 암 PCB 낙하"},
+            {"4116","116:투입 암 승강 서보 상한 리밋 이상"},
+            {"4117","117:투입 암 승강 서보 하한 리밋 이상"},
+            {"4118","118:투입 컨베이어 PCB 잔류 경고"},
+            {"4119","119:배출 컨베이어 PCB 걸림(X0F_ON)"},
+            {"4120","120:배출 PCB 낙하(X1C_ON)"},
+            {"4121","121:배출 컨베이어 PCB 잔류 경고"},
+            {"4122","122:배출 이동 수동 경고"},
+            {"4123","123:원점 미복귀"},
+            {"4124","124:투입 안전문 센서 이상(X4_OFF、X5_OFF)"},
+            {"4125","125:배출 안전문 센서 이상(X1A_OFF、X1B_OFF)"},
+            {"4126","126:오븐 내부 PCB 낙하"},
+            {"4127","127:주전원 차단"},
+            {"4128","128:비상 정지 스위치 이상(X2D_OFF)"},
+            {"4129","129:전원 상순 이상(X2C_ON)"},
+            {"4130","130:배출 공압 저하(X0C_OFF)"},
+            {"4131","131:설비 배기 이상(X2F_ON)"},
+            {"4132","132:배출 인터록 신호 이상(X1D_OFF、X0F_ON)"},
+            {"4133","133:PLC 배터리 부족"},
+            {"4134","134:월간 정기 점검 알림"},
+            {"4135","135:분기 정기 점검 알림"},
+            {"4136","136:연간 정기 점검 알림"},
+            {"4137","137:투입 전단 컨베이어 인버터 이상(X2B_OFF)"},
+            {"4138","138:투입 전단 컨베이어 PCB 걸림(X7E_ON、X7F_ON)"},
+            {"4139","139:투입 상부 이오나이저 이상(X3E_OFF)"},
+            {"4140","140:투입 하부 이오나이저 이상(X3F_OFF)"},
+            {"4141","141:자동 시작 시 히터 꺼짐"},
+            {"4142","142:자동 시작 온도 인터록 해제"},
+            {"4143","143:배출 이오나이저 이상(X11_OFF)"},
+            {"4144","144:No.1 배기 풍압 이상"},
+            {"4145","145:No.2 배기 풍압 이상"},
+            {"4146","146:No.3 배기 풍압 이상"},
+            {"4147","M01:비상 정지 스위치 이상"},
+            {"4148","M02:상순 릴레이 이상"},
+            {"4149","M03:투입 PCB 걸림"},
+            {"4150","M04:배출 PCB 걸림"},
+            {"4151","M05:UV 안전문 열림"},
+            {"4152","M06:송풍기 모터 과부하"},
+            {"4153","M07:"},
+            {"4154","M08:냉각 팬 A 과부하"},
+            {"4155","M09:배기 온도 높음"},
+            {"4156","M10:1번 램프 전원 공급 장치 이상"},
+            {"4157","M11:2번 램프 전원 공급 장치 이상"},
+            {"4158","M12:3번 램프 전원 공급 장치 이상"},
+            {"4159","M13:4번 램프 전원 공급 장치 이상"},
+            {"4160","M14:인버터 이상"},
+            {"4161","M15:배출 인터록 이상"},
+            {"4162","M16:내부 PCB 리밋 이상"},
+            {"4163","M17:컨베이어 모터 과부하"},
+            {"4164","M18:냉각 팬 B 과부하"},
+            {"4165","M19:냉각 팬 C 과부하"},
+            {"4166","M20:컨베이어 구동 중 램프 미점등"},
+            {"4167","M21:램프 점등 중 컨베이어 미구동"},
+            {"4168","M22:"},
+            {"4169","M23:"},
+            {"4170","M24:"},
+            {"4171","M25:"},
+            {"4172","M26:"},
+            {"4173","M27:UV1 점등 이상"},
+            {"4174","M28:UV2 점등 이상"},
+            {"4175","M29:UV3 점등 이상"},
+            {"4176","M30:UV4 점등 이상"},
+            {"4177","M31:UV 점등 후 30초 초과"},
+            {"4178","M32:1번 램프 정비 시간 도달"},
+            {"4179","M33:2번 램프 정비 시간 도달"},
+            {"4180","M34:3번 램프 정비 시간 도달"},
+            {"4181","M35:4번 램프 정비 시간 도달"},
+            {"4182","M36:롤러 정비 시간 도달"},
+            {"4183","M37:"},
+            {"4184","M38:"},
+            {"4185","M39:"},
+            {"4186","M40:절전 모드 동작 중"},
+            #endregion "列印狀態代碼設定區段"
+        };
+        /// <summary>
         /// PinterStatus Collection
         /// </summary>
         static readonly NameValueCollection NameValueCollectionCN = new NameValueCollection
@@ -1024,6 +1326,8 @@ namespace GP_GCP_GUC
                 return NameValueCollection[Description];
             else if (Country == Languages.EN)
                 return NameValueCollectionEN[Description];
+            else if (Country == Languages.KO)
+                return NameValueCollectionKO[Description];
             else
                 return NameValueCollectionCN[Description];
         }
@@ -1034,6 +1338,8 @@ namespace GP_GCP_GUC
                 return NameValueCollection;
             else if (Country == Languages.EN)
                 return NameValueCollectionEN;
+            else if (Country == Languages.KO)
+                return NameValueCollectionKO;
             else
                 return NameValueCollectionCN;
         }
