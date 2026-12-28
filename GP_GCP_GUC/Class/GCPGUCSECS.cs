@@ -12,6 +12,10 @@ using GPCore.ProcessProgram;
 using GP_SECS_GEM;
 using GPCore;
 using QGACTIVEXLib;
+using QSACTIVEXLib;
+using Serilog;
+using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace GP_GCP_GUC
 {
@@ -274,8 +278,139 @@ namespace GP_GCP_GUC
         /// <summary> 使用在Coater的GEM</summary>
         public GUCJSECS(SECSParameter SECSParameter) : base(SECSParameter)
         {
+            EquipmentId = LoadEquipmentId();
+            HookReceivedMessagePreprocess();
         }
         #endregion "SECS條件初始化區"
+        #region "S1F3 擴充格式（L,2 <A 設備ID> <L,n SVID>）與 ASCII SVID 轉 U4"
+        /// <summary> 設備 ID 參數名稱（MongoDB GCP_GUC / SYS）</summary>
+        private const string EquipmentIdParameterName = "EquipmentID";
+        /// <summary> S1F3 擴充格式要比對的設備 ID；空字串表示尚未設定，不檢查</summary>
+        public string EquipmentId { get; private set; }
+        /// <summary> GP_GEM 原本的收訊處理方法（private，交給 QuickGEM 處理）</summary>
+        private MethodInfo _BaseQSEventMethod;
+        /// <summary> GP_GEM 原本的收訊處理方法的 EVENT_ID 參數型別（GP_SECS_GEM 內嵌的型別）</summary>
+        private Type _BaseEventIdType;
+
+        /// <summary> 讀取設備 ID 設定；尚未設定時在資料庫建立空白項目，方便現場填寫</summary>
+        private static string LoadEquipmentId()
+        {
+            try
+            {
+                S1F3Setting setting = ParameterSet<S1F3Setting>.GetParameter("GCP_GUC", "GCP_GUC", "SYS", EquipmentIdParameterName) ?? new S1F3Setting();
+                if (string.IsNullOrWhiteSpace(setting.EquipmentID))
+                {
+                    setting.EquipmentID = string.Empty;
+                    ParameterSet<S1F3Setting>.SaveParameter(setting, "GCP_GUC", "GCP_GUC", "SYS", EquipmentIdParameterName);
+                }
+                return setting.EquipmentID.Trim();
+            }
+            catch (Exception e)
+            {
+                Log.Logger.Warning($"S1F3 設備ID 設定讀取失敗，略過設備ID 檢查：{e.Message}");
+                return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// 把 GP_GEM 掛在 QuickSECS QSEvent 上的收訊處理換成 OnQSEventPreprocess，
+        /// 先把擴充格式的 S1F3 轉成標準格式，再交回原本的處理流程。
+        /// 任何一步失敗都維持原本的掛法，不影響 SECS 通訊。
+        /// </summary>
+        private void HookReceivedMessagePreprocess()
+        {
+            try
+            {
+                Assembly secsAssembly = typeof(GP_GEM).Assembly;
+                _BaseQSEventMethod = typeof(GP_GEM).GetMethod("AxQSWrapper_QSEvent", BindingFlags.Instance | BindingFlags.NonPublic);
+                Type handlerType = secsAssembly.GetType("QSACTIVEXLib._IQSWrapperEvents_QSEventEventHandler");
+                Type eventSourceType = secsAssembly.GetType("QSACTIVEXLib._IQSWrapperEvents_Event");
+                if (_BaseQSEventMethod == null || handlerType == null || eventSourceType == null)
+                {
+                    Log.Logger.Warning("S1F3 擴充格式未啟用：找不到 GP_GEM 的收訊處理方法");
+                    return;
+                }
+                _BaseEventIdType = _BaseQSEventMethod.GetParameters()[1].ParameterType;
+
+                // 先把兩個委派都建好，確定都能建立才動事件
+                Delegate baseHandler = Delegate.CreateDelegate(handlerType, this, _BaseQSEventMethod);
+                MethodInfo preprocess = typeof(GUCJSECS).GetMethod(nameof(OnQSEventPreprocess), BindingFlags.Instance | BindingFlags.NonPublic);
+                Delegate newHandler = Delegate.CreateDelegate(handlerType, this, preprocess);
+
+                var qsEvent = new ComAwareEventInfo(eventSourceType, "QSEvent");
+                qsEvent.RemoveEventHandler(AxQSWrapper, baseHandler);
+                try
+                {
+                    qsEvent.AddEventHandler(AxQSWrapper, newHandler);
+                }
+                catch
+                {
+                    qsEvent.AddEventHandler(AxQSWrapper, baseHandler);
+                    throw;
+                }
+                Log.Logger.Information($"S1F3 擴充格式已啟用，設備ID = \"{EquipmentId}\"");
+            }
+            catch (Exception e)
+            {
+                _BaseQSEventMethod = null;
+                Log.Logger.Warning($"S1F3 擴充格式未啟用：{e}");
+            }
+        }
+
+        /// <summary> QuickSECS 收發事件的前處理：轉換擴充格式的 S1F3，其餘原封不動交給 GP_GEM</summary>
+        private void OnQSEventPreprocess(int lID, EVENT_ID EventID, int S, int F, int W_Bit, int SystemBytes, object RawData, object Head, string pEventText)
+        {
+            try
+            {
+                if (EventID == EVENT_ID.QS_EVENT_RECV_MSG && S == 1 && F == 3 && RawData is byte[] raw)
+                {
+                    S1F3ConvertResult result = S1F3Extension.Convert(raw);
+                    if (result.HasEquipmentId)
+                    {
+                        if (!string.IsNullOrEmpty(EquipmentId) && !S1F3Extension.IsEquipmentIdMatch(result.EquipmentId, EquipmentId))
+                        {
+                            Log.Logger.Warning($"S1F3 設備ID 不符：收到 \"{result.EquipmentId}\"，本機設定 \"{EquipmentId}\"，回覆 S9F7");
+                            SendS9F7(SystemBytes, Head);
+                            return;
+                        }
+                        if (string.IsNullOrEmpty(EquipmentId))
+                            Log.Logger.Warning($"S1F3 收到設備ID \"{result.EquipmentId}\"，但本機尚未設定 {EquipmentIdParameterName}，略過檢查");
+                    }
+                    if (result.Error != null)
+                    {
+                        // ASCII SVID 無法轉成 U4（不是數字），QuickGEM 無法處理，回 S9F7 Illegal Data
+                        Log.Logger.Warning($"S1F3 {result.Error}，回覆 S9F7");
+                        SendS9F7(SystemBytes, Head);
+                        return;
+                    }
+                    if (result.Changed)
+                        RawData = result.StandardBody;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Logger.Warning($"S1F3 擴充格式轉換失敗，改用原始訊息：{e.Message}");
+            }
+
+            try
+            {
+                _BaseQSEventMethod.Invoke(this, new object[] { lID, Enum.ToObject(_BaseEventIdType, (int)EventID), S, F, W_Bit, SystemBytes, RawData, Head, pEventText });
+            }
+            catch (TargetInvocationException e)
+            {
+                Log.Logger.Error($"GP_GEM 收訊處理發生錯誤：{e.InnerException}");
+            }
+        }
+
+        /// <summary> 回覆 S9F7 Illegal Data，內容為原訊息的 10 位元組表頭（MHEAD）</summary>
+        private void SendS9F7(int SystemBytes, object Head)
+        {
+            object body = null;
+            object mhead = Head;
+            AxQSWrapper.DataItemOut(ref body, 10, SECSII_DATA_TYPE.BINARY_TYPE, ref mhead);
+            AxQSWrapper.SendSECSIIMessage(9, 7, 0, ref SystemBytes, body);
+        }
+        #endregion "S1F3 擴充格式（L,2 <A 設備ID> <L,n SVID>）與 ASCII SVID 轉 U4"
         #region "覆寫基底函數區"
         /// <summary> When SECS driver receive Remote Command. </summary>
         public override RemoteCommandResponse RemoteCommandControl(RemoteCommand RemoteCommand)
@@ -371,6 +506,15 @@ namespace GP_GCP_GUC
         /// </summary>
         public override void GEM_QGEvent(int lID, int S, int F, int W_Bit, int SystemBytes, object RawData, int Length)
         {
+            // S6F11 客戶格式：去掉 DATAID、CEID 改為 ASCII → L,2 <A CEID> <L,n 報告>
+            if (S == 6 && F == 11 && RawData is byte[] s6f11)
+            {
+                byte[] converted = S6F11Extension.Convert(s6f11, out string s6f11Error);
+                if (s6f11Error == null)
+                    RawData = converted;
+                else
+                    Log.Logger.Warning($"S6F11 格式轉換失敗，以原格式送出：{s6f11Error}");
+            }
             if (S == 7 && F == 4)//S7F24 Not Formatted Process Program Data
             {
                 byte[] Tmp = RawData as byte[];
@@ -388,7 +532,7 @@ namespace GP_GCP_GUC
                 //}
                 AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
             }
-            if (S == 7 && F == 24)//S7F24 Formatted Process Program Data
+            else if (S == 7 && F == 24)//S7F24 Formatted Process Program Data
             {
                 byte[] Tmp = RawData as byte[];
                 if (Tmp[2] == 0)
