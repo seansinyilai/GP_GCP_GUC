@@ -444,9 +444,17 @@ namespace GP_GCP_GUC
             };
             SECS_GEM.StopCommand += rm =>
             {
-                //var Tmp = IndependentPLCList.Find(o => o.PLCStation.Equals(PLCStation.GUCJ)) as GUCJPLC;
-                //var HCAck = Tmp.Stop();
-                var HCAck = HCACKValule.Acknowledge;
+                var HCAck = HCACKValule.CantPerform;
+                try
+                {
+                    //PLC未連線時無法停止進板，不可回覆成功
+                    if (LoadUnLoadPLC?.PLCConnect ?? false)
+                        HCAck = Stop();
+                }
+                catch (Exception e)
+                {
+                    Log.Logger.Error(e, "SECS StopCommand");
+                }
                 RemoteCommandLog.Debug($"STOP:{HCAck}");
                 return new RemoteCommandResponse(HCAck);
             };
@@ -950,11 +958,12 @@ namespace GP_GCP_GUC
         /// <summary>Stop </summary>
         public HCACKValule Stop()
         {
+            //PCLink中斷或程式重啟時StartCommand會是false，但M8700可能仍為1，故一律先停止進板
+            StopProduct();
             if (LoadUnLoadPLC.StartCommand.Equals(false))
             {
                 return HCACKValule.Already;
             }
-            StopProduct();
             LoadUnLoadPLC.StartCommand = false;
             return HCACKValule.Acknowledge;
         }
