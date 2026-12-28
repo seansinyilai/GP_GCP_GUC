@@ -1,0 +1,170 @@
+# GP_GCP_GUC
+
+群翊工業 GCP(烤箱)+ GUC(UV 機)連線設備的上位監控程式(WPF,.NET Framework 4.8)。
+
+程式透過 PLC 閘道服務讀寫兩台三菱 PLC,提供現場操作畫面、配方與批號管理、歷史紀錄,並以 SECS/GEM 與工廠 Host 通訊。
+
+> 目前進度、已知問題與待確認事項請看 [HANDOFF.md](HANDOFF.md)。
+
+## 系統架構
+
+```mermaid
+flowchart LR
+    Host[工廠 Host / EAP] <-->|SECS/GEM| GEM[QuickGEM / QuickSECS<br/>ActiveX]
+    GEM <--> App[GP_GCP_GUC.exe]
+    App <-->|WCF 雙向回呼| Gate[PLC 閘道服務<br/>不在本 repo]
+    Gate <--> P1[站號 1:GUCF<br/>UV 機 PLC]
+    Gate <--> P2[站號 2:GCP<br/>烤箱 PLC]
+    App <--> DB[(MongoDB<br/>localhost:27017)]
+    App --> CSV[C:\Layout CSV<br/>C:\GP 日誌]
+```
+
+- `App.xaml` 以資源方式建立 `GCPGUCClass`([GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs)),它是整個程式的核心:建立 PLC 物件、SECS、各頁 ViewModel、批號佇列與計時器。
+- 閘道服務每次回報點位變化時呼叫 `SearchACT`,再由各站的 `StationSearchACT` 更新點位值並觸發後續動作。
+- 程式每秒檢查一次閘道連線,斷線會自動重連並重新註冊點位。
+- 以 Mutex 限制只能開啟一個執行個體。
+
+## 環境需求
+
+| 項目 | 說明 |
+|---|---|
+| Windows + .NET Framework 4.8 | |
+| Visual Studio 2022 以上 | 需含 .NET 桌面開發;要編譯安裝檔需另裝 *Microsoft Visual Studio Installer Projects* 擴充 |
+| QuickGEM / QuickSECS(ITRI) | 專案以 COM 參考 `QGACTIVEXLib`、`QSACTIVEXLib`,**編譯機與執行機都要安裝並註冊**。開發機目前為 QuickGEM 7.32、QuickSECS 2305A |
+| MongoDB | 本機 `localhost:27017`(預設位址寫在 `MongodbConnect` 套件內) |
+| PLC 閘道服務 | 另一支程式,連線細節在 `GPCore` 套件的 `GPPLCGate` 內 |
+| NuGet 私有來源 | `https://nuget.pkg.github.com/GroupUpTeam/index.json`,需要有讀取權限的 GitHub 帳號與 token |
+
+主要套件:`GPCore`、`GPMVVM`、`GP_SECS_GEM`(以上為公司私有)、`OxyPlot.Wpf`(nuget.org)。版本以 [GP_GCP_GUC.csproj](GP_GCP_GUC.csproj) 為準。
+
+## 建置
+
+**請使用 x86。** QuickGEM / QuickSECS 只註冊了 32 位元 COM,而 `Any CPU` 編出來的執行檔在 64 位元 Windows 上會以 64 位元執行。
+
+在 Visual Studio 開啟上一層的 `GP_GCP_GUC.sln`,選 `Debug | x86` 或 `Release | x86` 後建置。
+
+命令列(在本資料夾執行,MSBuild 路徑依安裝版本調整):
+
+```powershell
+& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GP_GCP_GUC.csproj -restore -p:Configuration=Debug -p:Platform=x86
+```
+
+輸出在 `bin\x86\Debug\net48\`。因為有 COM 參考,`dotnet build` 不適用,請用 Visual Studio 內附的 MSBuild。
+
+本 repo 沒有自動化測試。
+
+## 安裝與部署
+
+安裝專案在上一層的 `GP_GCP_GUCInstall`,在 Visual Studio 建置後產生 `.msi`。它會:
+
+1. 安裝主程式,並把 `Document` 內的 SECS/GEM 設定放到 `C:\ITRIinit`。
+2. 詢問「是否覆蓋 ITRI 文件」。選 Yes 時,由 [ITRISet.cs](InstallClass/ITRISet.cs) 把 `GCP.bson`、`GUCF.bson` 匯入 MongoDB `GPSECS.MutiEqpBase`。
+
+> 覆蓋前請先備份現場的 `C:\ITRIinit` 與 MongoDB,現場調整過的設定可能只存在該機台上。
+
+## 操作畫面
+
+| 頁面 | 功能 | 按鈕所需權限 |
+|---|---|---|
+| 主頁 | 溫度、UV 燈、連線狀態、選配方、開始/停止、新增/移除批號、Terminal 訊息 | 無限制 |
+| 生產紀錄 / 警報歷史 / 溫度歷史 | 依時間查詢 | 無限制 |
+| 參數設定 | 各站的 SV、DV、事件、警報定義 | Manager 以上 |
+| P.P. Manager | 配方編輯 | Manager 以上 |
+| EAP 通訊 | SECS 連線參數與 GEM 設定 | Administrator |
+| 人員管理 | 帳號與權限 | 按鈕無限制,頁內依登入者權限控管 |
+
+語言按鈕依序切換:繁體中文 → 英文 → 韓文。字串集中在 [LanguagesControl.cs](ConstClass/LanguagesControl.cs)。
+
+## SECS/GEM
+
+實作在 [GCPGUCSECS.cs](Class/GCPGUCSECS.cs),`MDLN` 為 `GP_GUCJ`,`SOFTREV` 取自組件版本。
+
+### 遠端命令(S2F41)
+
+| RCMD | 參數 | 行為 |
+|---|---|---|
+| `PP_SELECT` | `PPID` | 下載配方到兩台 PLC。需 PC 可控,且批號佇列為空或與目前配方同名 |
+| `START` | – | 開始生產 |
+| `ADDLOT` | `LOTID`、`COUNT` | 新增批號 |
+| `REMOVELOT` | `LOTID` | 移除批號 |
+| `GO_LOCAL` / `GO_REMOTE` | – | 切換 Online Local / Remote |
+| `STOP` | – | 停止進板(`M8700` 寫 0)。原本未在生產時回 `Already`;PLC 未連線或寫入失敗時回 `CantPerform` |
+| `WARM_UP`、`LIGHT_ON`、`LIGHT_OFF` | – | **只回覆 Acknowledge,不會動作**(見 HANDOFF) |
+
+### 客戶專用訊息格式
+
+本版本對兩個訊息做了非標準處理,對接 Host 前務必確認。
+
+**S1F3(Host → 設備)** 除標準格式外,也接受帶設備 ID 的外層與 ASCII SVID:
+
+```
+L,2                          L,1
+  <A "EQ1">          →         <U4 1000>
+  <L,1 <A "1000">>
+```
+
+- 設備 ID 不符,或 ASCII SVID 不是數字時,回 `S9F7`。
+- 本機設備 ID 存在 MongoDB 系統參數 `EquipmentID`(`GCP_GUC` / `SYS`)。首次啟動會建立空白項目;空白表示不檢查。設定在啟動時讀取,修改後需重開程式。
+
+**S6F11(設備 → Host)** 一律去掉 DATAID,並把 CEID 改成 ASCII。沒有開關可切回標準格式:
+
+```
+L,3                          L,2
+  <U4 1>                       <A "406">
+  <U4 406>           →         <L,n 報告...>
+  <L,n 報告...>
+```
+
+轉換邏輯在 [S1F3Extension.cs](Class/S1F3Extension.cs)、[S6F11Extension.cs](Class/S6F11Extension.cs) 與 [SecsIIItem.cs](Class/SecsIIItem.cs)。
+
+## PLC 點位
+
+點位以列舉加上 `[PointInfo]` 屬性定義:列舉名稱是 PLC 位址,`Description` 是程式內與 SECS 使用的名稱。`DivisionC` / `"10"` 表示 PLC 值為實際值的 10 倍。
+
+| 內容 | 位址 | 定義位置 |
+|---|---|---|
+| 溫控 1–12 段 SV / PV | D800–D811 / D900–D911(×10) | [StaticClass.cs](StaticClass/StaticClass.cs) |
+| UV 燈 1–4 開關 / 功率 | M395–M398 / D310–D313 | 同上 |
+| 烤箱步進時間 | D820(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
+| UV 輸送速度 | D334(×10) | [GUCRecipePoint.cs](Enum/GUCRecipePoint.cs) |
+| 製程狀態 / 批號管理啟用 | D740 / M5010 | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
+| PC 可控(`0` = 可控) | M130 | [ControlPoint.cs](Enum/GCP/ControlPoint.cs) |
+| 進板許可 / 配方下載完成脈波(2 秒) | M8700 / M8701 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
+| 烤箱警報(ALID 4000–4146) | M2000–M2146 | [AlarmPoint.cs](Enum/GCP/AlarmPoint.cs) |
+| UV 機警報(ALID 4147 起) | M1 起 | [GUCFAlarmPoint.cs](Enum/GUCFAlarmPoint.cs) |
+| UV 燈使用時數 | D180–D187、D280–D287 | [GUCStatusPoint.cs](Enum/GUCStatusPoint.cs) |
+
+## 資料與日誌位置
+
+**MongoDB**
+
+- `GCP_GUC`:`ProcessProgram`(配方)、`Staff`、`AlarmRecord`、`MachineRecord`、`TemperatureRecord`、`LotProduct`、`Product`,以及系統參數(語言、設備 ID)
+- `GPSECS.MutiEqpBase`:各站 SV / DV / 事件 / 警報定義
+
+**檔案**
+
+| 路徑 | 內容 |
+|---|---|
+| `C:\Layout\TemperatureRecord\<站別>\yyyyMMdd.csv` | 溫度,每 30 秒一筆 |
+| `C:\Layout\MachineRecord\<站別>\yyyyMMdd.csv` | 機台參數,有變動時記錄 |
+| `C:\LayoutCSV` | 警報歷史頁匯出 |
+| `C:\GP\Error` | 程式錯誤與警告(查問題先看這裡) |
+| `C:\GP\OPCommand`、`C:\GP\RemoteCommand` | 操作員按鈕、Host 遠端命令 |
+| `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
+| `C:\GP\PP` | 被覆蓋或刪除的配方備份 |
+| `C:\ITRIinit` | QuickGEM 設定;配方檔在 `ProcessJob\*.pjb` |
+
+## 專案結構
+
+```
+GP_GCP_GUCClass.cs   核心類別:初始化、命令、批號流程、WCF 回呼
+AbstractClass/       PLC 站別與控制器基底
+Attribute/           點位與站別的自訂屬性
+Class/               SECS、配方、批號、基板、紀錄等資料類別
+ConstClass/          語系、登入、資料紀錄與 CSV 輸出
+Enum/                PLC 點位、站別、溫控與 UV 清單
+ViewModel/           各頁邏輯;GCPPLC.cs(烤箱)、GUCJPLC.cs(UV 機)
+View/ MyUserControl/ WPF 畫面與彈出視窗
+Document/            SECS/GEM 初始設定與 MongoDB 匯入檔
+InstallClass/        安裝時執行的自訂動作
+```
