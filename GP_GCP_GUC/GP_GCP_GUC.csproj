@@ -13,29 +13,9 @@
     <None Remove="Resource\Project1.ico" />
   </ItemGroup>
   <ItemGroup>
-    <COMReference Include="QGACTIVEXLib">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>dcf453ea-d30f-47d6-a916-cfd254b85739</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </COMReference>
-    <COMReference Include="QSACTIVEXLib">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>b25f3585-0060-40de-b95f-80146b9365e6</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="GPCore" Version="1.0.71" />
+    <PackageReference Include="GPCore" Version="1.1.1" />
     <PackageReference Include="GPMVVM" Version="25.6.21.9" />
-    <PackageReference Include="GP_SECS_GEM" Version="1.63.0" />
+    <PackageReference Include="GP_SECS_GEM.KCC" Version="2.0.7.1" />
     <PackageReference Include="OxyPlot.Wpf" Version="2.2.1" />
   </ItemGroup>
   <ItemGroup>
@@ -44,6 +24,10 @@
   <ItemGroup>
     <Resource Include="Resource\GPL.png" />
     <Resource Include="Resource\Project1.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 啟動時用來補上現場缺少的 KCC 定義，見 Class\KccDefinitions.cs -->
+    <EmbeddedResource Include="Document\ITRIinit\EqpInitData\Eqp*.csv" LogicalName="EqpInitData.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Document\ITRIinit\ProcessJob\" />

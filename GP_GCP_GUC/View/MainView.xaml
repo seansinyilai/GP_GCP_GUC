@@ -100,6 +100,14 @@
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
+                <Button
+                    Grid.Column="4"
+                    Margin="4"
+                    Command="{Binding ShowCommand, Source={StaticResource HostMessageViewModel}}">
+                    <Viewbox StretchDirection="DownOnly">
+                        <TextBlock Margin="4" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[HostMessage], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
+                </Button>
                 <!--<Button
                     Grid.Column="4"
                     Margin="4"

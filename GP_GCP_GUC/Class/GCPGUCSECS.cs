@@ -11,11 +11,10 @@ using GP_SECS_GEM.E94;
 using GPCore.ProcessProgram;
 using GP_SECS_GEM;
 using GPCore;
+using GPSecsGem.Secs;
 using QGACTIVEXLib;
 using QSACTIVEXLib;
 using Serilog;
-using System.Reflection;
-using System.Runtime.InteropServices;
 
 namespace GP_GCP_GUC
 {
@@ -266,6 +265,12 @@ namespace GP_GCP_GUC
         }
     }
     #endregion "Event 事件 參數宣告們"
+    /// <summary> 設備 ID 設定（存於 MongoDB GCP_GUC / SYS / EquipmentID）；類別名稱沿用舊版，現場已填的資料才讀得到</summary>
+    public class S1F3Setting
+    {
+        /// <summary> 設備 ID，即 KCC 的 EQPID</summary>
+        public string EquipmentID { get; set; } = string.Empty;
+    }
     public class GUCJSECS : GP_GEM
     {
         #region "GUCJSECS 目前除了基底外使用的變數 再想辦法拿掉"
@@ -278,21 +283,22 @@ namespace GP_GCP_GUC
         /// <summary> 使用在Coater的GEM</summary>
         public GUCJSECS(SECSParameter SECSParameter) : base(SECSParameter)
         {
-            EquipmentId = LoadEquipmentId();
-            HookReceivedMessagePreprocess();
+            string equipmentId = LoadEquipmentId();
+            if (equipmentId.Length > 0)
+                EQPID = equipmentId;
+            Kcc = new KccHost(this);
         }
+        /// <summary> KCC 主機命令與事件</summary>
+        public KccHost Kcc { get; }
         #endregion "SECS條件初始化區"
-        #region "S1F3 擴充格式（L,2 <A 設備ID> <L,n SVID>）與 ASCII SVID 轉 U4"
+        #region "設備 ID（EQPID）"
         /// <summary> 設備 ID 參數名稱（MongoDB GCP_GUC / SYS）</summary>
         private const string EquipmentIdParameterName = "EquipmentID";
-        /// <summary> S1F3 擴充格式要比對的設備 ID；空字串表示尚未設定，不檢查</summary>
-        public string EquipmentId { get; private set; }
-        /// <summary> GP_GEM 原本的收訊處理方法（private，交給 QuickGEM 處理）</summary>
-        private MethodInfo _BaseQSEventMethod;
-        /// <summary> GP_GEM 原本的收訊處理方法的 EVENT_ID 參數型別（GP_SECS_GEM 內嵌的型別）</summary>
-        private Type _BaseEventIdType;
 
-        /// <summary> 讀取設備 ID 設定；尚未設定時在資料庫建立空白項目，方便現場填寫</summary>
+        /// <summary>
+        /// 讀取設備 ID 設定，作為 KCC 訊息的 EQPID（最長 30 字）；空白時套件改送 MDLN。
+        /// 尚未設定時在資料庫建立空白項目，方便現場填寫
+        /// </summary>
         private static string LoadEquipmentId()
         {
             try
@@ -307,110 +313,11 @@ namespace GP_GCP_GUC
             }
             catch (Exception e)
             {
-                Log.Logger.Warning($"S1F3 設備ID 設定讀取失敗，略過設備ID 檢查：{e.Message}");
+                Log.Logger.Warning($"設備ID 設定讀取失敗，EQPID 改用 MDLN：{e.Message}");
                 return string.Empty;
             }
         }
-
-        /// <summary>
-        /// 把 GP_GEM 掛在 QuickSECS QSEvent 上的收訊處理換成 OnQSEventPreprocess，
-        /// 先把擴充格式的 S1F3 轉成標準格式，再交回原本的處理流程。
-        /// 任何一步失敗都維持原本的掛法，不影響 SECS 通訊。
-        /// </summary>
-        private void HookReceivedMessagePreprocess()
-        {
-            try
-            {
-                Assembly secsAssembly = typeof(GP_GEM).Assembly;
-                _BaseQSEventMethod = typeof(GP_GEM).GetMethod("AxQSWrapper_QSEvent", BindingFlags.Instance | BindingFlags.NonPublic);
-                Type handlerType = secsAssembly.GetType("QSACTIVEXLib._IQSWrapperEvents_QSEventEventHandler");
-                Type eventSourceType = secsAssembly.GetType("QSACTIVEXLib._IQSWrapperEvents_Event");
-                if (_BaseQSEventMethod == null || handlerType == null || eventSourceType == null)
-                {
-                    Log.Logger.Warning("S1F3 擴充格式未啟用：找不到 GP_GEM 的收訊處理方法");
-                    return;
-                }
-                _BaseEventIdType = _BaseQSEventMethod.GetParameters()[1].ParameterType;
-
-                // 先把兩個委派都建好，確定都能建立才動事件
-                Delegate baseHandler = Delegate.CreateDelegate(handlerType, this, _BaseQSEventMethod);
-                MethodInfo preprocess = typeof(GUCJSECS).GetMethod(nameof(OnQSEventPreprocess), BindingFlags.Instance | BindingFlags.NonPublic);
-                Delegate newHandler = Delegate.CreateDelegate(handlerType, this, preprocess);
-
-                var qsEvent = new ComAwareEventInfo(eventSourceType, "QSEvent");
-                qsEvent.RemoveEventHandler(AxQSWrapper, baseHandler);
-                try
-                {
-                    qsEvent.AddEventHandler(AxQSWrapper, newHandler);
-                }
-                catch
-                {
-                    qsEvent.AddEventHandler(AxQSWrapper, baseHandler);
-                    throw;
-                }
-                Log.Logger.Information($"S1F3 擴充格式已啟用，設備ID = \"{EquipmentId}\"");
-            }
-            catch (Exception e)
-            {
-                _BaseQSEventMethod = null;
-                Log.Logger.Warning($"S1F3 擴充格式未啟用：{e}");
-            }
-        }
-
-        /// <summary> QuickSECS 收發事件的前處理：轉換擴充格式的 S1F3，其餘原封不動交給 GP_GEM</summary>
-        private void OnQSEventPreprocess(int lID, EVENT_ID EventID, int S, int F, int W_Bit, int SystemBytes, object RawData, object Head, string pEventText)
-        {
-            try
-            {
-                if (EventID == EVENT_ID.QS_EVENT_RECV_MSG && S == 1 && F == 3 && RawData is byte[] raw)
-                {
-                    S1F3ConvertResult result = S1F3Extension.Convert(raw);
-                    if (result.HasEquipmentId)
-                    {
-                        if (!string.IsNullOrEmpty(EquipmentId) && !S1F3Extension.IsEquipmentIdMatch(result.EquipmentId, EquipmentId))
-                        {
-                            Log.Logger.Warning($"S1F3 設備ID 不符：收到 \"{result.EquipmentId}\"，本機設定 \"{EquipmentId}\"，回覆 S9F7");
-                            SendS9F7(SystemBytes, Head);
-                            return;
-                        }
-                        if (string.IsNullOrEmpty(EquipmentId))
-                            Log.Logger.Warning($"S1F3 收到設備ID \"{result.EquipmentId}\"，但本機尚未設定 {EquipmentIdParameterName}，略過檢查");
-                    }
-                    if (result.Error != null)
-                    {
-                        // ASCII SVID 無法轉成 U4（不是數字），QuickGEM 無法處理，回 S9F7 Illegal Data
-                        Log.Logger.Warning($"S1F3 {result.Error}，回覆 S9F7");
-                        SendS9F7(SystemBytes, Head);
-                        return;
-                    }
-                    if (result.Changed)
-                        RawData = result.StandardBody;
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Logger.Warning($"S1F3 擴充格式轉換失敗，改用原始訊息：{e.Message}");
-            }
-
-            try
-            {
-                _BaseQSEventMethod.Invoke(this, new object[] { lID, Enum.ToObject(_BaseEventIdType, (int)EventID), S, F, W_Bit, SystemBytes, RawData, Head, pEventText });
-            }
-            catch (TargetInvocationException e)
-            {
-                Log.Logger.Error($"GP_GEM 收訊處理發生錯誤：{e.InnerException}");
-            }
-        }
-
-        /// <summary> 回覆 S9F7 Illegal Data，內容為原訊息的 10 位元組表頭（MHEAD）</summary>
-        private void SendS9F7(int SystemBytes, object Head)
-        {
-            object body = null;
-            object mhead = Head;
-            AxQSWrapper.DataItemOut(ref body, 10, SECSII_DATA_TYPE.BINARY_TYPE, ref mhead);
-            AxQSWrapper.SendSECSIIMessage(9, 7, 0, ref SystemBytes, body);
-        }
-        #endregion "S1F3 擴充格式（L,2 <A 設備ID> <L,n SVID>）與 ASCII SVID 轉 U4"
+        #endregion "設備 ID（EQPID）"
         #region "覆寫基底函數區"
         /// <summary> When SECS driver receive Remote Command. </summary>
         public override RemoteCommandResponse RemoteCommandControl(RemoteCommand RemoteCommand)
@@ -475,8 +382,7 @@ namespace GP_GCP_GUC
                         HCACK = HCACKValule.CantPerform;
                     break;
                 default:
-                    HCACK = HCACKValule.CmdNotExist;
-                    break;
+                    return Kcc.Handle(RemoteCommand) ?? new RemoteCommandResponse(HCACKValule.CmdNotExist);
             }
             return new RemoteCommandResponse(HCACK);
         }
@@ -506,67 +412,83 @@ namespace GP_GCP_GUC
         /// </summary>
         public override void GEM_QGEvent(int lID, int S, int F, int W_Bit, int SystemBytes, object RawData, int Length)
         {
-            // S6F11 客戶格式：去掉 DATAID、CEID 改為 ASCII → L,2 <A CEID> <L,n 報告>
-            if (S == 6 && F == 11 && RawData is byte[] s6f11)
-            {
-                byte[] converted = S6F11Extension.Convert(s6f11, out string s6f11Error);
-                if (s6f11Error == null)
-                    RawData = converted;
-                else
-                    Log.Logger.Warning($"S6F11 格式轉換失敗，以原格式送出：{s6f11Error}");
-            }
-            if (S == 7 && F == 4)//S7F24 Not Formatted Process Program Data
+            // RawData 已由套件轉成 KCC 格式，回覆碼為 ASCII，不可用位元組位置判斷
+            if (S == 7 && F == 4)//S7F4 Not Formatted Process Program Data（非 KCC 訊息，維持標準格式）
             {
                 byte[] Tmp = RawData as byte[];
-                //if (Tmp[2] == 0)
-                //{
-                StreamReaderIni A = new StreamReaderIni($"C:\\ITRIinit\\ProcessJob\\{LastDownloadPPID}.pjb");
-                PPBase<ProcessProgram> t = new PPBase<ProcessProgram>(LastDownloadPPID, new ProcessProgram(A));
-                if (!OnRaisInsertPPCommandEvent(new InsertPPCommandArgs(t)))
-                {
-                    Tmp[2] = 1;
-                }
-                else
-                    Tmp[2] = 0;
-                //    }
-                //}
-                AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
+                Tmp[2] = (byte)(InsertDownloadedRecipe(LastDownloadPPID) ? 0 : 1);
             }
             else if (S == 7 && F == 24)//S7F24 Formatted Process Program Data
             {
-                byte[] Tmp = RawData as byte[];
-                if (Tmp[2] == 0)
-                {
-                    StreamReaderIni A = new StreamReaderIni($"C:\\ITRIinit\\ProcessJob\\{LastDownloadPPID}.pjb");
-                PPBase<ProcessProgram> t = new PPBase<ProcessProgram>(LastDownloadPPID, new ProcessProgram(A));
-                //OnRaisInsertPPCommandEvent(new InsertPPCommandArgs(t));
-                if (!OnRaisInsertPPCommandEvent(new InsertPPCommandArgs(t)))
-                {
-                    Tmp[2] = 1;
-                }
-                else
-                {
-                    Tmp[2] = 0;
-                }
-                }
-                AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
+                RawData = SaveDownloadedRecipes(RawData);
+            }
+            else if (S == 7 && F == 34)//S7F34 建立配方檔回覆
+            {
+                RawData = SaveCreatedRecipe(RawData);
             }
             else if (S == 2 && F == 16)//S2F16 New Equipment Constant Acknoledge
             {
-                byte[] Tmp = RawData as byte[];
-                if (Tmp[2] == 0)
-                {
+                if (IsText(DecodeBody(RawData), "0"))
                     OnRaiseECChangeEndEvent(new ECChangeEndArgs(SystemBytes));
-                }
-                AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
             }
-            else
+            AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
+        }
+        /// <summary> KCC 配方回覆：成功</summary>
+        private const string RecipeOK = "1";
+        /// <summary> KCC 配方回覆：失敗</summary>
+        private const string RecipeNG = "2";
+        /// <summary>
+        /// S7F24 配方下載回覆（可能一次多筆）。
+        /// 套件已收下的每一筆配方都存進程式；存不進去的改回覆失敗，任何一筆失敗則整體失敗
+        /// </summary>
+        private object SaveDownloadedRecipes(object RawData)
+        {
+            SecsItem body = DecodeBody(RawData);
+            if (body == null || body.Format != SecsFormat.List || body.Count != 2)
+                return RawData;
+            bool allSaved = IsText(body[0], RecipeOK);
+            var recipes = new List<SecsItem>();
+            foreach (SecsItem recipe in body[1].Items)
             {
-                //ShowSECSIIMessage RawData
-                AxQSWrapper.SendSECSIIMessage(S, F, W_Bit, ref SystemBytes, RawData);
-
+                bool saved = IsText(recipe[3], RecipeOK) && InsertDownloadedRecipe(recipe[1].GetString().Trim());
+                allSaved &= saved;
+                recipes.Add(SecsItem.L(recipe[0], recipe[1], recipe[2], SecsItem.A(saved ? RecipeOK : RecipeNG)));
             }
-
+            return SecsItem.L(SecsItem.A(allSaved ? RecipeOK : RecipeNG), SecsItem.L(recipes)).ToBytes();
+        }
+        /// <summary> S7F34 建立配方回覆。套件已建立的配方存進程式；存不進去則改回覆失敗</summary>
+        private object SaveCreatedRecipe(object RawData)
+        {
+            SecsItem body = DecodeBody(RawData);
+            if (body == null || body.Format != SecsFormat.List || body.Count != 4 || !IsText(body[3], RecipeOK))
+                return RawData;
+            if (InsertDownloadedRecipe(body[2].GetString().Trim()))
+                return RawData;
+            return SecsItem.L(body[0], body[1], body[2], SecsItem.A(RecipeNG)).ToBytes();
+        }
+        /// <summary> 把套件寫入 ProcessJob 的配方檔存進程式；發生例外時視為失敗，確保 Host 仍收到回覆</summary>
+        private bool InsertDownloadedRecipe(string PPID)
+        {
+            try
+            {
+                StreamReaderIni A = new StreamReaderIni($"C:\\ITRIinit\\ProcessJob\\{PPID}.pjb");
+                return OnRaisInsertPPCommandEvent(new InsertPPCommandArgs(new PPBase<ProcessProgram>(PPID, new ProcessProgram(A))));
+            }
+            catch (Exception e)
+            {
+                Log.Logger.Error(e, $"Host 下載的配方 {PPID} 存入失敗");
+                return false;
+            }
+        }
+        /// <summary> 解析 SECS-II 內容；沒有內容時為 null</summary>
+        private static SecsItem DecodeBody(object RawData)
+        {
+            return RawData is byte[] raw && raw.Length > 0 ? SecsItem.DecodeBody(raw) : null;
+        }
+        /// <summary> 是否為指定內容的 ASCII 項目</summary>
+        private static bool IsText(SecsItem item, string text)
+        {
+            return item != null && item.Format == SecsFormat.ASCII && item.GetString().Trim() == text;
         }
         /// <summary> 
         /// Reported event to indicate that the specific process program is changed.

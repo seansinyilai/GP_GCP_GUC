@@ -207,6 +207,11 @@ namespace GP_GCP_GUC
         {
             get;
         }
+        /// <summary> Host訊息視窗繫結</summary>
+        public HostMessageViewModel HostMessageViewModel
+        {
+            get;
+        }
         /// <summary> 各PLC獨立資訊</summary>
         public List<PLCStationBase> IndependentPLCList
         {
@@ -382,6 +387,7 @@ namespace GP_GCP_GUC
             }
 
             //初始為首頁
+            HostMessageViewModel = Application.Current.FindResource("HostMessageViewModel") as HostMessageViewModel;
             GPPLCGate = new GPPLCGate();
             GPPLCGate.InitialInstanceContext(this);
 
@@ -390,10 +396,15 @@ namespace GP_GCP_GUC
             SECSParameterSet = new SECSParameterSet();
             EqpBase = SECSTool.GetEqpbase("Main");
             SECSParameterSet.SECSParameter.FilePath = "C:\\ITRIinit";
-            SECSParameterSet.SECSParameter.MDLN = "GP_GUCJ";
+            SECSParameterSet.SECSParameter.MDLN = "GP_GUC";//KCC 規定最長 6 字
             var v = Assembly.GetExecutingAssembly().GetName().Version;
             SECSParameterSet.SECSParameter.SOFTREV = $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
+            KccDefinitions.Merge("C:\\ITRIinit\\EqpInitData");
             SECS_GEM = new GUCJSECS(SECSParameterSet.SECSParameter);
+            SECS_GEM.Kcc.OperatorCall = HostOperatorCall;
+            SECS_GEM.Kcc.LotReceived = HostLotReceived;
+            SECS_GEM.Kcc.LotCommand = HostLotCommand;
+            SECS_GEM.Kcc.Notify = o => HostMessageViewModel.Receive("Host", o, false);
             SECS_GEM.InsertPPEvent += InsertPPCommand;
             SECS_GEM.DeletePPEvent += DeletePPCommand;
             SECS_GEM.SelectPPCommand += rm =>
@@ -907,8 +918,9 @@ namespace GP_GCP_GUC
         /// <summary>Start </summary>
         public HCACKValule PPSelect(PPBase<ProcessProgram> P)
         {
-            SECSTool.GEM.AxQGWrapper.GetSV(42, out var T, out var PP_Name);//取得當前配方名稱
-            if (PP_Name.ToString() == P.ProcessProgramName || LotQueue.Count == 0)
+            //佇列中有批號時不可換配方，除非沒有批號在生產，且下一批是 Host 指定使用這個配方
+            bool nextLotNeedsIt = !LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS)) && LotQueue.FirstOrDefault()?.HostData?.Recipe == P.ProcessProgramName;
+            if (CurrentRecipe == P.ProcessProgramName || LotQueue.Count == 0 || nextLotNeedsIt)
             {
                 if (GCFPLC.PPSelectLamda(P).Result.Equals(true)
                                && GUCJRPLC.PPSelectLamda(P).Result.Equals(true))
@@ -917,10 +929,20 @@ namespace GP_GCP_GUC
                     Task.Delay(TimeSpan.FromSeconds(2)).Wait();
                     GPPLCGate.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] {
                                 "M8701" }, new string[1] { "0" });
+                    SECS_GEM.Kcc.RecipeSelected(P.ProcessProgramName);
                     return HCACKValule.Acknowledge;
                 }
             }
             return HCACKValule.CantPerform;
+        }
+        /// <summary> 目前使用的配方名稱</summary>
+        private string CurrentRecipe
+        {
+            get
+            {
+                SECS_GEM.AxQGWrapper.GetSV(42, out _, out var name);//取得當前配方名稱
+                return name?.ToString().Trim() ?? string.Empty;
+            }
         }
         /// <summary>Start </summary>
         public HCACKValule Start()
@@ -937,11 +959,16 @@ namespace GP_GCP_GUC
                 //}
                 else
                 {
-                    LoadUnLoadPLC.StartCommand = true;
                     var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0);
+                    if (Tmp.Count() == 0 && !IsRecipeReady(LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.NOT_ACCESSED))))
+                    {
+                        return HCACKValule.CantPerform;
+                    }
+                    LoadUnLoadPLC.StartCommand = true;
                     if (Tmp.Count() > 0)//原有正在生產的情況
                     {
                         StartProduct();
+                        SECS_GEM.Kcc.ReportLot(KccHost.LotResume, Tmp.First());
                     }
                     else
                     {
@@ -965,6 +992,7 @@ namespace GP_GCP_GUC
                 return HCACKValule.Already;
             }
             LoadUnLoadPLC.StartCommand = false;
+            LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0).ToList().ForEach(l => SECS_GEM.Kcc.ReportLot(KccHost.LotPause, l));
             return HCACKValule.Acknowledge;
         }
         /// <summary>ConveyorStart </summary>
@@ -1053,9 +1081,21 @@ namespace GP_GCP_GUC
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="Message"></param>
-        public async void TerminalRecive(object sender, TerminalMessageArgs Message)
+        public void TerminalRecive(object sender, TerminalMessageArgs Message)
         {
-            var A = await CheckPopUp.Show(Message.Message, false);
+            HostMessageViewModel.Receive("Terminal", Message.Message, false);
+        }
+        /// <summary> Host 呼叫操作員。等級 2 以上要停止進板並蜂鳴；程式只能停止進板，無法讓整機立即停止</summary>
+        private HCACKValule HostOperatorCall(int level, string id, string message)
+        {
+            HostMessageViewModel.Receive($"OPCALL {level} {id}", message, level >= 2);
+            RemoteCommandLog.Debug($"OPCALL:{level} {id} {message}");
+            if (level < 2)
+                return HCACKValule.Acknowledge;
+            if (!(LoadUnLoadPLC?.PLCConnect ?? false))
+                return HCACKValule.CantPerform;
+            Stop();//原本就未進板也視為成功
+            return HCACKValule.Acknowledge;
         }
         #endregion "初始化相關區域"
         #region "WCF連線固定摺疊區域"
@@ -1264,6 +1304,7 @@ namespace GP_GCP_GUC
                 if (StaffInfo.Result.Item1 == true)
                 {
                     CurrentUser = new StaffInfo() { Op_Id = StaffInfo.Result.Item2, Priority = StaffInfo.Result.Item3 };
+                    SECS_GEM.Kcc.Login(CurrentUser.Op_Id);
                 }
             }, TaskCreationOptions.LongRunning);
         }
@@ -1283,6 +1324,7 @@ namespace GP_GCP_GUC
             SystemValue = SubSystem.Main;
             CurrentUser.Priority = SysPriority.Passenger;
             CurrentUser.Op_Id = "Guest";
+            SECS_GEM.Kcc.Logout();
         }
 
         /// <summary> OP輸入資料按鈕(供繫結使用)</summary>
@@ -1420,8 +1462,10 @@ namespace GP_GCP_GUC
                 if (Tmp.Count() > 0)
                 {
                     Lot L = Tmp.First();
-                    L.ProductStart();
+                    if (!IsRecipeReady(L))
+                        return;
                     StartProduct();
+                    L.ProductStart();
                 }
             }
         }
@@ -1452,28 +1496,10 @@ namespace GP_GCP_GUC
             if (Tmp.Count() > 0)
             {
                 Lot L = Tmp.First();
-                //↓↓↓↓↓發送StartLot事件↓↓↓↓↓
-                if (L.ProducedAmount.Equals(0))
-                {
-                    int? tmp2 = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "LotIDStarted", L.LotID);
-                    if (tmp2 != null && !tmp2.Equals(0))
-                    {
-                        Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {"LotIDStarted"}, Code = {tmp2}");
-                    }
-                    var CEID2 = EqpBase.EqpEventViewModel.DataCollection.First(ce => ce.Name.Equals("LotStart")).ID;
-                    SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID2));
-                }
-                //↑↑↑↑↑發送StartLot事件↑↑↑↑↑
                 s.LotId = L.LotID;
                 s.Barcode = $"{L.LotID}-{L.ProducedAmount + 1}";
                 L.AddSubstrate(s);
-                int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "InputID", s.Barcode);
-                if (tmp != null && !tmp.Equals(0))
-                {
-                    Log.Logger.Warning($"ControllerBase UpdateDV Error, Name = {"InputID"}, Code = {tmp}");
-                }
-                var CEID = EqpBase.EqpEventViewModel.DataCollection.First(o => o.Name.Equals("PanelIn")).ID;
-                SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
+                //KCC 板件進出事件要有實際的產品序號，取得 PLC 訊號後再加
                 if (L.RemainingAmount.Equals(0))
                 {
                     StopALot(L.LotID);//剩餘數量0
@@ -1487,13 +1513,6 @@ namespace GP_GCP_GUC
             if (Tmp.Count() > 0)
             {
                 Lot L = Tmp.First();
-                int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "OutputID", s.Barcode);
-                if (tmp != null && !tmp.Equals(0))
-                {
-                    Log.Logger.Warning($"ControllerBase UpdateDV Error, Name = {"OutputID"}, Code = {tmp}");
-                }
-                var CEID = EqpBase.EqpEventViewModel.DataCollection.First(o => o.Name.Equals("PanelOut")).ID;
-                SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
                 //先送出板再送結批
                 s.EndProduct();
                 L.EndSubstrate(s);
@@ -1504,16 +1523,9 @@ namespace GP_GCP_GUC
         /// <param name="quality">數量</param>
         public HCACKValule ADDLOT(string lotid, int quality)
         {
-            Lot NLot = new Lot(lotid, quality, EqpBase);
+            Lot NLot = new Lot(lotid, quality);
             NLot.CompletedLot += CompleteALot;
             LotQueue.Add(NLot);
-            int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "LotIDAdded", lotid);
-            if (tmp != null && !tmp.Equals(0))
-            {
-                Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {"LotIDAdded"}, Code = {tmp}");
-            }
-            var CEID = EqpBase.EqpEventViewModel.DataCollection.First(ce => ce.Name.Equals("LotAdded")).ID;
-            SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
             StartALot();//確定是否該啟動
             return HCACKValule.Acknowledge;
         }
@@ -1521,21 +1533,102 @@ namespace GP_GCP_GUC
         /// <param name="lotid">批號</param>
         public HCACKValule REMOVELOT(string lotid)
         {
-            LotQueue.Where(o => o.LotID.Equals(lotid)).ToList().ForEach(
-                l =>
-                {
-                    StopALot(l.LotID);
-                    LotQueue.Remove(l);
-                    int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "LotIDRemoved", lotid);
-                    if (tmp != null && !tmp.Equals(0))
-                    {
-                        Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {"LotIDRemoved"}, Code = {tmp}");
-                    }
-                    var CEID = EqpBase.EqpEventViewModel.DataCollection.First(ce => ce.Name.Equals("LotRemoved")).ID;
-                    SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
-                }
-            );
+            LotQueue.Where(o => o.LotID.Equals(lotid)).ToList().ForEach(RemoveLot);
             return HCACKValule.Acknowledge;
+        }
+        /// <summary> 由佇列移除一批。生產中的批號先停止進板；不自動開始下一批，避免把要移除的批號啟動</summary>
+        private void RemoveLot(Lot l)
+        {
+            bool started = l.LotState.Equals(LotState.IN_ACCESS);
+            StopFeeding(l);
+            LotQueue.Remove(l);
+            SECS_GEM.Kcc.ReportLot(started ? KccHost.LotAbort : KccHost.LotCancel, l);
+        }
+        /// <summary> 停止這一批進板。已全部進板的批號不處理，此時進板中的是下一批</summary>
+        private void StopFeeding(Lot l)
+        {
+            if (l.LotState.Equals(LotState.IN_ACCESS) && l.RemainingAmount > 0)
+                StopProduct();
+        }
+        /// <summary> Host 指定配方的批號，要先選好該配方才能開始</summary>
+        private bool IsRecipeReady(Lot l)
+        {
+            string recipe = l?.HostData?.Recipe;
+            if (string.IsNullOrEmpty(recipe) || recipe == CurrentRecipe)
+                return true;
+            HostMessageViewModel.Receive("Lot", $"批號 {l.LotID} 需使用配方 {recipe}，請先選擇配方 / Select recipe {recipe} for lot {l.LotID}", false);
+            return false;
+        }
+        /// <summary> Host 下發批次資料，加入佇列等待開始命令</summary>
+        private HCACKValule HostLotReceived(HostLotData data)
+        {
+            lock (HostLotLock)
+            {
+                Lot lot = LotQueue.FirstOrDefault(o => o.LotID.Equals(data.LotID));
+                if (lot == null)
+                {
+                    lot = new Lot(data);
+                    lot.CompletedLot += CompleteALot;
+                    LotQueue.Add(lot);
+                    SECS_GEM.Kcc.ReportLot(KccHost.LotReady, lot);
+                }
+                else
+                {
+                    lot.UpdateHostData(data);
+                }
+            }
+            RemoteCommandLog.Debug($"LOT DATA:{data.LotID} {data.Quantity} {data.Recipe}");
+            return HCACKValule.Acknowledge;
+        }
+        private readonly object HostLotLock = new object();
+        /// <summary> Host 批次命令。完成後由批號流程上報同編號的事件</summary>
+        private HCACKValule HostLotCommand(int command, string lotid)
+        {
+            HCACKValule HCAck;
+            lock (HostLotLock)
+            {
+                HCAck = RunHostLotCommand(command, LotQueue.FirstOrDefault(o => o.LotID.Equals(lotid)));
+            }
+            RemoteCommandLog.Debug($"LOT {command}:{HCAck} {lotid}");
+            return HCAck;
+        }
+        private HCACKValule RunHostLotCommand(int command, Lot lot)
+        {
+            if (lot == null)
+                return HCACKValule.ParameterInvalid;
+            bool started = lot.LotState.Equals(LotState.IN_ACCESS);
+            if (command == KccHost.LotCancel && !started)
+            {
+                RemoveLot(lot);
+                return HCACKValule.Acknowledge;
+            }
+            if (!(LoadUnLoadPLC?.PLCConnect ?? false))
+                return HCACKValule.CantPerform;
+            switch (command)
+            {
+                case KccHost.LotStart when !started:
+                    if (!LoadUnLoadPLC.PCLink
+                        || LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0)
+                        || LotQueue.First(o => o.LotState.Equals(LotState.NOT_ACCESSED)) != lot
+                        || !IsRecipeReady(lot))
+                        return HCACKValule.CantPerform;
+                    LoadUnLoadPLC.StartCommand = true;
+                    StartALot();
+                    return HCACKValule.Acknowledge;
+                case KccHost.LotEnd when started:
+                    StopFeeding(lot);
+                    lot.ProductEnd();
+                    return HCACKValule.Acknowledge;
+                case KccHost.LotAbort when started:
+                    RemoveLot(lot);
+                    return HCACKValule.Acknowledge;
+                case KccHost.LotPause when started:
+                    return Stop();
+                case KccHost.LotResume when started:
+                    return Start();
+                default://狀態不符，或沒有移動載具的功能
+                    return HCACKValule.CantPerform;
+            }
         }
 
         #endregion "LotManager"

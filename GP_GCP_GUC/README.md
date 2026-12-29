@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    Host[工廠 Host / EAP] <-->|SECS/GEM| GEM[QuickGEM / QuickSECS<br/>ActiveX]
+    Host[工廠 Host / EAP] <-->|SECS/GEM| GEM[GP_SECS_GEM.KCC<br/>套件]
     GEM <--> App[GP_GCP_GUC.exe]
     App <-->|WCF 雙向回呼| Gate[PLC 閘道服務<br/>不在本 repo]
     Gate <--> P1[站號 1:GUCF<br/>UV 機 PLC]
@@ -30,16 +30,16 @@ flowchart LR
 |---|---|
 | Windows + .NET Framework 4.8 | |
 | Visual Studio 2022 以上 | 需含 .NET 桌面開發;要編譯安裝檔需另裝 *Microsoft Visual Studio Installer Projects* 擴充 |
-| QuickGEM / QuickSECS(ITRI) | 專案以 COM 參考 `QGACTIVEXLib`、`QSACTIVEXLib`,**編譯機與執行機都要安裝並註冊**。開發機目前為 QuickGEM 7.32、QuickSECS 2305A |
+| QuickGEM / QuickSECS(ITRI) | 本分支改用 `GP_SECS_GEM.KCC`,不再需要安裝與註冊 |
 | MongoDB | 本機 `localhost:27017`(預設位址寫在 `MongodbConnect` 套件內) |
 | PLC 閘道服務 | 另一支程式,連線細節在 `GPCore` 套件的 `GPPLCGate` 內 |
 | NuGet 私有來源 | `https://nuget.pkg.github.com/GroupUpTeam/index.json`,需要有讀取權限的 GitHub 帳號與 token |
 
-主要套件:`GPCore`、`GPMVVM`、`GP_SECS_GEM`(以上為公司私有)、`OxyPlot.Wpf`(nuget.org)。版本以 [GP_GCP_GUC.csproj](GP_GCP_GUC.csproj) 為準。
+主要套件:`GPCore`、`GPMVVM`、`GP_SECS_GEM.KCC`(以上為公司私有)、`OxyPlot.Wpf`(nuget.org)。版本以 [GP_GCP_GUC.csproj](GP_GCP_GUC.csproj) 為準。
 
 ## 建置
 
-**請使用 x86。** QuickGEM / QuickSECS 只註冊了 32 位元 COM,而 `Any CPU` 編出來的執行檔在 64 位元 Windows 上會以 64 位元執行。
+**請使用 x86。** 換套件後已沒有 32 位元 COM 的限制,但目前只測過 x86。
 
 在 Visual Studio 開啟上一層的 `GP_GCP_GUC.sln`,選 `Debug | x86` 或 `Release | x86` 後建置。
 
@@ -49,7 +49,7 @@ flowchart LR
 & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GP_GCP_GUC.csproj -restore -p:Configuration=Debug -p:Platform=x86
 ```
 
-輸出在 `bin\x86\Debug\net48\`。因為有 COM 參考,`dotnet build` 不適用,請用 Visual Studio 內附的 MSBuild。
+輸出在 `bin\x86\Debug\net48\`。
 
 本 repo 沒有自動化測試。
 
@@ -66,7 +66,7 @@ flowchart LR
 
 | 頁面 | 功能 | 按鈕所需權限 |
 |---|---|---|
-| 主頁 | 溫度、UV 燈、連線狀態、選配方、開始/停止、新增/移除批號、Terminal 訊息 | 無限制 |
+| 主頁 | 溫度、UV 燈、連線狀態、選配方、開始/停止、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
 | 生產紀錄 / 警報歷史 / 溫度歷史 | 依時間查詢 | 無限制 |
 | 參數設定 | 各站的 SV、DV、事件、警報定義 | Manager 以上 |
 | P.P. Manager | 配方編輯 | Manager 以上 |
@@ -77,45 +77,48 @@ flowchart LR
 
 ## SECS/GEM
 
-實作在 [GCPGUCSECS.cs](Class/GCPGUCSECS.cs),`MDLN` 為 `GP_GUCJ`,`SOFTREV` 取自組件版本。
+實作在 [GCPGUCSECS.cs](Class/GCPGUCSECS.cs),`MDLN` 為 `GP_GUC`(最長 6 字),`SOFTREV` 取自組件版本。
 
 ### 遠端命令(S2F41)
 
 | RCMD | 參數 | 行為 |
 |---|---|---|
-| `PP_SELECT` | `PPID` | 下載配方到兩台 PLC。需 PC 可控,且批號佇列為空或與目前配方同名 |
-| `START` | – | 開始生產 |
+| `PP_SELECT` | `PPID` | 下載配方到兩台 PLC。需 PC 可控,且批號佇列為空、與目前配方同名,或沒有批號在生產且下一批由 Host 指定使用該配方 |
+| `START` | – | 開始生產。下一批由 Host 指定的配方尚未選用時回 `CantPerform` |
 | `ADDLOT` | `LOTID`、`COUNT` | 新增批號 |
 | `REMOVELOT` | `LOTID` | 移除批號 |
 | `GO_LOCAL` / `GO_REMOTE` | – | 切換 Online Local / Remote |
 | `STOP` | – | 停止進板(`M8700` 寫 0)。原本未在生產時回 `Already`;PLC 未連線或寫入失敗時回 `CantPerform` |
 | `WARM_UP`、`LIGHT_ON`、`LIGHT_OFF` | – | **只回覆 Acknowledge,不會動作**(見 HANDOFF) |
 
-### 客戶專用訊息格式
+### 訊息格式(KCC)
 
-本版本對兩個訊息做了非標準處理,對接 Host 前務必確認。
+訊息格式由 `GP_SECS_GEM.KCC` 套件轉換,本程式不再自行處理 S1F3 與 S6F11。
 
-**S1F3(Host → 設備)** 除標準格式外,也接受帶設備 ID 的外層與 ASCII SVID:
+- **設備 ID(`EQPID`)**:存在 MongoDB 系統參數 `EquipmentID`(`GCP_GUC` / `SYS`),最長 30 字。首次啟動會建立空白項目;空白時改送 `MDLN`。設定在啟動時讀取,修改後需重開程式。
+- **配方下載與建立**:一次可收多筆。每筆都要存進程式才回覆成功,任何一筆失敗則整體回覆失敗。
+- 套件送出前會呼叫 `GEM_QGEvent`,此時內容**已是 KCC 格式**,回覆碼是 ASCII,請解析欄位後再判斷,不要用位元組位置。
 
-```
-L,2                          L,1
-  <A "EQ1">          →         <U4 1000>
-  <L,1 <A "1000">>
-```
+### KCC 流程
 
-- 設備 ID 不符,或 ASCII SVID 不是數字時,回 `S9F7`。
-- 本機設備 ID 存在 MongoDB 系統參數 `EquipmentID`(`GCP_GUC` / `SYS`)。首次啟動會建立空白項目;空白表示不檢查。設定在啟動時讀取,修改後需重開程式。
+命令與事件的處理集中在 [KccHost.cs](Class/KccHost.cs),批號動作在 [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) 的 `HostLotReceived` 與 `RunHostLotCommand`。機台做不到的命令一律回覆無法執行。
 
-**S6F11(設備 → Host)** 一律去掉 DATAID,並把 CEID 改成 ASCII。沒有開關可切回標準格式:
+| 項目 | 行為 |
+|---|---|
+| 批次資料下發 | 加入批號佇列,等待開始命令;同一批號再次下發時合併資料 |
+| 批次命令 | 開始、結束、取消、中止、暫停、繼續,完成後上報同編號的事件。移動載具回覆無法執行 |
+| 開始批次 | 只能開始佇列中的下一批,且要先由操作員選好 Host 指定的配方 |
+| 操作員呼叫 | 顯示在「Host 訊息」視窗;等級 2 以上會停止進板並蜂鳴。程式無法讓整機立即停止 |
+| 模式與狀態切換 | 只接受與目前相同的值;設備狀態由 PLC 決定 |
+| 設備狀態 | PLC 製程狀態改變時上報,依客戶的切換順序補上中間狀態;故障時附上造成停機的嚴重警報 |
+| 操作員登入 | 登入時上報工號;登出後清空 |
+| 配方 | 新增、刪除會上報;修改後送 Host 確認,被拒絕時通知操作員 |
 
-```
-L,3                          L,2
-  <U4 1>                       <A "406">
-  <U4 406>           →         <L,n 報告...>
-  <L,n 報告...>
-```
+操作員自行輸入的批號沒有 Host 資料,不會上報批次事件。
 
-轉換邏輯在 [S1F3Extension.cs](Class/S1F3Extension.cs)、[S6F11Extension.cs](Class/S6F11Extension.cs) 與 [SecsIIItem.cs](Class/SecsIIItem.cs)。
+**定義檔**:`EqpEvent.csv`、`EqpDV.csv`、`EqpAlarm.csv`、`EqpSV.csv` 也內嵌在程式中。啟動時 [KccDefinitions.cs](Class/KccDefinitions.cs) 會替 `C:\ITRIinit\EqpInitData` 補上缺少的列與欄位,不覆蓋現場已填的內容;有變更時先備份成 `.bak-日期時間`。只有本機型的設定檔才會處理。
+
+尚未完成的項目見 [HANDOFF.md](HANDOFF.md)。
 
 ## PLC 點位
 
@@ -150,9 +153,12 @@ L,3                          L,2
 | `C:\LayoutCSV` | 警報歷史頁匯出 |
 | `C:\GP\Error` | 程式錯誤與警告(查問題先看這裡) |
 | `C:\GP\OPCommand`、`C:\GP\RemoteCommand` | 操作員按鈕、Host 遠端命令 |
+| `C:\GP\HostMessage\History.txt` | 已確認的 Host 訊息(最近 1000 筆) |
 | `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
 | `C:\GP\PP` | 被覆蓋或刪除的配方備份 |
-| `C:\ITRIinit` | QuickGEM 設定;配方檔在 `ProcessJob\*.pjb` |
+| `C:\ITRIinit` | SECS/GEM 設定;配方檔在 `ProcessJob\*.pjb` |
+| `C:\ITRIinit\Log` | SECS 拒收訊息、配方與 EC 的原因(保留 30 天) |
+| 程式目錄 `HSMS_Log` | HSMS 收發內容(保留 30 天) |
 
 ## 專案結構
 

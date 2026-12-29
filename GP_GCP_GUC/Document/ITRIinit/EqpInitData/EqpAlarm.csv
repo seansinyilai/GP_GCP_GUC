@@ -1,188 +1,188 @@
-//Name,ID,CD,Enabled,Text,Trigger,Down
-00:No.1 Temperature High Alarm(X46_ON),4000,,1,00:No.1 Temperature High Alarm(X46_ON),1,0
-01:No.2 Temperature High Alarm(X47_ON),4001,,1,01:No.2 Temperature High Alarm(X47_ON),1,0
-02:No.3 Temperature High Alarm(X48_ON),4002,,1,02:No.3 Temperature High Alarm(X48_ON),1,0
-03:No.4 Temperature High Alarm,4003,,1,03:No.4 Temperature High Alarm,1,0
-04:No.5 Temperature High Alarm,4004,,1,04:No.5 Temperature High Alarm,1,0
-05:No.6 Temperature High Alarm,4005,,1,05:No.6 Temperature High Alarm,1,0
-06:No.7 Temperature High Alarm,4006,,1,06:No.7 Temperature High Alarm,1,0
-07:No.8 Temperature High Alarm,4007,,1,07:No.8 Temperature High Alarm,1,0
-08:No.9 Temperature High Alarm,4008,,1,08:No.9 Temperature High Alarm,1,0
-09:No.10 Temperature High Alarm,4009,,1,09:No.10 Temperature High Alarm,1,0
-10:No.11 Temperature High Alarm,4010,,1,10:No.11 Temperature High Alarm,1,0
-11:No.12 Temperature High Alarm,4011,,1,11:No.12 Temperature High Alarm,1,0
-12:No.13 Temperature High Alarm,4012,,1,12:No.13 Temperature High Alarm,1,0
-13:No.14 Temperature High Alarm,4013,,1,13:No.14 Temperature High Alarm,1,0
-14:No.15 Temperature High Alarm,4014,,1,14:No.15 Temperature High Alarm,1,0
-15:No.16 Temperature High Alarm,4015,,1,15:No.16 Temperature High Alarm,1,0
-16:No.1 OTP Over Temperature(X49_ON),4016,,1,16:No.1 OTP Over Temperature(X49_ON),1,0
-17:No.2 OTP Over Temperature(X4A_ON),4017,,1,17:No.2 OTP Over Temperature(X4A_ON),1,0
-18:No.3 OTP Over Temperature(X4B_ON),4018,,1,18:No.3 OTP Over Temperature(X4B_ON),1,0
-19:No.4 OTP Over Temperature,4019,,1,19:No.4 OTP Over Temperature,1,0
-20:No.5 OTP Over Temperature,4020,,1,20:No.5 OTP Over Temperature,1,0
-21:No.6 OTP Over Temperature,4021,,1,21:No.6 OTP Over Temperature,1,0
-22:No.7 OTP Over Temperature,4022,,1,22:No.7 OTP Over Temperature,1,0
-23:No.8 OTP Over Temperature,4023,,1,23:No.8 OTP Over Temperature,1,0
-24:No.9 OTP Over Temperature,4024,,1,24:No.9 OTP Over Temperature,1,0
-25:No.10 OTP Over Temperature,4025,,1,25:No.10 OTP Over Temperature,1,0
-26:No.11 OTP Over Temperature,4026,,1,26:No.11 OTP Over Temperature,1,0
-27:No.12 OTP Over Temperature,4027,,1,27:No.12 OTP Over Temperature,1,0
-28:No.13 OTP Over Temperature,4028,,1,28:No.13 OTP Over Temperature,1,0
-29:No.14 OTP Over Temperature,4029,,1,29:No.14 OTP Over Temperature,1,0
-30:No.15 OTP Over Temperature,4030,,1,30:No.15 OTP Over Temperature,1,0
-31:No.16 OTP Over Temperature,4031,,1,31:No.16 OTP Over Temperature,1,0
-32:No.1 Blower Overload(X40_ON),4032,,1,32:No.1 Blower Overload(X40_ON),1,0
-33:No.2 Blower Overload(X41_ON),4033,,1,33:No.2 Blower Overload(X41_ON),1,0
-34:No.3 Blower Overload(X42_ON),4034,,1,34:No.3 Blower Overload(X42_ON),1,0
-35:No.4 Blower Overload,4035,,1,35:No.4 Blower Overload,1,0
-36:No.5 Blower Overload,4036,,1,36:No.5 Blower Overload,1,0
-37:No.6 Blower Overload,4037,,1,37:No.6 Blower Overload,1,0
-38:No.7 Blower Overload,4038,,1,38:No.7 Blower Overload,1,0
-39:No.8 Blower Overload,4039,,1,39:No.8 Blower Overload,1,0
-40:No.9 Blower Overload,4040,,1,40:No.9 Blower Overload,1,0
-41:No.10 Blower Overload,4041,,1,41:No.10 Blower Overload,1,0
-42:No.11 Blower Overload,4042,,1,42:No.11 Blower Overload,1,0
-43:No.12 Blower Overload,4043,,1,43:No.12 Blower Overload,1,0
-44:No.13 Blower Overload,4044,,1,44:No.13 Blower Overload,1,0
-45:No.14 Blower Overload,4045,,1,45:No.14 Blower Overload,1,0
-46:No.15 Blower Overload,4046,,1,46:No.15 Blower Overload,1,0
-47:No.17 Blower Overload,4047,,1,47:No.17 Blower Overload,1,0
-48:No.1 Temperature Low Alarm(X43_OFF),4048,,1,48:No.1 Temperature Low Alarm(X43_OFF),1,0
-49:No.2 Temperature Low Alarm(X44_OFF),4049,,1,49:No.2 Temperature Low Alarm(X44_OFF),1,0
-50:No.3 Temperature Low Alarm(X45_OFF),4050,,1,50:No.3 Temperature Low Alarm(X45_OFF),1,0
-51:No.4 Temperature Low Alarm,4051,,1,51:No.4 Temperature Low Alarm,1,0
-52:No.5 Temperature Low Alarm,4052,,1,52:No.5 Temperature Low Alarm,1,0
-53:No.6 Temperature Low Alarm,4053,,1,53:No.6 Temperature Low Alarm,1,0
-54:No.7 Temperature Low Alarm,4054,,1,54:No.7 Temperature Low Alarm,1,0
-55:No.8 Temperature Low Alarm,4055,,1,55:No.8 Temperature Low Alarm,1,0
-56:No.9 Temperature Low Alarm,4056,,1,56:No.9 Temperature Low Alarm,1,0
-57:No.10 Temperature Low Alarm,4057,,1,57:No.10 Temperature Low Alarm,1,0
-58:No.11 Temperature Low Alarm,4058,,1,58:No.11 Temperature Low Alarm,1,0
-59:No.12 Temperature Low Alarm,4059,,1,59:No.12 Temperature Low Alarm,1,0
-60:No.13 Temperature Low Alarm,4060,,1,60:No.13 Temperature Low Alarm,1,0
-61:No.14 Temperature Low Alarm,4061,,1,61:No.14 Temperature Low Alarm,1,0
-62:No.15 Temperature Low Alarm,4062,,1,62:No.15 Temperature Low Alarm,1,0
-63:No.16 Temperature Low Alarm,4063,,1,63:No.16 Temperature Low Alarm,1,0
-64:Loading Blower Overload(X20_ON),4064,,1,64:Loading Blower Overload(X20_ON),1,0
-65:Unloading Blower Overload(X21_ON),4065,,1,65:Unloading Blower Overload(X21_ON),1,0
-66:Spare,4066,,1,66:Spare,1,0
-67:Loading Conveyor Inverter Error(X29_OFF),4067,,1,67:Loading Conveyor Inverter Error(X29_OFF),1,0
-68:Unloading Conveyor Inverter Error(X28_OFF),4068,,1,68:Unloading Conveyor Inverter Error(X28_OFF),1,0
-69:Unloading Move Inverter Error(X27_OFF),4069,,1,69:Unloading Move Inverter Error(X27_OFF),1,0
-70:Tension  Oil Pressupe Pump Overload(X24_ON),4070,,1,70:Tension  Oil Pressupe Pump Overload(X24_ON),1,0
-71:Chain Feeding Oil Pump Overload(X25_ON),4071,,1,71:Chain Feeding Oil Pump Overload(X25_ON),1,0
-72:Main Conveyor Inverter Error(X26_OFF),4072,,1,72:Main Conveyor Inverter Error(X26_OFF),1,0
-73:Unloading Move Forward Limit Error(X1E_OFF),4073,,1,73:Unloading Move Forward Limit Error(X1E_OFF),1,0
-74:Unloading Move Backward Limit Error(X1F_OFF),4074,,1,74:Unloading Move Backward Limit Error(X1F_OFF),1,0
-75:Chain Feeding Oil Level Error(X0D_ON),4075,,1,75:Chain Feeding Oil Level Error(X0D_ON),1,0
-76:Unloading Move Position Error,4076,,1,76:Unloading Move Position Error,1,0
-77:Vacuum Blower Motor Overload,4077,,1,77:Vacuum Blower Motor Overload,1,0
-78:Loading Arm Lift Servo Driver Error(XA08_ON),4078,,1,78:Loading Arm Lift Servo Driver Error(XA08_ON),1,0
-79:Unloading Rotate Arm Inverter Error(X2A_OFF),4079,,1,79:Unloading Rotate Arm Inverter Error(X2A_OFF),1,0
-80:Loading Conveyor Vertical Pos. Error(X37_OFF),4080,,1,80:Loading Conveyor Vertical Pos. Error(X37_OFF),1,0
-81:Loading Conveyor Horizontal Pos. Error(X36_OFF),4081,,1,81:Loading Conveyor Horizontal Pos. Error(X36_OFF),1,0
-82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),4082,,1,82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),1,0
-83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),4083,,1,83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),1,0
-84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),4084,,1,84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),1,0
-85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),4085,,1,85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),1,0
-86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),4086,,1,86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),1,0
-87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),4087,,1,87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),1,0
-88:Unloading Arm Vertical Pos. Err(X12_OFF),4088,,1,88:Unloading Arm Vertical Pos. Err(X12_OFF),1,0
-89:Unloading Arm Horizontal Pos. Err(X10_OFF),4089,,1,89:Unloading Arm Horizontal Pos. Err(X10_OFF),1,0
-90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),4090,,1,90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),1,0
-91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),4091,,1,91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),1,0
-92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),4092,,1,92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),1,0
-93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),4093,,1,93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),1,0
-94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),4094,,1,94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),1,0
-95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),4095,,1,95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),1,0
-96:Loading Clip Open Position Error(X2_OFF?X6_ON),4096,,1,96:Loading Clip Open Position Error(X2_OFF?X6_ON),1,0
-97:Loading Clip Close Position Error(X3_OFF),4097,,1,97:Loading Clip Close Position Error(X3_OFF),1,0
-98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),4098,,1,98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),1,0
-99:Unloading Clip Close Position Error(X0A_OFF),4099,,1,99:Unloading Clip Close Position Error(X0A_OFF),1,0
-100:Main Conveyor Step Position Error(X0_OFF),4100,,1,100:Main Conveyor Step Position Error(X0_OFF),1,0
-101:Main Conveyor Step Overtime Error(Y117_ON),4101,,1,101:Main Conveyor Step Overtime Error(Y117_ON),1,0
-102:Main Conveyor No Running Overtime Error,4102,,1,102:Main Conveyor No Running Overtime Error,1,0
-103:Main Conveyor PCB Jam Error(X0B_ON),4103,,1,103:Main Conveyor PCB Jam Error(X0B_ON),1,0
-104:Main Conveyor Force Running Warning,4104,,1,104:Main Conveyor Force Running Warning,1,0
-105:Chain Tension No Tight Error(X8_OFF),4105,,1,105:Chain Tension No Tight Error(X8_OFF),1,0
-106:Spare,4106,,1,106:Spare,1,0
-107:Spare,4107,,1,107:Spare,1,0
-108:Spare,4108,,1,108:Spare,1,0
-109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),4109,,1,109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),1,0
-110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),4110,,1,110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),1,0
-111:Spare,4111,,1,111:Spare,1,0
-112:Loading Conveyor Running Overtime,4112,,1,112:Loading Conveyor Running Overtime,1,0
-113:Loading Arm Lift Servo Running Overtime,4113,,1,113:Loading Arm Lift Servo Running Overtime,1,0
-114:Loading Conveyor PCB Drop Error,4114,,1,114:Loading Conveyor PCB Drop Error,1,0
-115:Loading Arm PCB Drop Error,4115,,1,115:Loading Arm PCB Drop Error,1,0
-116:Loading Arm Lift Servo Upper Limit Error,4116,,1,116:Loading Arm Lift Servo Upper Limit Error,1,0
-117:Loading Arm Lift Servo Lower Limit Error,4117,,1,117:Loading Arm Lift Servo Lower Limit Error,1,0
-118:Loading Conveyor Have PCB Warning,4118,,1,118:Loading Conveyor Have PCB Warning,1,0
-119:Unloading Conveyor PCB Jam Error(X0F_ON),4119,,1,119:Unloading Conveyor PCB Jam Error(X0F_ON),1,0
-120:Unloading PCB Drop Error(X1C_ON),4120,,1,120:Unloading PCB Drop Error(X1C_ON),1,0
-121:Unloading Conveyor Have PCB Warning,4121,,1,121:Unloading Conveyor Have PCB Warning,1,0
-122:Unloading Move Manual Warning,4122,,1,122:Unloading Move Manual Warning,1,0
-123:Not Origin Error,4123,,1,123:Not Origin Error,1,0
-124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),4124,,1,124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),1,0
-125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),4125,,1,125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),1,0
-126:Oven Inside PCB Drop Error,4126,,1,126:Oven Inside PCB Drop Error,1,0
-127:Main Power Off Error,4127,,1,127:Main Power Off Error,1,0
-128:Emergency Stop Switch Error(X2D_OFF),4128,,1,128:Emergency Stop Switch Error(X2D_OFF),1,0
-129:Power Phase Sequence Error(X2C_ON),4129,,1,129:Power Phase Sequence Error(X2C_ON),1,0
-130:Unloading Air Pressure Low Error(X0C_OFF),4130,,1,130:Unloading Air Pressure Low Error(X0C_OFF),1,0
-131:Utility Exhaust Error(X2F_ON),4131,,1,131:Utility Exhaust Error(X2F_ON),1,0
-132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),4132,,1,132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),1,0
-133:PLC Battery Low Error,4133,,1,133:PLC Battery Low Error,1,0
-134:Month Maintenance Notify,4134,,1,134:Month Maintenance Notify,1,0
-135:Season Maintenance Notify,4135,,1,135:Season Maintenance Notify,1,0
-136:Year Maintenance Notify,4136,,1,136:Year Maintenance Notify,1,0
-137:Loading Pre-Conveyor Inverter Error(X2B_OFF),4137,,1,137:Loading Pre-Conveyor Inverter Error(X2B_OFF),1,0
-138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),4138,,1,138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),1,0
-139:Loading Upper Ionization System Error(X3E_OFF),4139,,1,139:Loading Upper Ionization System Error(X3E_OFF),1,0
-140:Loading Lower Ionization System Error(X3F_OFF),4140,,1,140:Loading Lower Ionization System Error(X3F_OFF),1,0
-141:Auto start heater off,4141,,1,141:Auto start heater off,1,0
-142:Auto start temp. interlock disable,4142,,1,142:Auto start temp. interlock disable,1,0
-143:Unloading Ionization System Error(X11_OFF),4143,,1,143:Unloading Ionization System Error(X11_OFF),1,0
-144:No.1 Exhaust Air Pressure Error,4144,,1,144:No.1 Exhaust Air Pressure Error,1,0
-145:No.2 Exhaust Air Pressure Error,4145,,1,145:No.2 Exhaust Air Pressure Error,1,0
-146:No.3 Exhaust Air Pressure Error,4146,,1,146:No.3 Exhaust Air Pressure Error,1,0
-M01:Emergency stop switch error,4147,,1,M01:Emergency stop switch error,1,0
-M02:Sequence phase relay error,4148,,1,M02:Sequence phase relay error,1,0
-M03:Loading PCB jam error,4149,,1,M03:Loading PCB jam error,1,0
-M04:Unloading PCB jam error,4150,,1,M04:Unloading PCB jam error,1,0
-M05:UV safety door open,4151,,1,M05:UV safety door open,1,0
-M06:Blower motor overload,4152,,1,M06:Blower motor overload,1,0
-M07:,4153,,1,M07:,1,0
-M08:Cooling fan A overload,4154,,1,M08:Cooling fan A overload,1,0
-M09:Exhaust temperature high,4155,,1,M09:Exhaust temperature high,1,0
-M10:Lamp 1 power supply error,4156,,1,M10:Lamp 1 power supply error,1,0
-M11:Lamp 2 power supply error,4157,,1,M11:Lamp 2 power supply error,1,0
-M12:Lamp 3 power supply error,4158,,1,M12:Lamp 3 power supply error,1,0
-M13:Lamp 4 power supply error,4159,,1,M13:Lamp 4 power supply error,1,0
-M14:Inverter error,4160,,1,M14:Inverter error,1,0
-M15:Unloading interlock error,4161,,1,M15:Unloading interlock error,1,0
-M16:Inside PCB limit error,4162,,1,M16:Inside PCB limit error,1,0
-M17:Convey motor overload,4163,,1,M17:Convey motor overload,1,0
-M18:Cooling fan B overload,4164,,1,M18:Cooling fan B overload,1,0
-M19:Cooling fan C overload,4165,,1,M19:Cooling fan C overload,1,0
-M20:Convey run but lamp not on,4166,,1,M20:Convey run but lamp not on,1,0
-M21:Lamp on but convey not run,4167,,1,M21:Lamp on but convey not run,1,0
-M22:,4168,,1,M22:,1,0
-M23:,4169,,1,M23:,1,0
-M24:,4170,,1,M24:,1,0
-M25:,4171,,1,M25:,1,0
-M26:,4172,,1,M26:,1,0
-M27:UV1 light up error,4173,,1,M27:UV1 light up error,1,0
-M28:UV2 light up error,4174,,1,M28:UV2 light up error,1,0
-M29:UV3 light up error,4175,,1,M29:UV3 light up error,1,0
-M30:UV4 light up error,4176,,1,M30:UV4 light up error,1,0
-M31:Over 30s after UV light up,4177,,1,M31:Over 30s after UV light up,1,0
-M32:UV1 lamp maintain time out,4178,,1,M32:UV1 lamp maintain time out,1,0
-M33:UV2 lamp maintain time out,4179,,1,M33:UV2 lamp maintain time out,1,0
-M34:UV3 lamp maintain time out,4180,,1,M34:UV3 lamp maintain time out,1,0
-M35:UV4 lamp maintain time out,4181,,1,M35:UV4 lamp maintain time out,1,0
-M36 Roller maintain time out,4182,,1,M36 Roller maintain time out,1,0
-M37:,4183,,1,M37:,1,0
-M38 ,4184,,1,M38 ,1,0
-M39:,4185,,1,M39:,1,0
-M40:Start ECO mode ,4186,,1,M40:Start ECO mode ,1,0
+//Name,ID,CD,Enabled,Text,Trigger,Down,ALTY,ALCD,UNITID
+00:No.1 Temperature High Alarm(X46_ON),4000,,1,00:No.1 Temperature High Alarm(X46_ON),1,0,,3,
+01:No.2 Temperature High Alarm(X47_ON),4001,,1,01:No.2 Temperature High Alarm(X47_ON),1,0,,3,
+02:No.3 Temperature High Alarm(X48_ON),4002,,1,02:No.3 Temperature High Alarm(X48_ON),1,0,,3,
+03:No.4 Temperature High Alarm,4003,,1,03:No.4 Temperature High Alarm,1,0,,3,
+04:No.5 Temperature High Alarm,4004,,1,04:No.5 Temperature High Alarm,1,0,,3,
+05:No.6 Temperature High Alarm,4005,,1,05:No.6 Temperature High Alarm,1,0,,3,
+06:No.7 Temperature High Alarm,4006,,1,06:No.7 Temperature High Alarm,1,0,,3,
+07:No.8 Temperature High Alarm,4007,,1,07:No.8 Temperature High Alarm,1,0,,3,
+08:No.9 Temperature High Alarm,4008,,1,08:No.9 Temperature High Alarm,1,0,,3,
+09:No.10 Temperature High Alarm,4009,,1,09:No.10 Temperature High Alarm,1,0,,3,
+10:No.11 Temperature High Alarm,4010,,1,10:No.11 Temperature High Alarm,1,0,,3,
+11:No.12 Temperature High Alarm,4011,,1,11:No.12 Temperature High Alarm,1,0,,3,
+12:No.13 Temperature High Alarm,4012,,1,12:No.13 Temperature High Alarm,1,0,,3,
+13:No.14 Temperature High Alarm,4013,,1,13:No.14 Temperature High Alarm,1,0,,3,
+14:No.15 Temperature High Alarm,4014,,1,14:No.15 Temperature High Alarm,1,0,,3,
+15:No.16 Temperature High Alarm,4015,,1,15:No.16 Temperature High Alarm,1,0,,3,
+16:No.1 OTP Over Temperature(X49_ON),4016,,1,16:No.1 OTP Over Temperature(X49_ON),1,0,,3,
+17:No.2 OTP Over Temperature(X4A_ON),4017,,1,17:No.2 OTP Over Temperature(X4A_ON),1,0,,3,
+18:No.3 OTP Over Temperature(X4B_ON),4018,,1,18:No.3 OTP Over Temperature(X4B_ON),1,0,,3,
+19:No.4 OTP Over Temperature,4019,,1,19:No.4 OTP Over Temperature,1,0,,3,
+20:No.5 OTP Over Temperature,4020,,1,20:No.5 OTP Over Temperature,1,0,,3,
+21:No.6 OTP Over Temperature,4021,,1,21:No.6 OTP Over Temperature,1,0,,3,
+22:No.7 OTP Over Temperature,4022,,1,22:No.7 OTP Over Temperature,1,0,,3,
+23:No.8 OTP Over Temperature,4023,,1,23:No.8 OTP Over Temperature,1,0,,3,
+24:No.9 OTP Over Temperature,4024,,1,24:No.9 OTP Over Temperature,1,0,,3,
+25:No.10 OTP Over Temperature,4025,,1,25:No.10 OTP Over Temperature,1,0,,3,
+26:No.11 OTP Over Temperature,4026,,1,26:No.11 OTP Over Temperature,1,0,,3,
+27:No.12 OTP Over Temperature,4027,,1,27:No.12 OTP Over Temperature,1,0,,3,
+28:No.13 OTP Over Temperature,4028,,1,28:No.13 OTP Over Temperature,1,0,,3,
+29:No.14 OTP Over Temperature,4029,,1,29:No.14 OTP Over Temperature,1,0,,3,
+30:No.15 OTP Over Temperature,4030,,1,30:No.15 OTP Over Temperature,1,0,,3,
+31:No.16 OTP Over Temperature,4031,,1,31:No.16 OTP Over Temperature,1,0,,3,
+32:No.1 Blower Overload(X40_ON),4032,,1,32:No.1 Blower Overload(X40_ON),1,0,,3,
+33:No.2 Blower Overload(X41_ON),4033,,1,33:No.2 Blower Overload(X41_ON),1,0,,3,
+34:No.3 Blower Overload(X42_ON),4034,,1,34:No.3 Blower Overload(X42_ON),1,0,,3,
+35:No.4 Blower Overload,4035,,1,35:No.4 Blower Overload,1,0,,3,
+36:No.5 Blower Overload,4036,,1,36:No.5 Blower Overload,1,0,,3,
+37:No.6 Blower Overload,4037,,1,37:No.6 Blower Overload,1,0,,3,
+38:No.7 Blower Overload,4038,,1,38:No.7 Blower Overload,1,0,,3,
+39:No.8 Blower Overload,4039,,1,39:No.8 Blower Overload,1,0,,3,
+40:No.9 Blower Overload,4040,,1,40:No.9 Blower Overload,1,0,,3,
+41:No.10 Blower Overload,4041,,1,41:No.10 Blower Overload,1,0,,3,
+42:No.11 Blower Overload,4042,,1,42:No.11 Blower Overload,1,0,,3,
+43:No.12 Blower Overload,4043,,1,43:No.12 Blower Overload,1,0,,3,
+44:No.13 Blower Overload,4044,,1,44:No.13 Blower Overload,1,0,,3,
+45:No.14 Blower Overload,4045,,1,45:No.14 Blower Overload,1,0,,3,
+46:No.15 Blower Overload,4046,,1,46:No.15 Blower Overload,1,0,,3,
+47:No.17 Blower Overload,4047,,1,47:No.17 Blower Overload,1,0,,3,
+48:No.1 Temperature Low Alarm(X43_OFF),4048,,1,48:No.1 Temperature Low Alarm(X43_OFF),1,0,,2,
+49:No.2 Temperature Low Alarm(X44_OFF),4049,,1,49:No.2 Temperature Low Alarm(X44_OFF),1,0,,2,
+50:No.3 Temperature Low Alarm(X45_OFF),4050,,1,50:No.3 Temperature Low Alarm(X45_OFF),1,0,,2,
+51:No.4 Temperature Low Alarm,4051,,1,51:No.4 Temperature Low Alarm,1,0,,2,
+52:No.5 Temperature Low Alarm,4052,,1,52:No.5 Temperature Low Alarm,1,0,,2,
+53:No.6 Temperature Low Alarm,4053,,1,53:No.6 Temperature Low Alarm,1,0,,2,
+54:No.7 Temperature Low Alarm,4054,,1,54:No.7 Temperature Low Alarm,1,0,,2,
+55:No.8 Temperature Low Alarm,4055,,1,55:No.8 Temperature Low Alarm,1,0,,2,
+56:No.9 Temperature Low Alarm,4056,,1,56:No.9 Temperature Low Alarm,1,0,,2,
+57:No.10 Temperature Low Alarm,4057,,1,57:No.10 Temperature Low Alarm,1,0,,2,
+58:No.11 Temperature Low Alarm,4058,,1,58:No.11 Temperature Low Alarm,1,0,,2,
+59:No.12 Temperature Low Alarm,4059,,1,59:No.12 Temperature Low Alarm,1,0,,2,
+60:No.13 Temperature Low Alarm,4060,,1,60:No.13 Temperature Low Alarm,1,0,,2,
+61:No.14 Temperature Low Alarm,4061,,1,61:No.14 Temperature Low Alarm,1,0,,2,
+62:No.15 Temperature Low Alarm,4062,,1,62:No.15 Temperature Low Alarm,1,0,,2,
+63:No.16 Temperature Low Alarm,4063,,1,63:No.16 Temperature Low Alarm,1,0,,2,
+64:Loading Blower Overload(X20_ON),4064,,1,64:Loading Blower Overload(X20_ON),1,0,,3,
+65:Unloading Blower Overload(X21_ON),4065,,1,65:Unloading Blower Overload(X21_ON),1,0,,3,
+66:Spare,4066,,1,66:Spare,1,0,,2,
+67:Loading Conveyor Inverter Error(X29_OFF),4067,,1,67:Loading Conveyor Inverter Error(X29_OFF),1,0,,3,
+68:Unloading Conveyor Inverter Error(X28_OFF),4068,,1,68:Unloading Conveyor Inverter Error(X28_OFF),1,0,,3,
+69:Unloading Move Inverter Error(X27_OFF),4069,,1,69:Unloading Move Inverter Error(X27_OFF),1,0,,3,
+70:Tension  Oil Pressupe Pump Overload(X24_ON),4070,,1,70:Tension  Oil Pressupe Pump Overload(X24_ON),1,0,,3,
+71:Chain Feeding Oil Pump Overload(X25_ON),4071,,1,71:Chain Feeding Oil Pump Overload(X25_ON),1,0,,3,
+72:Main Conveyor Inverter Error(X26_OFF),4072,,1,72:Main Conveyor Inverter Error(X26_OFF),1,0,,3,
+73:Unloading Move Forward Limit Error(X1E_OFF),4073,,1,73:Unloading Move Forward Limit Error(X1E_OFF),1,0,,3,
+74:Unloading Move Backward Limit Error(X1F_OFF),4074,,1,74:Unloading Move Backward Limit Error(X1F_OFF),1,0,,3,
+75:Chain Feeding Oil Level Error(X0D_ON),4075,,1,75:Chain Feeding Oil Level Error(X0D_ON),1,0,,3,
+76:Unloading Move Position Error,4076,,1,76:Unloading Move Position Error,1,0,,3,
+77:Vacuum Blower Motor Overload,4077,,1,77:Vacuum Blower Motor Overload,1,0,,3,
+78:Loading Arm Lift Servo Driver Error(XA08_ON),4078,,1,78:Loading Arm Lift Servo Driver Error(XA08_ON),1,0,,3,
+79:Unloading Rotate Arm Inverter Error(X2A_OFF),4079,,1,79:Unloading Rotate Arm Inverter Error(X2A_OFF),1,0,,3,
+80:Loading Conveyor Vertical Pos. Error(X37_OFF),4080,,1,80:Loading Conveyor Vertical Pos. Error(X37_OFF),1,0,,3,
+81:Loading Conveyor Horizontal Pos. Error(X36_OFF),4081,,1,81:Loading Conveyor Horizontal Pos. Error(X36_OFF),1,0,,3,
+82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),4082,,1,82:Loading Arm Long Push Pos. Err(X3D_OFF?X3C_ON),1,0,,3,
+83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),4083,,1,83:Loading Arm Long Pull Pos. Err(X3C_OFF?X3D_ON),1,0,,3,
+84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),4084,,1,84:Loading Arm Clip Close Pos.Err(X3B_OFF?X3A_ON),1,0,,3,
+85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),4085,,1,85:Loading Arm Clip Open Pos. Err(X3A_OFF?X3B_ON),1,0,,3,
+86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),4086,,1,86:Unload Arm Clip Left Open Pos. Err(X53_OFF?X57_ON),1,0,,3,
+87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),4087,,1,87:Unloading Arm Clip Left Close Pos. Err(X57_OFF?X53_ON),1,0,,3,
+88:Unloading Arm Vertical Pos. Err(X12_OFF),4088,,1,88:Unloading Arm Vertical Pos. Err(X12_OFF),1,0,,3,
+89:Unloading Arm Horizontal Pos. Err(X10_OFF),4089,,1,89:Unloading Arm Horizontal Pos. Err(X10_OFF),1,0,,3,
+90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),4090,,1,90:Unloading Arm Long Up Pos. Err(X13_OFF?X15_ON),1,0,,3,
+91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),4091,,1,91:Unloading Arm Long Down Pos. Err(X15_OFF?X13_ON),1,0,,3,
+92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),4092,,1,92:Unloading Arm Short Up Pos. Err(X16_OFF?X17_ON),1,0,,3,
+93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),4093,,1,93:Unloading Arm Short Down Pos. Err(X17_OFF?X16_ON),1,0,,3,
+94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),4094,,1,94:Unloading Arm Clip Right Open Pos. Err(X5B_OFF?X5F_ON),1,0,,3,
+95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),4095,,1,95:Unloading Arm Clip Right Close Pos. Err(X5F_OFF?X5B_ON),1,0,,3,
+96:Loading Clip Open Position Error(X2_OFF?X6_ON),4096,,1,96:Loading Clip Open Position Error(X2_OFF?X6_ON),1,0,,3,
+97:Loading Clip Close Position Error(X3_OFF),4097,,1,97:Loading Clip Close Position Error(X3_OFF),1,0,,3,
+98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),4098,,1,98:Unloading Clip Open Pos. Err(X9_OFF?X7_ON),1,0,,3,
+99:Unloading Clip Close Position Error(X0A_OFF),4099,,1,99:Unloading Clip Close Position Error(X0A_OFF),1,0,,3,
+100:Main Conveyor Step Position Error(X0_OFF),4100,,1,100:Main Conveyor Step Position Error(X0_OFF),1,0,,3,
+101:Main Conveyor Step Overtime Error(Y117_ON),4101,,1,101:Main Conveyor Step Overtime Error(Y117_ON),1,0,,3,
+102:Main Conveyor No Running Overtime Error,4102,,1,102:Main Conveyor No Running Overtime Error,1,0,,3,
+103:Main Conveyor PCB Jam Error(X0B_ON),4103,,1,103:Main Conveyor PCB Jam Error(X0B_ON),1,0,,3,
+104:Main Conveyor Force Running Warning,4104,,1,104:Main Conveyor Force Running Warning,1,0,,2,
+105:Chain Tension No Tight Error(X8_OFF),4105,,1,105:Chain Tension No Tight Error(X8_OFF),1,0,,3,
+106:Spare,4106,,1,106:Spare,1,0,,2,
+107:Spare,4107,,1,107:Spare,1,0,,2,
+108:Spare,4108,,1,108:Spare,1,0,,2,
+109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),4109,,1,109:Loading C/V Clip Open Position Error(X34_OFF?X35_ON),1,0,,3,
+110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),4110,,1,110:Loading C/V Clip Close Position Error(X35_OFF?X34_ON),1,0,,3,
+111:Spare,4111,,1,111:Spare,1,0,,2,
+112:Loading Conveyor Running Overtime,4112,,1,112:Loading Conveyor Running Overtime,1,0,,3,
+113:Loading Arm Lift Servo Running Overtime,4113,,1,113:Loading Arm Lift Servo Running Overtime,1,0,,3,
+114:Loading Conveyor PCB Drop Error,4114,,1,114:Loading Conveyor PCB Drop Error,1,0,,3,
+115:Loading Arm PCB Drop Error,4115,,1,115:Loading Arm PCB Drop Error,1,0,,3,
+116:Loading Arm Lift Servo Upper Limit Error,4116,,1,116:Loading Arm Lift Servo Upper Limit Error,1,0,,3,
+117:Loading Arm Lift Servo Lower Limit Error,4117,,1,117:Loading Arm Lift Servo Lower Limit Error,1,0,,3,
+118:Loading Conveyor Have PCB Warning,4118,,1,118:Loading Conveyor Have PCB Warning,1,0,,2,
+119:Unloading Conveyor PCB Jam Error(X0F_ON),4119,,1,119:Unloading Conveyor PCB Jam Error(X0F_ON),1,0,,3,
+120:Unloading PCB Drop Error(X1C_ON),4120,,1,120:Unloading PCB Drop Error(X1C_ON),1,0,,3,
+121:Unloading Conveyor Have PCB Warning,4121,,1,121:Unloading Conveyor Have PCB Warning,1,0,,2,
+122:Unloading Move Manual Warning,4122,,1,122:Unloading Move Manual Warning,1,0,,2,
+123:Not Origin Error,4123,,1,123:Not Origin Error,1,0,,3,
+124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),4124,,1,124:Loading Safety Door Sensor Error(X4_OFF?X5_OFF),1,0,,3,
+125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),4125,,1,125:Unloading Safety Door Sensor Error(X1A_OFF?X1B_OFF),1,0,,3,
+126:Oven Inside PCB Drop Error,4126,,1,126:Oven Inside PCB Drop Error,1,0,,3,
+127:Main Power Off Error,4127,,1,127:Main Power Off Error,1,0,,3,
+128:Emergency Stop Switch Error(X2D_OFF),4128,,1,128:Emergency Stop Switch Error(X2D_OFF),1,0,,3,
+129:Power Phase Sequence Error(X2C_ON),4129,,1,129:Power Phase Sequence Error(X2C_ON),1,0,,3,
+130:Unloading Air Pressure Low Error(X0C_OFF),4130,,1,130:Unloading Air Pressure Low Error(X0C_OFF),1,0,,3,
+131:Utility Exhaust Error(X2F_ON),4131,,1,131:Utility Exhaust Error(X2F_ON),1,0,,3,
+132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),4132,,1,132:Unloading Interlock Signal Error(X1D_OFF?X0F_ON)),1,0,,3,
+133:PLC Battery Low Error,4133,,1,133:PLC Battery Low Error,1,0,,2,
+134:Month Maintenance Notify,4134,,1,134:Month Maintenance Notify,1,0,,2,
+135:Season Maintenance Notify,4135,,1,135:Season Maintenance Notify,1,0,,2,
+136:Year Maintenance Notify,4136,,1,136:Year Maintenance Notify,1,0,,2,
+137:Loading Pre-Conveyor Inverter Error(X2B_OFF),4137,,1,137:Loading Pre-Conveyor Inverter Error(X2B_OFF),1,0,,3,
+138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),4138,,1,138:Loading Pre-Conveyor PCB Jam Errorr(X7E_ON?X7F_ON),1,0,,3,
+139:Loading Upper Ionization System Error(X3E_OFF),4139,,1,139:Loading Upper Ionization System Error(X3E_OFF),1,0,,3,
+140:Loading Lower Ionization System Error(X3F_OFF),4140,,1,140:Loading Lower Ionization System Error(X3F_OFF),1,0,,3,
+141:Auto start heater off,4141,,1,141:Auto start heater off,1,0,,2,
+142:Auto start temp. interlock disable,4142,,1,142:Auto start temp. interlock disable,1,0,,2,
+143:Unloading Ionization System Error(X11_OFF),4143,,1,143:Unloading Ionization System Error(X11_OFF),1,0,,3,
+144:No.1 Exhaust Air Pressure Error,4144,,1,144:No.1 Exhaust Air Pressure Error,1,0,,3,
+145:No.2 Exhaust Air Pressure Error,4145,,1,145:No.2 Exhaust Air Pressure Error,1,0,,3,
+146:No.3 Exhaust Air Pressure Error,4146,,1,146:No.3 Exhaust Air Pressure Error,1,0,,3,
+M01:Emergency stop switch error,4147,,1,M01:Emergency stop switch error,1,0,,3,
+M02:Sequence phase relay error,4148,,1,M02:Sequence phase relay error,1,0,,3,
+M03:Loading PCB jam error,4149,,1,M03:Loading PCB jam error,1,0,,3,
+M04:Unloading PCB jam error,4150,,1,M04:Unloading PCB jam error,1,0,,3,
+M05:UV safety door open,4151,,1,M05:UV safety door open,1,0,,3,
+M06:Blower motor overload,4152,,1,M06:Blower motor overload,1,0,,3,
+M07:,4153,,1,M07:,1,0,,2,
+M08:Cooling fan A overload,4154,,1,M08:Cooling fan A overload,1,0,,3,
+M09:Exhaust temperature high,4155,,1,M09:Exhaust temperature high,1,0,,3,
+M10:Lamp 1 power supply error,4156,,1,M10:Lamp 1 power supply error,1,0,,3,
+M11:Lamp 2 power supply error,4157,,1,M11:Lamp 2 power supply error,1,0,,3,
+M12:Lamp 3 power supply error,4158,,1,M12:Lamp 3 power supply error,1,0,,3,
+M13:Lamp 4 power supply error,4159,,1,M13:Lamp 4 power supply error,1,0,,3,
+M14:Inverter error,4160,,1,M14:Inverter error,1,0,,3,
+M15:Unloading interlock error,4161,,1,M15:Unloading interlock error,1,0,,3,
+M16:Inside PCB limit error,4162,,1,M16:Inside PCB limit error,1,0,,3,
+M17:Convey motor overload,4163,,1,M17:Convey motor overload,1,0,,3,
+M18:Cooling fan B overload,4164,,1,M18:Cooling fan B overload,1,0,,3,
+M19:Cooling fan C overload,4165,,1,M19:Cooling fan C overload,1,0,,3,
+M20:Convey run but lamp not on,4166,,1,M20:Convey run but lamp not on,1,0,,3,
+M21:Lamp on but convey not run,4167,,1,M21:Lamp on but convey not run,1,0,,3,
+M22:,4168,,1,M22:,1,0,,2,
+M23:,4169,,1,M23:,1,0,,2,
+M24:,4170,,1,M24:,1,0,,2,
+M25:,4171,,1,M25:,1,0,,2,
+M26:,4172,,1,M26:,1,0,,2,
+M27:UV1 light up error,4173,,1,M27:UV1 light up error,1,0,,3,
+M28:UV2 light up error,4174,,1,M28:UV2 light up error,1,0,,3,
+M29:UV3 light up error,4175,,1,M29:UV3 light up error,1,0,,3,
+M30:UV4 light up error,4176,,1,M30:UV4 light up error,1,0,,3,
+M31:Over 30s after UV light up,4177,,1,M31:Over 30s after UV light up,1,0,,3,
+M32:UV1 lamp maintain time out,4178,,1,M32:UV1 lamp maintain time out,1,0,,2,
+M33:UV2 lamp maintain time out,4179,,1,M33:UV2 lamp maintain time out,1,0,,2,
+M34:UV3 lamp maintain time out,4180,,1,M34:UV3 lamp maintain time out,1,0,,2,
+M35:UV4 lamp maintain time out,4181,,1,M35:UV4 lamp maintain time out,1,0,,2,
+M36 Roller maintain time out,4182,,1,M36 Roller maintain time out,1,0,,2,
+M37:,4183,,1,M37:,1,0,,2,
+M38 ,4184,,1,M38 ,1,0,,2,
+M39:,4185,,1,M39:,1,0,,2,
+M40:Start ECO mode ,4186,,1,M40:Start ECO mode ,1,0,,2,

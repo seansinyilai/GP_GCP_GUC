@@ -14,6 +14,7 @@
             <local:ADDLOTViewModel x:Key="ADDLOTViewModel" />
             <local:REMOVELOTViewModel x:Key="REMOVELOTViewModel" />
             <local:TerminalReplyViewModel x:Key="TerminalReplyViewModel" />
+            <local:HostMessageViewModel x:Key="HostMessageViewModel" />
             <local:GCPGUCClass x:Key="GCPGUCClass" />
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resource\Converters.xaml" />

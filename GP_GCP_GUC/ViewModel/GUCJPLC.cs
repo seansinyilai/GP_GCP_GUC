@@ -222,6 +222,7 @@ namespace GP_GCP_GUC
 
         private void Alarmlamda(GPPLCValueInfo gPPLCValueInfo)
         {
+            KccHost.Current?.Alarm(gPPLCValueInfo.Description, gPPLCValueInfo.Val.Equals("1"));
             var Tmp = EqpBase.EqpAlarmViewModel.DataCollection.First(o => o.ID.Equals(gPPLCValueInfo.Description));
             if (!Tmp.Down.Equals(gPPLCValueInfo.Val))
             {
@@ -230,7 +231,7 @@ namespace GP_GCP_GUC
                     if (int.TryParse(Tmp.ID, out int VID))
                     {
                         //Int32.TryParse(Tmp.CD, out Int32 VCD);
-                        var A = SECSTool.GEM?.AxQGWrapper.AlarmReportSend(VID, 255);
+                        var A = SECSTool.GEM?.AxQGWrapper.AlarmReportSend(VID, 128);//發生；等級取自 EqpAlarm.csv 的 ALCD 欄
                     }
 
                     MongodbConnect.DBConnect.InsertData("GCP_GUC", "AlarmRecord", new AlarmRecord(gPPLCValueInfo.Description, true, "Oven"));

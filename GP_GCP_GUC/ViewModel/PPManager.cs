@@ -83,9 +83,9 @@ namespace GP_GCP_GUC
         /// <param name="PP"></param>
         public override void PPChange(PPBase<ProcessProgram> PP, SecsState PPState)
         {
-            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.UpdateSV(9, PP.ProcessProgramName);
-            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.UpdateSV(10, PPState);
-            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.EventReportSend(3);
+            //套件上報時會讀取配方檔的參數，所以刪除要在移走檔案前上報，新增與修改要在寫入檔案後上報
+            if (PPState == SecsState.Delting)
+                ReportPPState(PP.ProcessProgramName, PPState);
             try
             {
                 String Tmp2 = $"C:\\GP\\PP\\{PP.ProcessProgramName}{DateTime.Now:yyyyMMddHHmmssfff}.pjb";
@@ -98,7 +98,18 @@ namespace GP_GCP_GUC
             if (PPState != SecsState.Delting)
             {
                 PP.ProcessProgram.LayOutPP($"C:\\ITRIinit\\ProcessJob\\{PP.ProcessProgramName}.pjb");
+                if (PPState == SecsState.Changed)
+                    KccHost.Current?.RecipeChanged(PP.ProcessProgramName);
+                else
+                    ReportPPState(PP.ProcessProgramName, PPState);
             }
+        }
+        /// <summary> 上報配方新增或刪除（套件轉成 KCC 事件）</summary>
+        private static void ReportPPState(string name, SecsState state)
+        {
+            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.UpdateSV(9, name);
+            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.UpdateSV(10, state);
+            GP_SECS_GEM.SECSTool.GEM?.AxQGWrapper.EventReportSend(3);
         }
         /// <summary>
         /// 插入被新增的PP

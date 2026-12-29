@@ -61,6 +61,7 @@
             <GCFUI:REMOVELOTView />
             <GCFUI:TerminalReplyView />
             <GCFUI:PPSelectView />
+            <GCFUI:HostMessageView />
             <MyUserControl:StaffLogIn />
             <MyUserControl:CheckPopUp />
             <GPMVVM:ScreenKeyboard />

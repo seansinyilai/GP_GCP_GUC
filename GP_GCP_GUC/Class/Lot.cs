@@ -1,5 +1,4 @@
-﻿using GP_SECS_GEM;
-using MongodbConnect;
+﻿using MongodbConnect;
 using MongodbConnect.DataClass;
 using Serilog;
 using System;
@@ -10,6 +9,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace GP_GCP_GUC
 {
@@ -100,8 +100,9 @@ namespace GP_GCP_GUC
                 _Substrates = value;
             }
         }
-        /// <summary> GEM連結</summary>
-        EqpBase EqpBase;
+        /// <summary> Host 下發的批次資料；操作員自行輸入的批號為 null</summary>
+        [BsonIgnore]
+        public HostLotData HostData { get; private set; }
         /// <summary> 生產資料紀錄</summary>
         [Obsolete("use only for design mode", true)]
         public Lot()
@@ -119,7 +120,7 @@ namespace GP_GCP_GUC
             };
         }
         /// <summary> 生產資料紀錄</summary>
-        public Lot(string lotid, int Amount, EqpBase eqpbase)
+        public Lot(string lotid, int Amount)
         {
             TimeSpan = DateTime.Now;
             LotState = LotState.NOT_ACCESSED;
@@ -132,7 +133,25 @@ namespace GP_GCP_GUC
                 NotifyPropertyChanged(nameof(ProducedAmount));
                 NotifyPropertyChanged(nameof(RemainingAmount));
             };
-            EqpBase = eqpbase;
+        }
+        /// <summary> Host 下發的批號</summary>
+        public Lot(HostLotData data) : this(data.LotID, data.Quantity)
+        {
+            HostData = data;
+        }
+        /// <summary> Host 再次下發同一批的資料（逐片下發時每片一次）。沒有給數量時，以收到的產品數為準</summary>
+        public void UpdateHostData(HostLotData data)
+        {
+            if (HostData != null)
+            {
+                data.JobIDs = HostData.JobIDs.Union(data.JobIDs).ToList();
+                foreach (var field in HostData.Fields.Where(o => !data.Fields.ContainsKey(o.Key)))
+                    data.Fields.Add(field.Key, field.Value);
+                if (data.Recipe.Length == 0)
+                    data.Recipe = HostData.Recipe;
+            }
+            HostData = data;
+            Amount = Math.Max(Amount, Math.Max(data.Quantity, data.JobIDs.Count));
         }
         /// <summary> 增加一片生產</summary>
         public void AddSubstrate(Substrate s)
@@ -154,20 +173,19 @@ namespace GP_GCP_GUC
         {
             STARTLOT();
         }
+        /// <summary> 結束批號生產（Host 要求結束）</summary>
+        public void ProductEnd()
+        {
+            COMPLETEDLOT();
+        }
         /// <summary> 開始批號 </summary>
         /// <param name="lotid">批號</param>
         private void STARTLOT()
         {
             LotState = LotState.IN_ACCESS;
-            //int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "LotIDStarted", LotID);
-            //if (tmp != null && !tmp.Equals(0))
-            //{
-            //    Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {"LotIDStarted"}, Code = {tmp}");
-            //}
             StartTimeSpan = DateTime.Now;
             EndTimeSpan = DateTime.Now;//防呆
-            //var CEID = EqpBase.EqpEventViewModel.DataCollection.First(ce => ce.Name.Equals("LotStart")).ID;
-            //SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
+            KccHost.Current?.ReportLot(KccHost.LotStart, this);
             DBConnect.UpdateData("GCP_GUC", "LotProduct", this);
         }
         /// <summary> 結束批號 </summary>
@@ -175,14 +193,8 @@ namespace GP_GCP_GUC
         private void COMPLETEDLOT()
         {
             LotState = LotState.COMPLETE;
-            int? tmp = SECSTool.GEM?.GemDVDataUpdateNew(EqpBase.EqpDVViewModel, "LotIDCompleted", LotID);
-            if (tmp != null && !tmp.Equals(0))
-            {
-                Log.Logger.Warning($"ControllerBase UpdateSV Error, Name = {"LotIDCompleted"}, Code = {tmp}");
-            }
             EndTimeSpan = DateTime.Now;
-            var CEID = EqpBase.EqpEventViewModel.DataCollection.First(ce => ce.Name.Equals("LotCompleted")).ID;
-            SECSTool.GEM.AxQGWrapper.EventReportSend(Convert.ToInt32(CEID));
+            KccHost.Current?.ReportLot(KccHost.LotEnd, this);
             CompletedLot?.Invoke(LotID);
             DBConnect.UpdateData("GCP_GUC", "LotProduct", this);
         }
