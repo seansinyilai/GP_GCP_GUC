@@ -31,8 +31,25 @@
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="20"
-                            Text="{Binding MonitorTextDictionaryWithLanguage[LoginTitle], Source={StaticResource LanguagesControl}}" />
+                            FontSize="20">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                                <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                                <Binding Path="Message" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Message}" Value="">
+                                            <Setter Property="Text" Value="{Binding MonitorTextDictionaryWithLanguage[LoginTitle], Source={StaticResource LanguagesControl}}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Border>
                     <Grid Grid.Row="1">
                         <Grid.RowDefinitions>

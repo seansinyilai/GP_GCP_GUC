@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using GPCore;
@@ -129,6 +130,47 @@ namespace GP_GCP_GUC
             {
                 return false;//未傳入Priority
             }
+        }
+        object[] IMultiValueConverter.ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+    /// <summary> 依語言取得畫面文字（語言、文字名稱），參數為名稱的前綴。沒有定義的名稱原樣顯示</summary>
+    public class MonitorTextConvert : IMultiValueConverter
+    {
+        object IMultiValueConverter.Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (values[1] == null || values[1] == DependencyProperty.UnsetValue)
+                return string.Empty;
+            string key = $"{parameter}{values[1]}";
+            return values[0] is Languages languages ? CurrentGCPGUCMonitorTextDictionary.GetPLCDescriptionDesc(key, languages) ?? key : key;
+        }
+        object[] IMultiValueConverter.ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+    /// <summary> 依語言取得事件內容（語言、事件）</summary>
+    public class EventDetailConvert : IMultiValueConverter
+    {
+        object IMultiValueConverter.Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            return values[0] is Languages languages && values[1] is EventRecord record ? record.DetailText(languages) : string.Empty;
+        }
+        object[] IMultiValueConverter.ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+    /// <summary> PLC 數值（數值、PLC 是否連線），參數為單位。未連線或尚未讀到（初始值 -1）時顯示「—」，不沿用舊值</summary>
+    public class LiveValueConvert : IMultiValueConverter
+    {
+        object IMultiValueConverter.Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (!(values[0] is string value) || !(values[1] is bool connected) || !connected || value.Length == 0 || value.StartsWith("-"))
+                return "—";
+            return $"{value}{parameter}";
         }
         object[] IMultiValueConverter.ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {

@@ -17,4 +17,8 @@
     <PathGeometry x:Key="Arrow" Figures="M 545.71427,254.28573 A 272.85714,254.28571 0 0 1 272.85714,508.57143 272.85714,254.28571 0 0 1 0,254.28573 272.85714,254.28571 0 0 1 272.85714,0 272.85714,254.28571 0 0 1 545.71427,254.28573 Z" />
     <local:DateTimeString x:Key="DateTimeString" />
     <local:PLCDescriptionDescrip x:Key="PLCDescriptionDescrip" />
+    <local:MonitorTextConvert x:Key="MonitorTextConvert" />
+    <local:EventDetailConvert x:Key="EventDetailConvert" />
+    <local:LiveValueConvert x:Key="LiveValueConvert" />
+    <local:ProductTypeConvert x:Key="IsEqual" />
 </ResourceDictionary>

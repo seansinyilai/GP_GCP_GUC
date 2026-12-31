@@ -18,7 +18,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resource\Converters.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/shared.xaml" />
-                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Brushes_Classic.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Brushes_Material.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/GPView.xaml" />
                 <!--  Brushes_Vogue.xaml  -->
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Converters.xaml" />
@@ -49,6 +49,8 @@
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/Thumb.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/calendar.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/GPMVVM;component/Views/datepicker.xaml" />
+                <!--  主畫面的卡片、燈號、按鈕與表格樣式  -->
+                <ResourceDictionary Source="Resource\LiveStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

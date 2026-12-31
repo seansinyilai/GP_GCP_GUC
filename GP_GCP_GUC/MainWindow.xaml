@@ -24,33 +24,161 @@
     Style="{StaticResource UniversalWindow}"
     WindowState="Maximized"
     mc:Ignorable="d">
-    <Window.Resources />
+    <Window.Resources>
+        <!--  標題列的連線燈號，Tag 為是否連線  -->
+        <Style x:Key="LinkLamp" TargetType="Border">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource ErrorBrush}" />
+            <Style.Triggers>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <System:Boolean>True</System:Boolean>
+                    </Trigger.Value>
+                    <Setter Property="Background" Value="{DynamicResource OKBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LinkText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource GlyphBrush}" />
+        </Style>
+    </Window.Resources>
     <GPMVVM:WindowStyle.TitleContent>
-        <StackPanel HorizontalAlignment="Right"
-                    Orientation="Horizontal">
-            <Border Margin="1"
-                    Background="{Binding IndependentPLCList[0].PLCConnect, Converter={StaticResource LinkStatus}}">
-                <TextBlock HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Foreground="{StaticResource BaseForeground}"
-                           Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCConnect], Source={StaticResource LanguagesControl}, Mode=OneWay, FallbackValue=______}" />
+        <StackPanel
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Orientation="Horizontal">
+            <!--  目前登入人員與權限  -->
+            <Border
+                Margin="3"
+                Padding="10,0"
+                Background="{StaticResource WindowBackgroundBrush2}">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontWeight="ExtraBold"
+                    Foreground="{StaticResource BaseForeground}">
+                    <Run Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[User], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Run Text=" : " />
+                    <Run Text="{Binding CurrentUser.Op_Id, Mode=OneWay}" />
+                    <Run Text=" (" /><Run>
+                        <Run.Text>
+                            <MultiBinding
+                                Converter="{StaticResource MonitorTextConvert}"
+                                ConverterParameter="Priority_"
+                                Mode="OneWay">
+                                <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                <Binding Path="CurrentUser.Priority" />
+                            </MultiBinding>
+                        </Run.Text>
+                    </Run><Run Text=")" />
+                </TextBlock>
             </Border>
-            <!--<Border Margin="1">
-                <GPMVVM:DigitalClock FontSize="18" />
-            </Border>-->
-
-            <Border Margin="1"
-                    Background="{Binding IndependentPLCList[1].PLCConnect, Converter={StaticResource LinkStatus}}">
-                <TextBlock HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Foreground="{StaticResource BaseForeground}"
-                           Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCConnect], Source={StaticResource LanguagesControl}, Mode=OneWay, FallbackValue=______}" />
+            <!--  Host 訊息：按下開啟訊息視窗；有未確認訊息時變色並顯示筆數  -->
+            <Button
+                Margin="3"
+                Padding="10,0"
+                Command="{Binding ShowCommand}"
+                DataContext="{StaticResource HostMessageViewModel}"
+                Focusable="False"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Face"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{StaticResource LiveWarnBrush}"
+                            CornerRadius="4">
+                            <TextBlock
+                                x:Name="Label"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontWeight="Bold"
+                                Foreground="White">
+                                <Run Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[HostMessage], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <Run Text="{Binding Pending.Count, Mode=OneWay}" />
+                            </TextBlock>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Pending.Count}" Value="0">
+                                <Setter TargetName="Face" Property="Background" Value="{StaticResource WindowBackgroundBrush2}" />
+                                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource BaseForeground}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <!--  SECS 通訊燈號：COMMUNICATING 綠色，其他（未啟用、未通訊）紅色  -->
+            <Border Style="{StaticResource LinkLamp}" Tag="{Binding SecsCommunicating}">
+                <Border.ToolTip>
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SecsOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SecsCommunicating}" Value="True">
+                                        <Setter Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SecsOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border.ToolTip>
+                <TextBlock Style="{StaticResource LinkText}" Text="SECS" />
             </Border>
+            <!--  兩台 PLC 的連線燈號  -->
+            <ItemsControl Focusable="False" ItemsSource="{Binding IndependentPLCList}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource LinkLamp}" Tag="{Binding PLCConnect}">
+                            <Border.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PLCConnect}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border.ToolTip>
+                            <TextBlock Style="{StaticResource LinkText}">
+                                <Run Text="PLC" />
+                                <Run>
+                                    <Run.Text>
+                                        <MultiBinding Converter="{StaticResource MonitorTextConvert}" Mode="OneWay">
+                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                            <Binding Path="PLCStation" />
+                                        </MultiBinding>
+                                    </Run.Text>
+                                </Run>
+                            </TextBlock>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Border Margin="1">
                 <GPMVVM:DigitalClock FontSize="18" />
             </Border>
         </StackPanel>
     </GPMVVM:WindowStyle.TitleContent>
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Closing">
+            <GPCore:InteractiveCommand Command="{Binding ClosingCommand, Mode=OneWay}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
     <Grid
         Background="{DynamicResource WindowBackgroundBrush6}"
         DataContext="{StaticResource GCPGUCClass}"
@@ -75,15 +203,18 @@
                 <RowDefinition />
                 <RowDefinition Height="8*" />
             </Grid.RowDefinitions>
-            <Border Grid.Row="0" Grid.Column="1">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                        <GradientStop Offset="1" Color="#FFC8FFC8" />
-                        <GradientStop Offset="0.2" Color="White" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Image Margin="4" Source="Resource/GPL.png" />
+            <Border
+                Grid.Row="0"
+                Grid.Column="1"
+                Background="{StaticResource WindowBackgroundBrush6}"
+                BorderBrush="{StaticResource WindowBackgroundBrush4}"
+                BorderThickness="1,0,0,1">
+                <ContentControl
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Content="{StaticResource GP_Logo}" />
             </Border>
+            <!--  TabItem 順序須與 SubSystem 列舉一致  -->
             <!--  GPMVVM:TabControl.EnableSliding="True"  -->
             <TabControl
                 Grid.Row="0"
@@ -163,10 +294,13 @@
                     <GCFUI:TemperatureHistoryView DataContext="{Binding TemperatureHistory}" />
                 </TabItem>
             </TabControl>
+            <!--  右側功能表  -->
             <Grid
                 Grid.Row="1"
                 Grid.Column="1"
+                TextElement.FontFamily="Arial"
                 TextElement.FontSize="18"
+                TextElement.FontWeight="ExtraBlack"
                 TextElement.Foreground="White">
                 <Grid.RowDefinitions>
                     <RowDefinition />
@@ -184,10 +318,10 @@
                 <RadioButton
                     Grid.Row="0"
                     Margin="1"
-                    Background="#FF669999">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.Main}, Mode=OneWay}">
                     <DockPanel>
                         <Path Data="{StaticResource home}" Fill="{DynamicResource GlyphBrush}" />
-                        <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[MainPage], Source={StaticResource LanguagesControl}}" />
+                        <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[MainPage], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
                     </DockPanel>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
@@ -198,8 +332,10 @@
                 <RadioButton
                     Grid.Row="1"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding MonitorTextDictionaryWithLanguage[ProductionRecord], Source={StaticResource LanguagesControl}}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.ProductionHistory}, Mode=OneWay}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[ProductionRecord], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.ProductionHistory}" />
@@ -209,8 +345,10 @@
                 <RadioButton
                     Grid.Row="2"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[AlarmHistory], Source={StaticResource LanguagesControl}}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.AlarmHistory}, Mode=OneWay}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[AlarmHistory], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.AlarmHistory}" />
@@ -220,21 +358,26 @@
                 <RadioButton
                     Grid.Row="3"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[TempHistory], Source={StaticResource LanguagesControl}}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.TemperatureHistory}, Mode=OneWay}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[TempHistory], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.TemperatureHistory}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </RadioButton>
+                <!--  登入／登出：兩個都保持可按，換人時不必先登出  -->
                 <Grid Grid.Row="4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Margin="1">
-                        <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[Login], Source={StaticResource LanguagesControl}}" TextElement.FontSize="22" />
+                        <Viewbox StretchDirection="DownOnly">
+                            <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[Login], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                        </Viewbox>
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="Click">
                                 <i:InvokeCommandAction Command="{Binding ButtonStaffLogIn, Mode=OneWay}" />
@@ -243,7 +386,7 @@
                     </Button>
                     <Button Grid.Column="1" Margin="1">
                         <Viewbox StretchDirection="DownOnly">
-                            <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[Logout], Source={StaticResource LanguagesControl}}" />
+                            <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[Logout], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
                         </Viewbox>
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="Click">
@@ -255,9 +398,11 @@
                 <RadioButton
                     Grid.Row="5"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ParemeterSetting], Source={StaticResource LanguagesControl}}"
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.ParameterSet}, Mode=OneWay}"
                     IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Manager}}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ParemeterSetting], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.ParameterSet}" />
@@ -267,32 +412,25 @@
                 <RadioButton
                     Grid.Row="6"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding MonitorTextDictionaryWithLanguage[EAPCommunication], Source={StaticResource LanguagesControl}}"
-                    IsEnabled="{Binding CurrentUser.Priority, Source={StaticResource GCPGUCClass}, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Administrator}}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.GEMConfig}, Mode=OneWay}"
+                    IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Administrator}}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[EAPCommunication], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.GEMConfig}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </RadioButton>
-                <Button
+                <RadioButton
                     Grid.Row="7"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ZHChange], Source={StaticResource LanguagesControl}}">
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonSetLanguage, Source={StaticResource LanguagesControl}, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.ParameterSet}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <RadioButton
-                    Grid.Row="8"
-                    Margin="1"
-                    Background="#FF669999"
-                    Content="P.P. Manager"
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.PPManager}, Mode=OneWay}"
                     IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Manager}}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="P.P. Manager" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.PPManager}" />
@@ -300,25 +438,70 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <RadioButton
-                    Grid.Row="9"
+                    Grid.Row="8"
                     Margin="1"
-                    Background="#FF669999"
-                    Content="{Binding MonitorTextDictionaryWithLanguage[PersonnelManager], Source={StaticResource LanguagesControl}}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.StaffManager}, Mode=OneWay}">
+                    <Viewbox Margin="2" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding MonitorTextDictionaryWithLanguage[PersonnelManager], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </Viewbox>
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding ButtonSubSystem, Mode=OneWay}" CommandParameter="{x:Static local:SubSystem.StaffManager}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </RadioButton>
+                <!--  語言：選取的那個亮起  -->
+                <Grid Grid.Row="9">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton
+                        Grid.Column="0"
+                        Margin="1"
+                        Command="{Binding ButtonSelectLanguage, Source={StaticResource LanguagesControl}}"
+                        CommandParameter="{x:Static GPCore:Languages.ZH_TW}"
+                        GroupName="Language"
+                        IsChecked="{Binding Languages, Source={StaticResource LanguagesControl}, Converter={StaticResource IsEqual}, ConverterParameter={x:Static GPCore:Languages.ZH_TW}, Mode=OneWay}"
+                        ToolTip="中文">
+                        <Viewbox Margin="2" StretchDirection="DownOnly">
+                            <TextBlock Text="中文" />
+                        </Viewbox>
+                    </RadioButton>
+                    <RadioButton
+                        Grid.Column="1"
+                        Margin="1"
+                        Command="{Binding ButtonSelectLanguage, Source={StaticResource LanguagesControl}}"
+                        CommandParameter="{x:Static GPCore:Languages.EN}"
+                        GroupName="Language"
+                        IsChecked="{Binding Languages, Source={StaticResource LanguagesControl}, Converter={StaticResource IsEqual}, ConverterParameter={x:Static GPCore:Languages.EN}, Mode=OneWay}"
+                        ToolTip="English">
+                        <Viewbox Margin="2" StretchDirection="DownOnly">
+                            <TextBlock Text="EN" />
+                        </Viewbox>
+                    </RadioButton>
+                    <RadioButton
+                        Grid.Column="2"
+                        Margin="1"
+                        Command="{Binding ButtonSelectLanguage, Source={StaticResource LanguagesControl}}"
+                        CommandParameter="{x:Static GPCore:Languages.KO}"
+                        GroupName="Language"
+                        IsChecked="{Binding Languages, Source={StaticResource LanguagesControl}, Converter={StaticResource IsEqual}, ConverterParameter={x:Static GPCore:Languages.KO}, Mode=OneWay}"
+                        ToolTip="한국어">
+                        <Viewbox Margin="2" StretchDirection="DownOnly">
+                            <TextBlock Text="한국어" />
+                        </Viewbox>
+                    </RadioButton>
+                </Grid>
                 <Border
                     Grid.Row="10"
                     Margin="1"
-                    Background="Moccasin"
-                    TextElement.Foreground="Black">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="{Binding CurrentDateTime}" />
+                    Background="{StaticResource WindowBackgroundBrush2}"
+                    TextElement.Foreground="{StaticResource BaseForeground}">
+                    <Viewbox Margin="4" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding CurrentDateTime}" />
+                    </Viewbox>
                 </Border>
             </Grid>
         </Grid>

@@ -45,6 +45,17 @@ namespace GP_GCP_GUC
                 //SECSTool.GEM?.AxQGWrapper.EventReportSend(Convert.ToInt32(EqpBase.EqpEventViewModel.DataCollection.First(o => o.Name.Equals($"{PLCStation}_State_Changed")).ID));
             }
         }
+        /// <summary> 機台狀態的顯示文字代碼，文字在 LanguagesControl。未連線或尚未讀到時視為未知</summary>
+        public string StateKey => PLCConnect && Enum.IsDefined(typeof(GCPGUCProcessState), GCFGUCJProcessState) ? $"State_{GCFGUCJProcessState}" : "StateUnknown";
+        /// <summary> 機台狀態或連線狀態變動時，更新畫面的機台狀態</summary>
+        private void InitialStateKey()
+        {
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(GCFGUCJProcessState) || e.PropertyName == nameof(PLCConnect))
+                    NotifyPropertyChanged(nameof(StateKey));
+            };
+        }
         private void _EqpProcessStateChange()
         {
             if (GCFGUCJProcessState.Equals(GCPGUCProcessState.ERROR))
@@ -173,6 +184,7 @@ namespace GP_GCP_GUC
             PLCConnect = false;
             TempControllers = new List<TempController>();
             InitialPoint();
+            InitialStateKey();
             InitAlarmSetting();
             InitControlSetting();
             InitRecipeSetting();
@@ -287,6 +299,7 @@ namespace GP_GCP_GUC
                         Val = "-1",
                     };
                     GPPLCInfoList.Add(Tmp);
+                    WatchAlarm(Tmp);
                     Tmp.ValChanged += Alarmlamda;
                 }
             };

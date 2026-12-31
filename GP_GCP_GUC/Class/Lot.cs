@@ -101,9 +101,18 @@ namespace GP_GCP_GUC
         /// <summary> Host 下發的批次資料；操作員自行輸入的批號為 null</summary>
         [BsonIgnore]
         public HostLotData HostData { get; private set; }
+        private bool _IsPaused;
         /// <summary> 生產途中已停止進板，且已上報暫停</summary>
         [BsonIgnore]
-        public bool IsPaused { get; set; }
+        public bool IsPaused
+        {
+            get { return _IsPaused; }
+            set
+            {
+                _IsPaused = value;
+                NotifyPropertyChanged();
+            }
+        }
         /// <summary> 生產資料紀錄</summary>
         [Obsolete("use only for design mode", true)]
         public Lot()
@@ -155,6 +164,7 @@ namespace GP_GCP_GUC
                     data.Fields.Add(field.Key, field.Value);
             }
             HostData = data;
+            NotifyPropertyChanged(nameof(HostData));
             Amount = data.IsWholeLot ? data.Quantity : Math.Max(Amount, Math.Max(data.Quantity, data.JobIDs.Count));
         }
         /// <summary> 增加一片生產</summary>
@@ -251,6 +261,17 @@ namespace GP_GCP_GUC
     {
         private static readonly object Lock = new object();
         private static Task Queue = Task.CompletedTask;
+
+        /// <summary> 等待目前排入的資料存完，逾時回傳 false</summary>
+        public static async Task<bool> WaitAsync(TimeSpan timeout)
+        {
+            Task queue;
+            lock (Lock)
+            {
+                queue = Queue;
+            }
+            return await Task.WhenAny(queue, Task.Delay(timeout)) == queue;
+        }
 
         public static void Run(Action save)
         {

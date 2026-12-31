@@ -63,11 +63,13 @@ namespace GP_GCP_GUC
     }
 
 
-    /// <summary> 關於子系統的轉換器</summary>
+    /// <summary> 關於子系統的轉換器。沒有參數時回傳頁籤順序，有參數時回傳是否為該頁</summary>
     public class SubSystemConvert : IValueConverter
     {
         object IValueConverter.Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
+            if (parameter is SubSystem page)
+                return value is SubSystem active && active == page;
             return (int)((SubSystem)value);
         }
 

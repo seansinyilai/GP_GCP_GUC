@@ -2,666 +2,1003 @@
     x:Class="GP_GCP_GUC.View.MainView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:GPCore="clr-namespace:GPCore;assembly=GPCore"
-    xmlns:GPGCP="clr-namespace:GP_GCP_GUC"
     xmlns:GPSECSUI="clr-namespace:GP_SECS_GEM.UIControl;assembly=GP_SECS_GEM"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:local="clr-namespace:GP_GCP_GUC.View"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignHeight="960"
+    d:DesignWidth="1680"
     mc:Ignorable="d">
+    <!--
+        主頁（DataContext = GCPGUCClass），版型與 GSPC-6-GCP-75A 相同：
+        1. 左側為今日事件（TodayEvents）。
+        2. SECS 通訊控制列。不需要登入就能操作，所以留在主頁。
+        3. 產線摘要列：通訊、機台狀態、點燈狀態、發生中警報、配方、批號、剩餘數量。
+        4. 投產列表（LotQueue）與操作按鈕。
+        5. 產線總覽：IndependentPLCList[0] 為 UV 機、[1] 為烤箱。PLC 未連線時顯示「—」，不沿用舊值。
+    -->
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../Resource/OvenControllerDictionary.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="270" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="3*" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="80" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="40" />
-            <RowDefinition />
-            <RowDefinition Height="2*" />
-            <!--  板架資訊列已停用，高度設為 0  -->
-            <RowDefinition Height="0" />
-        </Grid.RowDefinitions>
+        <!--  摘要列的一格  -->
+        <Style x:Key="SummaryCell" BasedOn="{StaticResource LiveCard}" TargetType="Border">
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="12,6" />
+        </Style>
+        <Style x:Key="SummaryValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontFamily" Value="Consolas, Microsoft JhengHei UI" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <!--  畫面較窄時縮小數值，不截斷  -->
+        <Style x:Key="SummaryFit" TargetType="Viewbox">
+            <Setter Property="Height" Value="27" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="StretchDirection" Value="DownOnly" />
+        </Style>
+        <Style x:Key="TrimmedCell" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="LinkName" TargetType="TextBlock">
+            <Setter Property="Margin" Value="5,0,12,0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="PLCLamp" BasedOn="{StaticResource LiveLampBase}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{StaticResource LiveErrorBrush}" />
+            <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PLCConnect}" Value="True">
+                    <Setter Property="Fill" Value="{StaticResource LiveOkBrush}" />
+                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!--  投產列表上方的按鈕，觸控操作所以較高  -->
+        <Style x:Key="ToolButton" BasedOn="{StaticResource LivePrimaryButton}" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style x:Key="ToolGhostButton" BasedOn="{StaticResource LiveGhostButton}" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="ToolSeparator" TargetType="Rectangle">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="4,4,10,10" />
+            <Setter Property="Fill" Value="{StaticResource LiveUnknownBrush}" />
+        </Style>
 
-        <GPSECSUI:SECSCommunicationControlViewxaml
-            Grid.Row="0"
-            Grid.ColumnSpan="3"
-            DataContext="{Binding SECS_GEM.SECSCommunicationControlViewModel, Source={StaticResource GCPGUCClass}}" />
-        <Grid Grid.Row="1" Grid.ColumnSpan="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Margin="4">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="S10F1 Terminal" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonTerminalReply, Source={StaticResource GCPGUCClass}, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <Button Grid.Column="1" Margin="4">
-                    <!--  IsEnabled="{Binding CurrentUser.Priority, Source={StaticResource GCPGUCClass}, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Manager}}"  -->
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="Select-PP" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonSelectPP, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <Button
-                    Grid.Column="2"
-                    Margin="4"
-                    IsEnabled="{Binding GCFPLC.StartCommand, Converter={StaticResource BoolNot}}">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="Start" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonStart, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <Button
-                    Grid.Column="3"
-                    Margin="4">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="Stop" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonStop, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <Button
-                    Grid.Column="4"
-                    Margin="4"
-                    Command="{Binding ShowCommand, Source={StaticResource HostMessageViewModel}}">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[HostMessage], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-                    </Viewbox>
-                </Button>
-                <Button
-                    Grid.Column="5"
-                    Margin="4">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="UV ON" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonLIGHT_ON, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-                <Button
-                    Grid.Column="6"
-                    Margin="4">
-                    <Viewbox StretchDirection="DownOnly">
-                        <TextBlock Margin="4" Text="UV OFF" />
-                    </Viewbox>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="Click">
-                            <i:InvokeCommandAction Command="{Binding ButtonLIGHT_OFF, Mode=OneWay}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Button>
-            </Grid>
-            <!--  lot管理區  -->
-            <Grid Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition Height="3*" />
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <Button Margin="4" Content="ADDLOT">
-                        <i:Interaction.Triggers>
-                            <i:EventTrigger EventName="Click">
-                                <i:InvokeCommandAction Command="{Binding ButtonADDLOT, Mode=OneWay}" />
-                            </i:EventTrigger>
-                        </i:Interaction.Triggers>
-                    </Button>
-                    <Button
-                        Grid.Column="1"
-                        Margin="4"
-                        Content="REMOVELOT">
-                        <i:Interaction.Triggers>
-                            <i:EventTrigger EventName="Click">
-                                <i:InvokeCommandAction Command="{Binding ButtonREMOVELOT, Mode=OneWay}" />
-                            </i:EventTrigger>
-                        </i:Interaction.Triggers>
-                    </Button>
-                </Grid>
-                <DataGrid
-                    Grid.Row="1"
-                    AlternationCount="2147483647"
-                    AutoGenerateColumns="False"
-                    CanUserAddRows="False"
-                    CanUserDeleteRows="False"
-                    ItemsSource="{Binding LotQueue}"
-                    RowHeaderTemplate="{StaticResource ShowRowNumbers}"
-                    VirtualizingStackPanel.VirtualizationMode="Standard">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding LotID}" Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LotID], Source={StaticResource LanguagesControl}}" />
-                        <DataGridTextColumn Binding="{Binding Amount}" Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Amount], Source={StaticResource LanguagesControl}}" />
-                        <DataGridTextColumn Binding="{Binding RemainingAmount}" Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[RemainingAmount], Source={StaticResource LanguagesControl}}" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
-            <!--  lot管理區  -->
-        </Grid>
-        <Border
-            Grid.Row="2"
-            Grid.Column="0"
-            Margin="4,0,2,4"
-            Background="{StaticResource EnergyBorderBrush}">
-            <TextBlock
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="{Binding MonitorTextDictionaryWithLanguage[MachineStatus], Source={StaticResource LanguagesControl}}" />
-        </Border>
-        <Border
-            Grid.Row="2"
-            Grid.Column="1"
-            Margin="4,0,2,4"
-            Background="{StaticResource EnergyBorderBrush}">
-            <TextBlock
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ProductInput], Source={StaticResource LanguagesControl}}" />
-        </Border>
-        <Border
-            Grid.Row="2"
-            Grid.Column="2"
-            Margin="4,0,2,4"
-            Background="{StaticResource EnergyBorderBrush}">
-            <TextBlock
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[MachineWork], Source={StaticResource LanguagesControl}}" />
-        </Border>
-        <Border
-            Grid.Row="3"
-            Grid.ColumnSpan="3"
-            BorderBrush="{StaticResource WindowBackgroundBrush3}"
-            BorderThickness="2">
-            <Grid DataContext="{Binding IndependentPLCList[0], Source={StaticResource GCPGUCClass}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="270" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="3*" />
-                </Grid.ColumnDefinitions>
-                <local:GUCJMachineState Grid.Column="0" DataContext="{Binding}" />
-                <Border
-                    Grid.Column="1"
-                    Margin="4,5,2,4"
-                    BorderBrush="{StaticResource EnergyBorderBrush}"
-                    BorderThickness="2">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-
-                        <Grid Grid.Row="0" Grid.Column="0">
-                            <Border Background="{StaticResource NormalBorderBrush}" Opacity="0.6" />
+        <!--  卡片的狀態色帶，Tag 為圖示。圖示與文字讓狀態不只靠顏色辨識  -->
+        <Geometry x:Key="IconUnknown">M1,7 H17 V11 H1 Z</Geometry>
+        <Geometry x:Key="IconStopped">M1,1 H17 V17 H1 Z</Geometry>
+        <Geometry x:Key="IconRunning">M2,0 L18,9 L2,18 Z</Geometry>
+        <Style x:Key="StateBand" TargetType="ContentControl">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
+            <Setter Property="Tag" Value="{StaticResource IconUnknown}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border
+                            Padding="6,2"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6">
                             <Viewbox StretchDirection="DownOnly">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CoveyorSpeed], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Path
+                                        Width="18"
+                                        Height="18"
+                                        Margin="0,0,9,0"
+                                        VerticalAlignment="Center"
+                                        Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Fill="White" />
+                                    <ContentPresenter />
+                                </StackPanel>
                             </Viewbox>
-                        </Grid>
-                        <Grid Grid.Row="0" Grid.Column="1">
-                            <Border Background="{StaticResource WindowBackgroundBrush}" Opacity="0.6" />
-                            <Viewbox StretchDirection="DownOnly">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding [GUCF_ConveyorSpeed].DemoVal, StringFormat={}{0}M/min}"
-                                    TextAlignment="Center" />
-                            </Viewbox>
-                        </Grid>
-
-                        <Grid Grid.Row="1" Grid.Column="0">
-                            <Border
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox>
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="Lamp1 UsedTime"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-                        <Grid Grid.Row="1" Grid.Column="1">
-                            <Border
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [Lamp1UsedHours].DemoVal, StringFormat={}{0}H}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-
-                        <Grid Grid.Row="2" Grid.Column="0">
-                            <Border
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox>
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="Lamp2 UsedTime"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-                        <Grid Grid.Row="2" Grid.Column="1">
-                            <Border
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [Lamp2UsedHours].DemoVal, StringFormat={}{0}H}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-
-                        <Grid Grid.Row="3" Grid.Column="0">
-                            <Border
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox>
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="Lamp3 UsedTime"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-                        <Grid Grid.Row="3" Grid.Column="1">
-                            <Border
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [Lamp3UsedHours].DemoVal, StringFormat={}{0}H}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-
-                        <Grid Grid.Row="4" Grid.Column="0">
-                            <Border
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox>
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="Lamp4 UsedTime"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-                        <Grid Grid.Row="4" Grid.Column="1">
-                            <Border
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [Lamp4UsedHours].DemoVal, StringFormat={}{0}H}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </Grid>
-                    </Grid>
-                </Border>
-                <ItemsControl Grid.Column="2" ItemsSource="{Binding UVControllers}">
-                    <ItemsControl.Template>
-                        <ControlTemplate>
-                            <Border Background="{TemplateBinding Background}" BorderThickness="1">
-                                <ItemsPresenter Margin="2" />
-                            </Border>
-                        </ControlTemplate>
-                    </ItemsControl.Template>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <GPCore:UniformGridWithOrientation Orientation="Horizontal" Rows="1" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type GPGCP:UVController}">
-                            <Border
-                                Margin="2"
-                                BorderBrush="{StaticResource EnergyBrush}"
-                                BorderThickness="3">
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UVControllerView}" />
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-        </Border>
-        <Border
-            Grid.Row="4"
-            Grid.ColumnSpan="3"
-            BorderBrush="{StaticResource WindowBackgroundBrush3}"
-            BorderThickness="2">
-            <Grid DataContext="{Binding IndependentPLCList[1], Source={StaticResource GCPGUCClass}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="270" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="3*" />
-                </Grid.ColumnDefinitions>
-                <local:MachineState Grid.Column="0" DataContext="{Binding}" />
-                <Border
-                    Grid.Column="1"
-                    Margin="4,5,2,4"
-                    BorderBrush="{StaticResource EnergyBorderBrush}"
-                    BorderThickness="2">
-                    <!--<Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[OvenTime], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
-                            </Border>
-                            <Border
-                                Width="48"
-                                Margin="4"
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [OvenTime].DemoVal, StringFormat={}{0}min}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </DockPanel>
-                        <DockPanel Grid.Row="1">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SubstrateWidth], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
-                            </Border>
-                            <Border
-                                Width="48"
-                                Margin="4"
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [SubstrateWidth].DemoVal, StringFormat={}{0}mm}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </DockPanel>
-                        <DockPanel Grid.Row="2">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SubstrateLength], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
-                            </Border>
-                            <Border
-                                Width="48"
-                                Margin="4"
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [SubstrateLength].DemoVal, StringFormat={}{0}mm}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </DockPanel>
-                        <DockPanel Grid.Row="3">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SubstrateThickness], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
-                            </Border>
-                            <Border
-                                Width="48"
-                                Margin="4"
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [SubstrateThickness].DemoVal, StringFormat={}{0}mm}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </DockPanel>
-                    </Grid>-->
-                </Border>
-                <ItemsControl Grid.Column="2" ItemsSource="{Binding TempControllers}">
-                    <ItemsControl.Template>
-                        <ControlTemplate>
-                            <Border Background="{TemplateBinding Background}" BorderThickness="1">
-                                <ItemsPresenter Margin="2" />
-                            </Border>
-                        </ControlTemplate>
-                    </ItemsControl.Template>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <GPCore:UniformGridWithOrientation Orientation="Horizontal" Rows="2" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type GPGCP:TempController}">
-                            <Border
-                                Margin="2"
-                                BorderBrush="{StaticResource EnergyBrush}"
-                                BorderThickness="3">
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TempControllerView}" />
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-        </Border>
-        <!--<Border
-            Grid.Row="4"
-            Grid.ColumnSpan="3"
-            BorderBrush="{StaticResource WindowBackgroundBrush3}"
-            BorderThickness="2">
-            <Grid DataContext="{Binding IndependentPLCList[2], Source={StaticResource GCPGUCClass}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="270" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="3*" />
-                </Grid.ColumnDefinitions>
-                <local:GUCJMachineState Grid.Column="0" DataContext="{Binding}" />
-                <Border
-                    Grid.Column="1"
-                    Margin="4,5,2,4"
-                    BorderBrush="{StaticResource EnergyBorderBrush}"
-                    BorderThickness="2">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0">
-                            <Border
-                                Width="80"
-                                Margin="4"
-                                Background="{StaticResource NormalBorderBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CoveyorSpeed], Source={StaticResource LanguagesControl}}"
-                                    TextAlignment="Center" />
-                            </Border>
-                            <Border
-                                Width="48"
-                                Margin="4"
-                                Background="{StaticResource WindowBackgroundBrush}"
-                                DockPanel.Dock="Left"
-                                Opacity="0.6">
-                                <Viewbox StretchDirection="DownOnly">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{Binding [UVConveyorSpeedSV].DemoVal, StringFormat={}{0}M/min}"
-                                        TextAlignment="Center" />
-                                </Viewbox>
-                            </Border>
-                        </DockPanel>
-                    </Grid>
-                </Border>
-                <ItemsControl Grid.Column="2" ItemsSource="{Binding UVControllers}">
-                    <ItemsControl.Template>
-                        <ControlTemplate>
-                            <Border Background="{TemplateBinding Background}" BorderThickness="1">
-                                <ItemsPresenter Margin="2" />
-                            </Border>
-                        </ControlTemplate>
-                    </ItemsControl.Template>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <GPCore:UniformGridWithOrientation Orientation="Horizontal" Rows="2" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type GPGCF:UVController}">
-                            <Border
-                                Margin="2"
-                                BorderBrush="{StaticResource EnergyBrush}"
-                                BorderThickness="3">
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UVControllerView}" />
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-        </Border>-->
-
-        <!--  板架資訊列：目前未使用，暫停顯示  -->
-        <!--<ScrollViewer
-            Grid.Row="5"
-            Grid.ColumnSpan="3"
-            HorizontalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding FrameViewModelInOvenList}">
-                <ItemsControl.Template>
-                    <ControlTemplate>
-                        <Border Background="{TemplateBinding Background}" BorderThickness="1">
-                            <ItemsPresenter Margin="2" />
                         </Border>
                     </ControlTemplate>
-                </ItemsControl.Template>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <GPCore:UniformGridWithOrientation
-                            HorizontalAlignment="Left"
-                            Orientation="Horizontal"
-                            Rows="1" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type GPGCP:FrameViewModel}">
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--  卡片標題：設備名稱與發生中警報數  -->
+        <DataTemplate x:Key="CardHeader">
+            <DockPanel MinHeight="26">
+                <Border DockPanel.Dock="Right" ToolTip="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ActiveAlarms], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                    <Border.Style>
+                        <Style BasedOn="{StaticResource LiveBadge}" TargetType="Border">
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasActiveAlarm}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
+                                    <Setter Property="TextElement.Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Path
+                            Width="12"
+                            Height="12"
+                            Margin="0,0,4,0"
+                            VerticalAlignment="Center"
+                            Data="M 6,0 L 12,11 L 0,11 Z"
+                            Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"
+                            Stretch="Uniform" />
+                        <TextBlock Text="{Binding ActiveAlarmText}" />
+                    </StackPanel>
+                </Border>
+                <TextBlock
+                    FontSize="20"
+                    FontWeight="Bold"
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                            <Binding Path="PLCStation" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+            </DockPanel>
+        </DataTemplate>
+        <!--  PLC 連線標籤  -->
+        <DataTemplate x:Key="ConnectionBadge">
+            <Border
+                x:Name="Band"
+                Height="26"
+                Padding="8,2"
+                Background="#FFD073"
+                CornerRadius="6"
+                TextElement.Foreground="#573300">
+                <StackPanel Orientation="Horizontal">
+                    <Grid
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,6,0"
+                        VerticalAlignment="Center">
+                        <Ellipse Stroke="{Binding (TextElement.Foreground), ElementName=Band}" StrokeThickness="1.8" />
+                        <Path
+                            x:Name="Symbol"
+                            Data="M9,4.8 V9.7 M9,13 V13.2"
+                            Stroke="{Binding (TextElement.Foreground), ElementName=Band}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                    </Grid>
+                    <TextBlock
+                        x:Name="Label"
+                        VerticalAlignment="Center"
+                        FontSize="15"
+                        FontWeight="Bold"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding PLCConnect}" Value="True">
+                    <Setter TargetName="Band" Property="Background" Value="{StaticResource LiveOkSoftBrush}" />
+                    <Setter TargetName="Band" Property="TextElement.Foreground" Value="#1B5E20" />
+                    <Setter TargetName="Symbol" Property="Data" Value="M5,9.3 L8,12.2 L13,6.2" />
+                    <Setter TargetName="Label" Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!--  UV 燈管表格  -->
+        <Style x:Key="LampCell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="LampValue" BasedOn="{StaticResource LiveMono}" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!--  Tag 為 PLC 是否連線，未連線時不顯示 ON／OFF  -->
+        <Style x:Key="PowerPill" BasedOn="{StaticResource LiveBadge}" TargetType="Border">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="MinWidth" Value="48" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
+                        <Condition Binding="{Binding PowerOn}" Value="ON" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{StaticResource LiveOkBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="White" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PowerText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Text" Value="—" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
+                    <Setter Property="Text" Value="{Binding PowerOn}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="8" Style="{StaticResource LivePage}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" MinHeight="127" />
+            <!--  畫面夠高時產線總覽維持固定高度，其餘給投產列表；較矮時縮小溫度圖  -->
+            <RowDefinition Height="3*" MaxHeight="412" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <!--  今日事件依時間與類別兩欄的內容決定寬度。  -->
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!--  1. 今日事件  -->
+        <GroupBox
+            Grid.RowSpan="4"
+            Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EventsToday], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+            Style="{StaticResource LiveGroupBox}">
+            <local:EventListView Margin="0,6,0,0" DataContext="{Binding TodayEvents}" />
+        </GroupBox>
+
+        <!--  2. SECS 通訊控制  -->
+        <GPSECSUI:SECSCommunicationControlViewxaml
+            Grid.Column="1"
+            Margin="4,0"
+            DataContext="{Binding SECS_GEM.SECSCommunicationControlViewModel}" />
+
+        <!--  3. 產線摘要列  -->
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.9*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="1.3*" />
+                <ColumnDefinition Width="1.5*" />
+                <ColumnDefinition Width="1.1*" />
+            </Grid.ColumnDefinitions>
+            <!--  PLC 閘道(WCF)與兩台 PLC 連線  -->
+            <Border Style="{StaticResource SummaryCell}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Communication], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Left"
+                        StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse>
+                                <Ellipse.Style>
+                                    <Style BasedOn="{StaticResource LiveLampBase}" TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource LiveErrorBrush}" />
+                                        <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EventGateOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding WCFConnect}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource LiveOkBrush}" />
+                                                <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EventGateOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Style="{StaticResource LinkName}" Text="WCF" />
+                            <Ellipse DataContext="{Binding IndependentPLCList[0]}" Style="{StaticResource PLCLamp}" />
+                            <TextBlock Style="{StaticResource LinkName}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[GUCF], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <Ellipse DataContext="{Binding IndependentPLCList[1]}" Style="{StaticResource PLCLamp}" />
+                            <TextBlock Style="{StaticResource LinkName}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[GCP], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                        </StackPanel>
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <!--  機台狀態  -->
+            <Border Grid.Column="1" Style="{StaticResource SummaryCell}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EquipmentStatus], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock Style="{StaticResource SummaryValue}">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                    <Binding Path="IndependentPLCList[1].StateKey" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <!--  點燈狀態  -->
+            <Border Grid.Column="2" Style="{StaticResource SummaryCell}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampState], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock Style="{StaticResource SummaryValue}">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                    <Binding Path="IndependentPLCList[0].LampStateKey" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <!--  發生中警報總數  -->
+            <Border Grid.Column="3">
+                <Border.Style>
+                    <Style BasedOn="{StaticResource SummaryCell}" TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasActiveAlarm}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource LiveErrorSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource LiveErrorBrush}" />
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource LiveErrorBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ActiveAlarms], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding ActiveAlarmText}" />
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <!--  配方，標題列右側為寫入狀態  -->
+            <Border Grid.Column="4">
+                <Border.Style>
+                    <Style BasedOn="{StaticResource SummaryCell}" TargetType="Border">
+                        <Setter Property="ToolTip">
+                            <Setter.Value>
+                                <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                    <Binding Path="RecipeStateKey" />
+                                </MultiBinding>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RecipeStateKey}" Value="RecipeUnfinished">
+                                <Setter Property="Background" Value="{StaticResource LiveWarnSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource LiveWarnBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock
+                            Margin="0,0,8,0"
+                            Style="{StaticResource LiveLabel}"
+                            Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CurrentRecipe], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                        <TextBlock
+                            HorizontalAlignment="Right"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource LiveLabel}"
+                            TextTrimming="CharacterEllipsis">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                    <Binding Path="RecipeStateKey" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DockPanel>
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding RecipeName, TargetNullValue=—}" />
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <!--  生產中的批號  -->
+            <Border Grid.Column="5" Style="{StaticResource SummaryCell}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CurrentLot], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding CurrentLot.LotID, TargetNullValue=—, FallbackValue=—}" />
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="6" Style="{StaticResource SummaryCell}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[RemainingOfAmount], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Viewbox Style="{StaticResource SummaryFit}">
+                        <TextBlock Style="{StaticResource SummaryValue}">
+                            <TextBlock.Text>
+                                <MultiBinding FallbackValue="—" StringFormat="{}{0} / {1}">
+                                    <Binding Path="CurrentLot.RemainingAmount" />
+                                    <Binding Path="CurrentLot.Amount" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Viewbox>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!--  4. 投產列表，超出可視範圍時只捲動表格  -->
+        <GroupBox
+            Grid.Row="2"
+            Grid.Column="1"
+            Style="{StaticResource LiveGroupBox}"
+            TextElement.FontSize="15">
+            <GroupBox.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ProductionList], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Border
+                        Margin="10,0,0,0"
+                        Padding="8,1"
+                        VerticalAlignment="Center"
+                        Background="{StaticResource LiveAccentSoftBrush}"
+                        CornerRadius="9"
+                        TextElement.FontSize="13"
+                        TextElement.Foreground="{StaticResource LiveAccentBrush}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Entries], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <TextBlock
+                                Margin="5,0,0,0"
+                                FontWeight="Bold"
+                                Text="{Binding LotQueue.Count}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{StaticResource LiveErrorBrush}"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[HostOffline], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SecsCommunicating}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </GroupBox.Header>
+            <DockPanel Margin="0,6,0,0">
+                <WrapPanel Margin="2,0,0,0" DockPanel.Dock="Top">
+                    <Button
+                        Command="{Binding ButtonADDLOT}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[AddLot], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        Style="{StaticResource ToolButton}" />
+                    <Button
+                        Command="{Binding ButtonREMOVELOT}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[RemoveLot], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        Foreground="{StaticResource LiveErrorBrush}"
+                        Style="{StaticResource ToolGhostButton}" />
+                    <Button
+                        Command="{Binding ButtonSelectPP}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SelectRecipe], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Select-PP" />
+                    <Rectangle Style="{StaticResource ToolSeparator}" />
+                    <Button
+                        Command="{Binding ButtonStart}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[FeedStart], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        IsEnabled="{Binding GCFPLC.StartCommand, Converter={StaticResource BoolNot}}"
+                        Style="{StaticResource ToolButton}" />
+                    <Button
+                        Command="{Binding ButtonStop}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[FeedStop], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        Style="{StaticResource ToolButton}" />
+                    <Rectangle Style="{StaticResource ToolSeparator}" />
+                    <Button
+                        Command="{Binding ButtonLIGHT_ON}"
+                        Content="UV ON"
+                        Style="{StaticResource ToolButton}" />
+                    <Button
+                        Command="{Binding ButtonLIGHT_OFF}"
+                        Content="UV OFF"
+                        Style="{StaticResource ToolButton}" />
+                    <Rectangle Style="{StaticResource ToolSeparator}" />
+                    <Button
+                        Command="{Binding ShowCommand, Source={StaticResource HostMessageViewModel}}"
+                        Content="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[HostMessage], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                        Style="{StaticResource ToolGhostButton}" />
+                    <Button
+                        Command="{Binding ButtonTerminalReply}"
+                        Content="S10F1 Terminal"
+                        Style="{StaticResource ToolGhostButton}" />
+                </WrapPanel>
+                <Grid>
+                    <!--  唯讀：可編輯的表格雙擊唯讀欄位會讓程式當掉  -->
+                    <DataGrid
+                        x:Name="LotGrid"
+                        AlternationCount="2147483647"
+                        CanUserReorderColumns="False"
+                        FontSize="14"
+                        HeadersVisibility="All"
+                        ItemsSource="{Binding LotQueue}"
+                        RowHeaderTemplate="{StaticResource ShowRowNumbers}"
+                        RowHeight="34"
+                        Style="{StaticResource LiveGrid}"
+                        VirtualizingPanel.ScrollUnit="Pixel"
+                        VirtualizingPanel.VirtualizationMode="Standard">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridColumnHeader">
+                                            <Border
+                                                Padding="7,6"
+                                                Background="#F7F9FC"
+                                                BorderBrush="{StaticResource LiveCardBorderBrush}"
+                                                BorderThickness="0,0,0,1">
+                                                <ContentPresenter
+                                                    TextElement.FontSize="13"
+                                                    TextElement.FontWeight="SemiBold"
+                                                    TextElement.Foreground="{StaticResource LiveMutedBrush}" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Foreground" Value="{StaticResource LiveTextBrush}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <ContentPresenter Margin="7,2" VerticalAlignment="Center" />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource LiveAccentSoftBrush}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Width="1.6*"
+                                MinWidth="110"
+                                Binding="{Binding LotID, Mode=OneWay}"
+                                ElementStyle="{StaticResource TrimmedCell}"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LotID], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <DataGridTemplateColumn
+                                Width="1.1*"
+                                MinWidth="96"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LotStatus], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            x:Name="State"
+                                            Padding="9,2"
+                                            HorizontalAlignment="Left"
+                                            Background="{StaticResource LiveNeutralSoftBrush}"
+                                            CornerRadius="10"
+                                            TextElement.Foreground="{StaticResource LiveMutedBrush}">
+                                            <Grid TextElement.FontSize="13" TextElement.FontWeight="SemiBold">
+                                                <TextBlock x:Name="Label">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource MonitorTextConvert}" ConverterParameter="Lot_">
+                                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                                            <Binding Path="LotState" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                                <TextBlock
+                                                    x:Name="Paused"
+                                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Lot_Paused], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+                                                    Visibility="Collapsed" />
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding LotState}" Value="IN_ACCESS">
+                                                <Setter TargetName="State" Property="Background" Value="{StaticResource LiveOkSoftBrush}" />
+                                                <Setter TargetName="State" Property="TextElement.Foreground" Value="{StaticResource LiveOkBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding LotState}" Value="COMPLETE">
+                                                <Setter TargetName="State" Property="Background" Value="{StaticResource LiveOkBrush}" />
+                                                <Setter TargetName="State" Property="TextElement.Foreground" Value="White" />
+                                            </DataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding LotState}" Value="IN_ACCESS" />
+                                                    <Condition Binding="{Binding IsPaused}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter TargetName="State" Property="Background" Value="#FFE5B8" />
+                                                <Setter TargetName="State" Property="TextElement.Foreground" Value="#994000" />
+                                                <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="Paused" Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <!--  配方只有 Host 下發的批次才有  -->
+                            <DataGridTextColumn
+                                Width="1.3*"
+                                MinWidth="80"
+                                Binding="{Binding HostData.Recipe, Mode=OneWay, TargetNullValue=—, FallbackValue=—}"
+                                ElementStyle="{StaticResource TrimmedCell}"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Recipe], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <DataGridTextColumn
+                                Width="Auto"
+                                MinWidth="76"
+                                Binding="{Binding Amount, Mode=OneWay}"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Amount], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <DataGridTextColumn
+                                Width="Auto"
+                                MinWidth="136"
+                                Binding="{Binding RemainingAmount, Mode=OneWay}"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[RemainingAmount], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                            <DataGridTemplateColumn
+                                Width="Auto"
+                                MinWidth="70"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EventSource], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Host" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HostData}" Value="{x:Null}">
+                                                            <Setter Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[SourceManual], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn
+                                Width="Auto"
+                                MinWidth="120"
+                                Binding="{Binding TimeSpan, Mode=OneWay, StringFormat=MM-dd HH:mm:ss}"
+                                Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CreatedTime], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock
+                        Margin="0,36,0,0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{StaticResource LiveMutedBrush}"
+                        IsHitTestVisible="False"
+                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[NoLots], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasItems, ElementName=LotGrid}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </GroupBox>
+
+        <!--  5. 產線總覽  -->
+        <GroupBox
+            Grid.Row="3"
+            Grid.Column="1"
+            Header="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LineOverview], Source={StaticResource LanguagesControl}, Mode=OneWay}"
+            Style="{StaticResource LiveGroupBox}"
+            TextElement.FontSize="15">
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <!--  UV 機  -->
+                <Border
+                    x:Name="UVCard"
+                    Margin="0,0,8,0"
+                    Padding="10,8"
+                    DataContext="{Binding IndependentPLCList[0]}"
+                    Style="{StaticResource LiveCard}">
+                    <DockPanel>
+                        <ContentPresenter
+                            Content="{Binding}"
+                            ContentTemplate="{StaticResource CardHeader}"
+                            DockPanel.Dock="Top" />
+                        <ContentControl DockPanel.Dock="Top">
+                            <ContentControl.Style>
+                                <Style BasedOn="{StaticResource StateBand}" TargetType="ContentControl">
+                                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampState], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LampStateKey}" Value="LampState0">
+                                            <Setter Property="Background" Value="{StaticResource LiveOffBrush}" />
+                                            <Setter Property="Tag" Value="{StaticResource IconStopped}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LampStateKey}" Value="LampState1">
+                                            <Setter Property="Background" Value="#A64500" />
+                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LampStateKey}" Value="LampState2">
+                                            <Setter Property="Background" Value="#08754E" />
+                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LampStateKey}" Value="LampState3">
+                                            <Setter Property="Background" Value="#A64500" />
+                                            <Setter Property="Tag" Value="{StaticResource IconStopped}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                            <TextBlock>
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                        <Binding Path="LampStateKey" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </ContentControl>
+                        <DockPanel Margin="0,4,0,0" DockPanel.Dock="Top">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ConnectionBadge}" />
+                            <StackPanel
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[CoveyorSpeed], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <TextBlock
+                                    Margin="8,0,0,0"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Style="{StaticResource LiveMono}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" M/min">
+                                            <Binding Path="[GUCF_ConveyorSpeed].DemoVal" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                        <Separator
+                            Margin="0,4"
+                            Background="{StaticResource LiveCardBorderBrush}"
+                            DockPanel.Dock="Top" />
                         <Border
-                            Width="120"
-                            Margin="2"
-                            BorderBrush="{StaticResource NormalBorderBrush}"
-                            BorderThickness="3">
-                            <local:FrameView DataContext="{Binding}" />
+                            Padding="10,6"
+                            Background="{StaticResource LiveRowAltBrush}"
+                            CornerRadius="7">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.5*" />
+                                    <ColumnDefinition />
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="1.2*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource LiveLabel}" Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[Lamp], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource LiveLabel}"
+                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampSelected], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource LiveLabel}"
+                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EnergeSV], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <TextBlock
+                                    Grid.Column="3"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource LiveLabel}"
+                                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampUsedHours], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Style="{StaticResource LampCell}"
+                                    HorizontalAlignment="Left"
+                                    TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                            <Binding Path="UVControllers[0].ControllerName" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Border Grid.Row="1" Grid.Column="1" DataContext="{Binding UVControllers[0]}" Tag="{Binding DataContext.PLCConnect, ElementName=UVCard}" Style="{StaticResource PowerPill}">
+                                    <TextBlock Style="{StaticResource PowerText}" />
+                                </Border>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" %">
+                                            <Binding Path="UVControllers[0].EnergeSV" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" H">
+                                            <Binding Path="[Lamp1UsedHours].DemoVal" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Style="{StaticResource LampCell}"
+                                    HorizontalAlignment="Left"
+                                    TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                            <Binding Path="UVControllers[1].ControllerName" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Border Grid.Row="2" Grid.Column="1" DataContext="{Binding UVControllers[1]}" Tag="{Binding DataContext.PLCConnect, ElementName=UVCard}" Style="{StaticResource PowerPill}">
+                                    <TextBlock Style="{StaticResource PowerText}" />
+                                </Border>
+                                <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" %">
+                                            <Binding Path="UVControllers[1].EnergeSV" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock Grid.Row="2" Grid.Column="3" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" H">
+                                            <Binding Path="[Lamp2UsedHours].DemoVal" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Style="{StaticResource LampCell}"
+                                    HorizontalAlignment="Left"
+                                    TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                            <Binding Path="UVControllers[2].ControllerName" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Border Grid.Row="3" Grid.Column="1" DataContext="{Binding UVControllers[2]}" Tag="{Binding DataContext.PLCConnect, ElementName=UVCard}" Style="{StaticResource PowerPill}">
+                                    <TextBlock Style="{StaticResource PowerText}" />
+                                </Border>
+                                <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" %">
+                                            <Binding Path="UVControllers[2].EnergeSV" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock Grid.Row="3" Grid.Column="3" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" H">
+                                            <Binding Path="[Lamp3UsedHours].DemoVal" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock
+                                    Grid.Row="4"
+                                    Style="{StaticResource LampCell}"
+                                    HorizontalAlignment="Left"
+                                    TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                            <Binding Path="UVControllers[3].ControllerName" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Border Grid.Row="4" Grid.Column="1" DataContext="{Binding UVControllers[3]}" Tag="{Binding DataContext.PLCConnect, ElementName=UVCard}" Style="{StaticResource PowerPill}">
+                                    <TextBlock Style="{StaticResource PowerText}" />
+                                </Border>
+                                <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" %">
+                                            <Binding Path="UVControllers[3].EnergeSV" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock Grid.Row="4" Grid.Column="3" Style="{StaticResource LampValue}">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource LiveValueConvert}" ConverterParameter=" H">
+                                            <Binding Path="[Lamp4UsedHours].DemoVal" />
+                                            <Binding Path="PLCConnect" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </Grid>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>-->
+                    </DockPanel>
+                </Border>
+                <!--  烤箱  -->
+                <Border
+                    Grid.Column="1"
+                    Padding="10,8"
+                    DataContext="{Binding IndependentPLCList[1]}"
+                    Style="{StaticResource LiveCard}">
+                    <DockPanel>
+                        <ContentPresenter
+                            Content="{Binding}"
+                            ContentTemplate="{StaticResource CardHeader}"
+                            DockPanel.Dock="Top" />
+                        <ContentControl DockPanel.Dock="Top">
+                            <ContentControl.Style>
+                                <Style BasedOn="{StaticResource StateBand}" TargetType="ContentControl">
+                                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EquipmentStatus], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                                    <Setter Property="Background" Value="#A64500" />
+                                    <Setter Property="Tag" Value="{StaticResource IconStopped}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StateKey}" Value="StateUnknown">
+                                            <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
+                                            <Setter Property="Tag" Value="{StaticResource IconUnknown}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateKey}" Value="State_EXECUTING">
+                                            <Setter Property="Background" Value="#08754E" />
+                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateKey}" Value="State_ERROR">
+                                            <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                            <TextBlock>
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                        <Binding Path="StateKey" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </ContentControl>
+                        <ContentPresenter
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Left"
+                            Content="{Binding}"
+                            ContentTemplate="{StaticResource ConnectionBadge}"
+                            DockPanel.Dock="Top" />
+                        <Separator
+                            Margin="0,4"
+                            Background="{StaticResource LiveCardBorderBrush}"
+                            DockPanel.Dock="Top" />
+                        <local:OvenTemperatureChart />
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </GroupBox>
     </Grid>
 </UserControl>

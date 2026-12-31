@@ -220,6 +220,7 @@ namespace GP_GCP_GUC
                         Val = "-1",
                     };
                     GPPLCInfoList.Add(Tmp);
+                    WatchAlarm(Tmp);
                     //AlarmManager.InsertAlarmData(new EqpAlarmClass() { ID = PointInfoAttribute[0].Description, Down = "0" });
                     //AlarmArray.Add(PointInfoAttribute[0].Description);
                     Tmp.ValChanged += Alarmlamda;

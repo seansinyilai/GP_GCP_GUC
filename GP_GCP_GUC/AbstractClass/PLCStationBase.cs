@@ -37,6 +37,7 @@ namespace GP_GCP_GUC
             {
                 _PLCConnect = value;
                 NotifyPropertyChanged();
+                NotifyActiveAlarm();
             }
         }
         /// <summary> 目前機台Alarm情況</summary>
@@ -68,6 +69,50 @@ namespace GP_GCP_GUC
             {
                 return AlarmManager.DataCollection.Where(o => o.Down.Equals("1")).Select(o => o.ID);
             }
+        }
+        /// <summary> 發生中的警報點位。AlarmState 與 AlarmList 只篩選 2、3 開頭的 ALID，看不到目前的 4xxx 警報</summary>
+        private readonly HashSet<string> ActiveAlarms = new HashSet<string>();
+        /// <summary> 發生中的警報數；未連線時為 0，要顯示請用 ActiveAlarmText</summary>
+        public int ActiveAlarmCount
+        {
+            get
+            {
+                lock (ActiveAlarms)
+                {
+                    return PLCConnect ? ActiveAlarms.Count : 0;
+                }
+            }
+        }
+        /// <summary> 有警報發生中</summary>
+        public bool HasActiveAlarm => ActiveAlarmCount > 0;
+        /// <summary> 發生中的警報數，未連線時無法得知</summary>
+        public string ActiveAlarmText => PLCConnect ? ActiveAlarmCount.ToString() : "—";
+        /// <summary> 警報發生（true）或解除（false），參數為 ALID</summary>
+        public event Action<string, bool> AlarmChanged;
+        /// <summary> 追蹤警報點位供畫面顯示。不用 ValChanged：排在前面的處理若丟出例外，後面的就不會執行</summary>
+        protected void WatchAlarm(GPPLCValueInfo point)
+        {
+            point.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != nameof(GPPLCValueInfo.Val))
+                    return;
+                bool active = point.Val == "1";
+                bool changed;
+                lock (ActiveAlarms)
+                {
+                    changed = active ? ActiveAlarms.Add(point.Description) : ActiveAlarms.Remove(point.Description);
+                }
+                if (!changed)
+                    return;
+                NotifyActiveAlarm();
+                AlarmChanged?.Invoke(point.Description, active);
+            };
+        }
+        private void NotifyActiveAlarm()
+        {
+            NotifyPropertyChanged(nameof(ActiveAlarmCount));
+            NotifyPropertyChanged(nameof(HasActiveAlarm));
+            NotifyPropertyChanged(nameof(ActiveAlarmText));
         }
         /// <summary> 與PLC連線心跳數值</summary>
         private bool _PLCConnectSignal;

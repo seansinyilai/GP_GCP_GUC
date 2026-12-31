@@ -40,7 +40,7 @@ namespace GP_GCP_GUC
             get
             {
                 var v = Assembly.GetExecutingAssembly().GetName().Version;
-                return $"群翊工業  {v.Major}.{v.Minor}.{v.Build}.{v.Revision}  User:{CurrentUser.Op_Id}";
+                return $"群翊工業  {v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
             }
         }
         /// <summary> 目前時間</summary>
@@ -309,6 +309,13 @@ namespace GP_GCP_GUC
                 return _SECS_GEM;
             }
         }
+        /// <summary> 事件紀錄</summary>
+        private readonly EventLogStore EventLog;
+        /// <summary> 主頁的今日事件</summary>
+        public EventLogViewModel TodayEvents
+        {
+            get;
+        }
         private Logger RemoteCommandLog;
         /// <summary> 資料蒐集用Timer</summary>
         private Timer DataRecordTimer;
@@ -374,8 +381,12 @@ namespace GP_GCP_GUC
         /// <summary> GCF連結資料</summary>
         public GCPGUCClass()
         {
-            OPCommandLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\OPCommand\OPCommandLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8).MinimumLevel.Debug().CreateLogger();
-            RemoteCommandLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\RemoteCommand\RemoteCommandLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8).MinimumLevel.Debug().CreateLogger();
+            EventLog = new EventLogStore(@"C:\GP\Events");
+            TodayEvents = new EventLogViewModel(EventLog);
+            OPCommandLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\OPCommand\OPCommandLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8)
+                .WriteTo.Sink(new EventLogSink(o => EventLog.Write(EventCategory.Operation, "EventOperation", o, CurrentUser?.Op_Id))).MinimumLevel.Debug().CreateLogger();
+            RemoteCommandLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\RemoteCommand\RemoteCommandLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8)
+                .WriteTo.Sink(new EventLogSink(o => EventLog.Write(EventCategory.Host, "EventHostCommand", o))).MinimumLevel.Debug().CreateLogger();
             PLCSighnLog = new LoggerConfiguration().WriteTo.File($@"C:\GP\PLCSighn\PLCSighnLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8).MinimumLevel.Debug().CreateLogger();
             try
             {
@@ -596,6 +607,8 @@ namespace GP_GCP_GUC
             ProductHistory = new ProductHistory();
             TemperatureHistory = new TemperatureHistory();
             CurrentUser = new StaffInfo() { Op_Id = "Passenger", Priority = SysPriority.Passenger };
+            InitialOverview();
+            WatchSecs();
             //建立動作
             InitialCommand();
             //建立資料蒐集的容器
@@ -603,6 +616,145 @@ namespace GP_GCP_GUC
             InitialServiceClient();
             InitialDataRecordTimer();
         }
+        #region "主頁總覽"
+        /// <summary> GEM 通訊中</summary>
+        public bool SecsCommunicating { get; private set; }
+        /// <summary> 兩台設備發生中的警報總數。沒有警報但有 PLC 未連線時，無法確定是 0</summary>
+        public string ActiveAlarmText
+        {
+            get
+            {
+                int count = IndependentPLCList.Sum(o => o.ActiveAlarmCount);
+                return count > 0 || IndependentPLCList.All(o => o.PLCConnect) ? count.ToString() : "—";
+            }
+        }
+        /// <summary> 有警報發生中</summary>
+        public bool HasActiveAlarm => IndependentPLCList.Any(o => o.HasActiveAlarm);
+        /// <summary> 生產中的批號，沒有時為 null。進板中的優先，其次是已全部進板、等待出板的</summary>
+        public Lot CurrentLot { get; private set; }
+        /// <summary> 主頁顯示的配方：已寫入兩台 PLC、寫入中或沒有寫完的配方名稱，都沒有時為 null</summary>
+        public string RecipeName => SelectingRecipe ?? UnfinishedRecipe ?? LoadedRecipe;
+        /// <summary> 配方狀態的顯示文字代碼，文字在 LanguagesControl</summary>
+        public string RecipeStateKey => SelectingRecipe != null ? "RecipeWriting" : UnfinishedRecipe != null ? "RecipeUnfinished" : LoadedRecipe != null ? "RecipeLoaded" : "RecipeNone";
+        private void NotifyRecipe()
+        {
+            NotifyPropertyChanged(nameof(RecipeName));
+            NotifyPropertyChanged(nameof(RecipeStateKey));
+        }
+        /// <summary> 更新主頁總覽，並把狀態變化列入事件紀錄。只讀取狀態，不影響生產流程</summary>
+        private void InitialOverview()
+        {
+            EventLog.Write(EventCategory.System, "EventAppStart");
+            Application.Current.Exit += (s, e) => EventLog.Flush();
+            bool wcf = WCFConnect;
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != nameof(WCFConnect) || wcf == WCFConnect)
+                    return;
+                wcf = WCFConnect;
+                EventLog.Write(EventCategory.Connection, wcf ? "EventGateOn" : "EventGateOff");
+            };
+            foreach (PLCStationBase plc in IndependentPLCList)
+            {
+                string source = plc.PLCStation.ToString();
+                bool connected = plc.PLCConnect;
+                plc.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(PLCStationBase.ActiveAlarmText))
+                    {
+                        NotifyPropertyChanged(nameof(ActiveAlarmText));
+                        NotifyPropertyChanged(nameof(HasActiveAlarm));
+                    }
+                    else if (e.PropertyName == nameof(PLCStationBase.PLCConnect) && connected != plc.PLCConnect)
+                    {
+                        connected = plc.PLCConnect;
+                        EventLog.Write(EventCategory.Connection, connected ? "EventPLCOn" : "EventPLCOff", null, source);
+                    }
+                };
+                plc.AlarmChanged += (id, active) => EventLog.Write(EventCategory.Alarm, active ? "EventAlarmOn" : "EventAlarmOff", id, source);
+            }
+            WatchState(GCFPLC, nameof(GCPPLC.StateKey), () => GCFPLC.StateKey, "EventMachineState");
+            WatchState(GUCJRPLC, nameof(GUCJPLC.LampStateKey), () => GUCJRPLC.LampStateKey, "EventLampState");
+            LotQueue.CollectionChanged += (s, e) =>
+            {
+                foreach (Lot lot in e.OldItems?.OfType<Lot>() ?? Enumerable.Empty<Lot>())
+                {
+                    lot.PropertyChanged -= LotChanged;
+                    EventLog.Write(EventCategory.Production, "EventLotRemove", lot.LotID);
+                }
+                foreach (Lot lot in e.NewItems?.OfType<Lot>() ?? Enumerable.Empty<Lot>())
+                {
+                    lot.PropertyChanged += LotChanged;
+                    EventLog.Write(EventCategory.Production, "EventLotAdd", $"{lot.LotID} × {lot.Amount}");
+                }
+                UpdateCurrentLot();
+            };
+            HostMessageViewModel.Pending.CollectionChanged += (s, e) =>
+            {
+                foreach (HostMessage message in e.NewItems?.OfType<HostMessage>() ?? Enumerable.Empty<HostMessage>())
+                {
+                    bool host = new[] { "Host", "OPCALL", "Terminal" }.Any(message.Source.StartsWith);
+                    EventLog.Write(host ? EventCategory.Host : EventCategory.System, "EventMessage", message.Text, message.Source);
+                }
+            };
+        }
+        /// <summary> 監看 SECS 通訊狀態</summary>
+        private void WatchSecs()
+        {
+            SECSCommunicationControlViewModel secs = SECS_GEM.SECSCommunicationControlViewModel;
+            void update()
+            {
+                bool now = secs.CommunicatioinState == (int)QGACTIVEXLib.COMM_STATE.COMMUNICATING;
+                if (now == SecsCommunicating)
+                    return;
+                SecsCommunicating = now;
+                NotifyPropertyChanged(nameof(SecsCommunicating));
+                EventLog.Write(EventCategory.Connection, now ? "EventSecsOn" : "EventSecsOff");
+            }
+            secs.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(secs.CommunicatioinState))
+                    update();
+            };
+            update();
+        }
+        /// <summary> 狀態改變時列入事件紀錄。未知（未連線）不記錄，重新連線後相同的狀態也不重複記錄</summary>
+        private void WatchState(PLCStationBase plc, string property, Func<string> stateKey, string eventKey)
+        {
+            string last = null;
+            plc.PropertyChanged += (s, e) =>
+            {
+                string now;
+                if (e.PropertyName != property || (now = stateKey()).EndsWith("Unknown") || now == last)
+                    return;
+                last = now;
+                EventLog.Write(EventCategory.Unit, eventKey, now, plc.PLCStation.ToString());
+            };
+        }
+        private void LotChanged(object sender, PropertyChangedEventArgs e)
+        {
+            var lot = (Lot)sender;
+            string key = null;
+            if (e.PropertyName == nameof(Lot.LotState))
+                key = lot.LotState == LotState.IN_ACCESS ? "EventLotStart" : lot.LotState == LotState.COMPLETE ? "EventLotComplete" : null;
+            else if (e.PropertyName == nameof(Lot.IsPaused))
+                key = lot.IsPaused ? "EventLotPause" : "EventLotResume";
+            if (key != null)
+                EventLog.Write(EventCategory.Production, key, lot.LotID);
+            UpdateCurrentLot();
+        }
+        private void UpdateCurrentLot()
+        {
+            lock (LotLock)
+            {
+                Lot lot = FeedingLot ?? LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.IN_ACCESS));
+                if (lot == CurrentLot)
+                    return;
+                CurrentLot = lot;
+            }
+            NotifyPropertyChanged(nameof(CurrentLot));
+        }
+        #endregion "主頁總覽"
         /// <summary> 初始化資料蒐集用Timer</summary>
         private void InitialDataRecordTimer()
         {
@@ -809,6 +961,8 @@ namespace GP_GCP_GUC
         private void InitialCommand()
         {
             ButtonSubSystem = new RelayCommand(ButtonSubSystemConnect, param => true);
+            ClosingCommand = new RelayCommand(ClosingConnect, param => true);
+            Application.Current.SessionEnding += (s, e) => CloseConfirmed = true;//Windows 關機或登出時不詢問，否則會擋住關機
             ButtonStaffLogIn = new RelayCommand(ButtonStaffLogInConnect, parm => true);
             ButtonStaffLogOut = new RelayCommand(ButtonStaffLogOutConnect, parm => true);
             ButtonOPInput = new RelayCommand(ButtonOPInputConnect);
@@ -931,6 +1085,7 @@ namespace GP_GCP_GUC
                 SelectingRecipeModified = false;
                 LoadedRecipe = null;//寫入途中或失敗時，兩台 PLC 的內容可能不一致
             }
+            NotifyRecipe();
             //寫入要十幾秒，不可佔住鎖，否則 Host 命令會逾時
             try
             {
@@ -962,6 +1117,7 @@ namespace GP_GCP_GUC
                 {
                     SelectingRecipe = null;
                 }
+                NotifyRecipe();
             }
             return HCACKValule.CantPerform;
         }
@@ -983,6 +1139,7 @@ namespace GP_GCP_GUC
                 if (SelectingRecipe == name)
                     SelectingRecipeModified = true;
             }
+            NotifyRecipe();
         }
         /// <summary> 最近選擇的配方名稱（SV 42）。只能用來判斷名稱，不代表兩台 PLC 都已寫入，見 LoadedRecipe</summary>
         private string CurrentRecipe
@@ -1166,6 +1323,8 @@ namespace GP_GCP_GUC
 
             Checker = new Timer(o =>
             {
+                if (CloseConfirmed)
+                    return;
                 if (WCFConnect == false)
                 {
                     if (Connect())
@@ -1373,19 +1532,66 @@ namespace GP_GCP_GUC
             private set { _ButtonStaffLogIn = value; }
         }
 
+        /// <summary> 登入視窗使用中，登入與關閉程式不可同時使用</summary>
+        private bool Verifying;
         /// <summary> 使用者登入</summary>
         private async void ButtonStaffLogInConnect(Object e)
         {
+            if (Verifying)
+                return;
+            Verifying = true;
             SystemValue = SubSystem.Main;
-            await Task.Factory.StartNew(() =>
+            try
             {
-                var StaffInfo = StaffLogIn.Show(string.Empty, true);
-                if (StaffInfo.Result.Item1 == true)
+                await Task.Factory.StartNew(() =>
                 {
-                    CurrentUser = new StaffInfo() { Op_Id = StaffInfo.Result.Item2, Priority = StaffInfo.Result.Item3 };
-                    SECS_GEM.Kcc.Login(CurrentUser.Op_Id);
-                }
-            }, TaskCreationOptions.LongRunning);
+                    var StaffInfo = StaffLogIn.Show(string.Empty, true);
+                    if (StaffInfo.Result.Item1 == true)
+                    {
+                        CurrentUser = new StaffInfo() { Op_Id = StaffInfo.Result.Item2, Priority = StaffInfo.Result.Item3 };
+                        SECS_GEM.Kcc.Login(CurrentUser.Op_Id);
+                        EventLog.Write(EventCategory.Operation, "EventLogin", null, CurrentUser.Op_Id);
+                    }
+                }, TaskCreationOptions.LongRunning);
+            }
+            finally
+            {
+                Verifying = false;
+            }
+        }
+        /// <summary> 已確認關閉程式</summary>
+        private volatile bool CloseConfirmed;
+        /// <summary> 主畫面關閉前的確認(供繫結使用)，參數為 CancelEventArgs</summary>
+        public ICommand ClosingCommand { get; private set; }
+        /// <summary> 關閉程式前先詢問，再驗證人員（操作員以上），都通過才結束</summary>
+        private async void ClosingConnect(Object e)
+        {
+            //Shutdown 會再次觸發 Closing，已確認過就放行
+            if (CloseConfirmed || !(e is CancelEventArgs closing))
+                return;
+            closing.Cancel = true;
+            if (Verifying)
+                return;
+            Verifying = true;
+            try
+            {
+                if (!View.PromptWindow.Confirm("CloseConfirm", MainWindowTitle))
+                    return;
+                Tuple<bool, string, SysPriority> staff = await StaffLogIn.Show("CloseSignIn", true);
+                if (!staff.Item1 || staff.Item3 < SysPriority.Operator)
+                    return;
+                if (!await BackgroundSave.WaitAsync(TimeSpan.FromSeconds(5)) && !View.PromptWindow.Confirm("CloseNotSaved", MainWindowTitle))
+                    return;
+                Log.Logger.Information($"程式由 {staff.Item2} 關閉");
+                EventLog.Write(EventCategory.System, "EventAppClose", null, staff.Item2);
+                CloseConfirmed = true;
+                GPPLCGate?.Abort();
+                Application.Current.Shutdown();
+            }
+            finally
+            {
+                Verifying = false;
+            }
         }
         /// <summary> 使用者登出(供繫結使用)</summary>
         private ICommand _ButtonStaffLogOut;
@@ -1401,6 +1607,7 @@ namespace GP_GCP_GUC
         {
             //int A = SECSTool.GEM.AxQGWrapper.AlarmReportSend(3000,0);
             SystemValue = SubSystem.Main;
+            EventLog.Write(EventCategory.Operation, "EventLogout", null, CurrentUser.Op_Id);
             CurrentUser.Priority = SysPriority.Passenger;
             CurrentUser.Op_Id = "Guest";
             SECS_GEM.Kcc.Logout();

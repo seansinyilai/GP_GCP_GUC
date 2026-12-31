@@ -23,6 +23,7 @@ flowchart LR
 - 閘道服務每次回報點位變化時呼叫 `SearchACT`,再由各站的 `StationSearchACT` 更新點位值並觸發後續動作。
 - 程式每秒檢查一次閘道連線,斷線會自動重連並重新註冊點位。
 - 以 Mutex 限制只能開啟一個執行個體。
+- 關閉主視窗時會先詢問,再要求登入(操作員以上),都通過才結束程式,並記錄到今日事件;Windows 關機或登出時不詢問。
 
 ## 環境需求
 
@@ -82,14 +83,20 @@ flowchart LR
 
 | 頁面 | 功能 | 按鈕所需權限 |
 |---|---|---|
-| 主頁 | 溫度、UV 燈設定與實際點燈狀態、連線狀態、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
+| 主頁 | 今日事件、SECS 通訊控制、產線摘要、投產列表、產線總覽(UV 燈設定與實際點燈狀態、烤箱 12 段溫度)、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
 | 生產紀錄 / 警報歷史 / 溫度歷史 | 依時間查詢 | 無限制 |
 | 參數設定 | 各站的 SV、DV、事件、警報定義 | Manager 以上 |
 | P.P. Manager | 配方編輯 | Manager 以上 |
 | EAP 通訊 | SECS 連線參數與 GEM 設定 | Administrator |
 | 人員管理 | 帳號與權限 | 按鈕無限制,頁內依登入者權限控管 |
 
-語言按鈕依序切換:繁體中文 → 英文 → 韓文。字串集中在 [LanguagesControl.cs](ConstClass/LanguagesControl.cs)。
+右側功能表下方有中文、EN、한국어三個按鈕,直接切換語言。字串集中在 [LanguagesControl.cs](ConstClass/LanguagesControl.cs)。
+
+主畫面的版型與配色和 GSPC-6-GCP-75A 相同,主題為 `Brushes_Material`,樣式在 [LiveStyles.xaml](Resource/LiveStyles.xaml)。
+
+- PLC 未連線或數值還沒讀到時顯示「—」,不沿用舊值。
+- **今日事件**由 [EventLog.cs](Class/EventLog.cs) 記錄:連線、警報、機台與點燈狀態、批號、人員登入登出、操作員命令、Host 命令與訊息。每天一個檔案,存在 `C:\GP\Events\yyyy-MM-dd.jsonl`,**不會自動刪除**。雙擊事件可展開內容。
+- 事件檔只存文字代碼,顯示時才依目前語言轉換。新增事件時,文字要加在 [LanguagesControl.cs](ConstClass/LanguagesControl.cs) 的中、英、韓三份字典。
 
 ## SECS/GEM
 
@@ -180,6 +187,7 @@ flowchart LR
 | `C:\LayoutCSV` | 警報歷史頁匯出 |
 | `C:\GP\Error` | 程式錯誤與警告(查問題先看這裡) |
 | `C:\GP\OPCommand`、`C:\GP\RemoteCommand` | 操作員按鈕、Host 遠端命令 |
+| `C:\GP\Events` | 主頁今日事件，每天一個檔案，不會自動刪除 |
 | `C:\GP\HostMessage\History.txt` | 已確認的 Host 訊息(最近 1000 筆) |
 | `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
 | `C:\GP\PP` | 被覆蓋、刪除或拒收的配方備份,資料夾不存在時自動建立 |
