@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
@@ -73,35 +74,19 @@ namespace GP_GCP_GUC
         //        return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8600.ToString()));
         //    }
         //}
-        ///// <summary> 點燈狀態</summary>
-        //public GPPLCValueInfo LampState
-        //{
-        //    get
-        //    {
-        //        return GPPLCInfoList.Find(o => o.Point.Equals(GUCStatusPoint.D8601.ToString()));
-        //    }
-        //}
-
-        /// <summary> 點燈啟動</summary>
-        public GPPLCValueInfo LightOn
+        /// <summary> 實際點燈狀態（D30）的顯示文字代碼，文字在 LanguagesControl。未連線、尚未讀到或未定義的值都視為未知</summary>
+        public string LampStateKey
         {
             get
             {
-                //var A = GPPLCInfoList.Find(o => o.Description.Equals("LightOn"));
-                return GPPLCInfoList.Find(o => o.Description.Equals("LightOn"));
+                string val = this[LampStateDescription]?.Val;
+                return PLCConnect && LampStates.Contains(val) ? $"LampState{val}" : "LampStateUnknown";
             }
         }
-        /// <summary> 點燈關閉</summary>
-        //public String LightOff
-        //{
-        //    get
-        //    {
-        //        if (LightOn.Val.Equals("1"))
-        //            return "0";
-        //        else
-        //            return "1";
-        //    }
-        //}
+        private const string LampStateDescription = "UV_LampState";
+        /// <summary> 0 熄燈、1 點燈中、2 點燈完成、3 熄燈冷卻中</summary>
+        private static readonly string[] LampStates = { "0", "1", "2", "3" };
+
         #endregion "Property Define"
         #region "Initial"
         private static readonly Type DefaultSP = typeof(GUCStatusPoint);
@@ -115,6 +100,7 @@ namespace GP_GCP_GUC
             PLCConnect = false;
             UVControllers = new List<UVController>();
             InitialPoint(SP ?? DefaultSP);
+            InitialLampState();
             //InitAlarmSetting();
             InitAlarmSetting(AP ?? DefaultAP);
             InitControlSetting(CP ?? DefaultCP);
@@ -193,6 +179,27 @@ namespace GP_GCP_GUC
                         }
                     };
                     GPPLCInfoList.Add(Tmp);
+                }
+            };
+        }
+        /// <summary> 點位或連線狀態變動時，更新畫面的點燈狀態</summary>
+        private void InitialLampState()
+        {
+            //不用 ValChanged：排在前面的 SV 更新若丟出例外，後面的處理就不會執行
+            this[LampStateDescription].PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(GPPLCValueInfo.Val))
+                {
+                    NotifyPropertyChanged(nameof(LampStateKey));
+                    CheckLampWentOut();
+                }
+            };
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(PLCConnect))
+                {
+                    NotifyPropertyChanged(nameof(LampStateKey));
+                    CheckLampWentOut();
                 }
             };
         }
@@ -503,9 +510,17 @@ namespace GP_GCP_GUC
                         PPDefine.ToArray(),
                         Value.ToArray()
                                     );
-                    SECSTool.GEM.AxQGWrapper.UpdateSV(42, P.ProcessProgramName);//update配方名稱
-                    //ProcessProgram = P;
-                    //OvenState = OvenState.Ready;
+                    //寫入沒有回傳結果，等閘道回報點位後比對
+                    Task.Delay(TimeSpan.FromSeconds(5)).Wait();
+                    for (int i = 0; i < PPDefine.Count; i++)
+                    {
+                        string actual = GPPLCInfoList.First(p => p.Description.Equals(PPDefine[i])).Val;
+                        if (!IsWritten(actual, Value[i]))
+                        {
+                            Log.Logger.Warning($"UV 配方 {P.ProcessProgramName} 的 {PPDefine[i]} 寫入 {Value[i]}，回讀為 {actual}");
+                            return false;
+                        }
+                    }
                     return true;
                 }
                 else
@@ -514,6 +529,210 @@ namespace GP_GCP_GUC
                 }
             }
             );
+        }
+        #region "輸送與點燈"
+        private const string ConveyorRunDescription = "UV_ConveyorRun";
+        private const string LampRunDescription = "UV_LampRun";
+        /// <summary> 等 PLC 回報寫入結果的時間</summary>
+        private static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(5);
+        /// <summary> 輸送啟動後，等多久才點燈。PLC 沒有「輸送已運轉」的點位，只能等固定時間</summary>
+        private static readonly TimeSpan ConveyorStartDelay = TimeSpan.FromSeconds(5);
+        /// <summary> 點燈、熄燈後，等 D30 改變的時間</summary>
+        private static readonly TimeSpan LampTimeout = TimeSpan.FromSeconds(10);
+        /// <summary> 保護 M630、M632 的寫入順序，熄燈後不可再被點燈流程寫回 1</summary>
+        private readonly object LampLock = new object();
+        /// <summary> 點燈流程進行中時不為 null，熄燈時用來取消</summary>
+        private CancellationTokenSource LampStarting;
+        /// <summary> 正在等待熄燈結果的次數。D30 還沒更新時，不可把舊值當成已點燈</summary>
+        private int LampStopping;
+        /// <summary> 上次讀到 D30 時燈是亮的</summary>
+        private bool LampSeenOn;
+        /// <summary> 最近一次寫入輸送啟動的時間</summary>
+        private DateTime ConveyorStartTime;
+        /// <summary> 會使輸送停止的警報：緊急停止、變頻器異常、輸送馬達過載。M630 是命令，這時仍可能是 1</summary>
+        private static readonly string[] ConveyorAlarms = { "4147", "4160", "4163" };
+        private const string ConveyorKept = "\n輸送啟動命令仍保持，輸送可能正在運轉或在警報排除後運轉 / Conveyor command kept, conveyor may be running or may restart after alarm reset";
+        /// <summary> 等 M632 讀回的時間。D30 可能比 M632 先更新</summary>
+        private static readonly TimeSpan LampWentOutDelay = TimeSpan.FromSeconds(2);
+        private const string PLCNotConnected = "UV 機 PLC 未連線 / UV PLC not connected";
+        private const string LampOnCancelled = "點燈已被熄燈命令取消 / Lamp on cancelled by lamp off";
+        private const string LampMayBeOn = "無法確認已熄燈，燈可能還亮著，請在機台確認 / Lamp may still be on, check the machine";
+        /// <summary> 不是由 PC 熄燈，燈卻熄了，而且點燈命令仍為 1</summary>
+        public event Action LampWentOut;
+        /// <summary> D30 為點燈中或點燈完成</summary>
+        public bool IsLampOn => this[LampStateDescription].Val == "1" || this[LampStateDescription].Val == "2";
+        private bool IsLampOff => this[LampRunDescription].Val == "0" && (this[LampStateDescription].Val == "0" || this[LampStateDescription].Val == "3");
+        /// <summary> 先啟動輸送，再點燈。會等待 PLC 反應，不可在畫面執行緒呼叫</summary>
+        /// <param name="blocked"> 等待輸送後再檢查一次的條件，回傳不能點燈的原因，可以點燈時為 null</param>
+        /// <returns> 失敗原因，成功時為 null</returns>
+        public string LampOn(Func<string> blocked)
+        {
+            CancellationTokenSource starting = new CancellationTokenSource();
+            lock (LampLock)
+            {
+                if (LampStopping > 0)
+                    return "正在熄燈，請稍候 / Lamp is being turned off";
+                if (LampStarting != null)
+                    return "正在點燈，請稍候 / Lamp is already being turned on";
+                if (PLCConnect && IsLampOn)
+                    return this[LampRunDescription].Val == "1" ? null : "燈還亮著，但點燈命令已是 0，可能正在熄燈。請等熄燈完成再點燈 / Lamp is still on but its command is off, wait until it is off";
+                string reason = LampOnBlocked();
+                if (reason != null)
+                    return reason;
+                LampStarting = starting;
+            }
+            try
+            {
+                lock (LampLock)
+                {
+                    if (starting.IsCancellationRequested)
+                        return LampOnCancelled;
+                    if (this[ConveyorRunDescription].Val != "1")
+                    {
+                        ConveyorStartTime = DateTime.UtcNow;
+                        WritePoint(ConveyorRunDescription, "1");
+                    }
+                }
+                if (!WaitFor(() => this[ConveyorRunDescription].Val == "1", WriteTimeout, starting.Token))
+                    return starting.IsCancellationRequested ? LampOnCancelled + ConveyorKept : "無法確認輸送已啟動，未點燈。輸送可能正在運轉，請在機台確認 / Conveyor start not confirmed, lamp not turned on. Conveyor may be running, check the machine";
+                TimeSpan remaining = ConveyorStartTime + ConveyorStartDelay - DateTime.UtcNow;
+                if (remaining > TimeSpan.Zero)
+                    starting.Token.WaitHandle.WaitOne(remaining < ConveyorStartDelay ? remaining : ConveyorStartDelay);
+                string changed = blocked();
+                if (changed != null)
+                    return changed + ConveyorKept;
+                lock (LampLock)
+                {
+                    if (starting.IsCancellationRequested)
+                        return LampOnCancelled + ConveyorKept;
+                    changed = LampOnBlocked();//等待期間狀態可能已改變
+                    if (changed != null)
+                        return changed + ConveyorKept;
+                    if (this[ConveyorRunDescription].Val != "1")
+                        return "輸送啟動命令已被清除，未點燈 / Conveyor command was cleared, lamp not turned on";
+                    WritePoint(LampRunDescription, "1");
+                }
+                if (WaitFor(() => IsLampOn, LampTimeout, starting.Token))
+                    return null;
+                //保持型，不清除的話之後可能在沒有人操作時點亮
+                try
+                {
+                    lock (LampLock)
+                    {
+                        WritePoint(LampRunDescription, "0");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.Logger.Error(e, "取消點燈");
+                    return LampMayBeOn + ConveyorKept;
+                }
+                if (!WaitFor(() => IsLampOff, LampTimeout, CancellationToken.None))//寫入沒有回傳結果，斷線時可能沒有寫到
+                    return LampMayBeOn + ConveyorKept;
+                return (starting.IsCancellationRequested ? LampOnCancelled : "燈沒有點亮，已取消點燈。請查看 UV 機警報 / Lamp did not light, command cancelled. Check UV alarms") + ConveyorKept;
+            }
+            finally
+            {
+                lock (LampLock)
+                {
+                    LampStarting = null;
+                    starting.Dispose();
+                }
+            }
+        }
+        /// <summary> 不能點燈的原因，可以點燈時為 null</summary>
+        private string LampOnBlocked()
+        {
+            if (!PLCConnect)
+                return PLCNotConnected;
+            string state = this[LampStateDescription].Val;
+            if (state == "3")
+                return "燈正在冷卻，冷卻完成後才能點燈 / Lamp is cooling down, try again later";
+            if (state != "0")
+                return "點燈狀態不是熄燈或讀不到，不能點燈 / Lamp state is not off or unknown";
+            if (ConveyorAlarms.Any(o => this[o].Val == "1"))
+                return "UV 機緊急停止或輸送異常，請先排除警報 / UV emergency stop or conveyor alarm, clear it first";
+            if (UVControllers.All(o => o.PowerOn != "ON"))
+                return "沒有選用任何一支燈，請先選配方 / No lamp is selected, select a recipe first";
+            return null;
+        }
+        /// <summary> 熄燈，輸送不停。會等待 PLC 反應，不可在畫面執行緒呼叫</summary>
+        /// <returns> 失敗原因，成功時為 null</returns>
+        public string LampOff()
+        {
+            lock (LampLock)
+            {
+                LampStarting?.Cancel();//點燈命令若已送出，點燈流程也會自行寫 0
+                if (!PLCConnect)
+                    return PLCNotConnected;
+                WritePoint(LampRunDescription, "0");
+                LampStopping++;
+            }
+            try
+            {
+                return WaitFor(() => IsLampOff, LampTimeout, CancellationToken.None) ? null : LampMayBeOn;
+            }
+            finally
+            {
+                lock (LampLock)
+                {
+                    LampStopping--;
+                }
+            }
+        }
+        /// <summary> 燈自行熄滅時通知操作員。只通知，不自動改寫 M632</summary>
+        private void CheckLampWentOut()
+        {
+            lock (LampLock)
+            {
+                if (!PLCConnect)
+                    return;
+                if (IsLampOn)
+                {
+                    LampSeenOn = true;
+                    return;
+                }
+                if (!LampSeenOn)
+                    return;
+                LampSeenOn = false;
+            }
+            Task.Run(async () =>
+            {
+                await Task.Delay(LampWentOutDelay);
+                lock (LampLock)
+                {
+                    if (!PLCConnect)
+                    {
+                        LampSeenOn = true;//重新連線後再判斷
+                        return;
+                    }
+                    if (IsLampOn || LampStarting != null || this[LampRunDescription].Val != "1")
+                        return;
+                }
+                LampWentOut?.Invoke();
+            });
+        }
+        private void WritePoint(string description, string value)
+        {
+            GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new[] { description }, new[] { value });
+        }
+        /// <summary> 等條件成立。逾時、取消或斷線時回 false</summary>
+        private bool WaitFor(Func<bool> condition, TimeSpan timeout, CancellationToken cancel)
+        {
+            for (DateTime end = DateTime.UtcNow + timeout; DateTime.UtcNow < end && PLCConnect;)
+            {
+                if (condition())
+                    return true;
+                if (cancel.WaitHandle.WaitOne(100))
+                    return false;
+            }
+            return PLCConnect && !cancel.IsCancellationRequested && condition();
+        }
+        #endregion "輸送與點燈"
+        /// <summary> 回讀值是否與寫入值相同。PLC 只存整數，寫入值有小數時差距會小於 1</summary>
+        private static bool IsWritten(string actual, string expected)
+        {
+            return actual == expected || (double.TryParse(actual, out double a) && double.TryParse(expected, out double b) && Math.Abs(a - b) < 1);
         }
         /// <summary>
         /// 指定參數寫入方法

@@ -185,8 +185,17 @@
                 <Border
                     Width="80"
                     Margin="4"
-                    Background="{Binding LightOn.Val, Converter={StaticResource LinkStatus}}"
                     DockPanel.Dock="Left">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="WhiteSmoke" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LampStateKey}" Value="LampState2">
+                                    <Setter Property="Background" Value="LimeGreen" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Viewbox StretchDirection="DownOnly">
                         <TextBlock
                             Margin="0,0,4,0"
@@ -198,8 +207,17 @@
                 <Border
                     Width="80"
                     Margin="4"
-                    Background="{Binding LightOff, Converter={StaticResource LinkStatus}}"
                     DockPanel.Dock="Left">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="WhiteSmoke" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LampStateKey}" Value="LampState0">
+                                    <Setter Property="Background" Value="LimeGreen" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Viewbox StretchDirection="DownOnly">
                         <TextBlock
                             Margin="0,0,4,0"
@@ -226,14 +244,20 @@
                             Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampState], Source={StaticResource LanguagesControl}}" />
                     </Border>
                     <Border
-                        Width="150"
+                        Width="110"
                         Margin="2,0"
                         Background="{StaticResource NormalBorderBrush}"
-                        Opacity="0.25">
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Text="{Binding LampState.DemoVal}" />
+                        Opacity="0.7">
+                        <Viewbox Margin="4,0" StretchDirection="DownOnly">
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="2">
+                                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                        <Binding Path="LampStateKey" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </Viewbox>
                     </Border>
                 </StackPanel>
             </Border>

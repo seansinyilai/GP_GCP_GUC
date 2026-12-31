@@ -3,6 +3,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,6 +18,8 @@ namespace GP_GCP_GUC
         public string Recipe { get; set; }
         /// <summary> 數量</summary>
         public int Quantity { get; set; }
+        /// <summary> 是否為整批的資料；逐片下發時為 false</summary>
+        public bool IsWholeLot { get; set; }
         /// <summary> 產品序號</summary>
         public List<string> JobIDs { get; set; } = new List<string>();
         /// <summary> 上報批次事件時帶回的欄位（欄位名稱、內容）</summary>
@@ -87,7 +90,9 @@ namespace GP_GCP_GUC
             switch (command.RCMD)
             {
                 case "101":
-                    int.TryParse(Value(command, "OPCALL_LEVEL"), out int level);
+                    //等級不明時不可當成一般訊息，否則該停止進板卻沒停
+                    if (!int.TryParse(Value(command, "OPCALL_LEVEL"), out int level) || level < 1 || level > 3)
+                        return Reply(HCACKValule.ParameterInvalid);
                     return Reply(OperatorCall?.Invoke(level, Value(command, "OPCALLID"), Value(command, "MESSAGE")));
                 case "5301":
                 case "5302":
@@ -121,6 +126,7 @@ namespace GP_GCP_GUC
         private HCACKValule? ReceiveCarrier(RemoteCommand command)
         {
             HostLotData data = NewLot(command);
+            data.IsWholeLot = true;
             List<SECSMessageBranches> jobs = Rows(command, "JOBLIST");
             //產品清單：0 LOTID、1 LOTTYPE、6 JOBID
             data.JobIDs = jobs.Select(row => Cell(row, 6)).Where(id => id.Length > 0).Distinct().ToList();
@@ -284,19 +290,23 @@ namespace GP_GCP_GUC
         /// <summary> 操作員登入。工號不符合欄位限制時送空白，避免留下前一人的工號</summary>
         public void Login(string id)
         {
-            SetOperator(id);
-            Post(() => Send(UserLogin));
+            //工號與事件一起排隊，避免送出前被下一次登入或登出改掉
+            Post(() =>
+            {
+                SetOperator(id);
+                Send(UserLogin);
+            });
         }
 
         /// <summary> 操作員登出</summary>
         public void Logout()
         {
-            SetOperator(string.Empty);
+            Post(() => SetOperator(string.Empty));
         }
 
         private void SetOperator(string id)
         {
-            GEM.OPERATORID = id != null && id.Length <= 30 && id.All(c => c >= ' ' && c <= '~') ? id : string.Empty;
+            GEM.OPERATORID = id != null && Encoding.UTF8.GetByteCount(id) <= 30 && !id.Any(char.IsControl) ? id : string.Empty;
         }
 
         /// <summary> 目前使用的配方已改變</summary>

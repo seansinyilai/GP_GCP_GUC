@@ -98,7 +98,7 @@ namespace GP_GCP_GUC
         public void EndProduct()
         {
             EndTimeSpan = DateTime.Now;
-            DBConnect.UpdateData("GCP_GUC", "Product", this);
+            BackgroundSave.Run(() => DBConnect.UpdateData("GCP_GUC", "Product", this));
         }
         public bool FindfilterSort<T>(T filter)
         {

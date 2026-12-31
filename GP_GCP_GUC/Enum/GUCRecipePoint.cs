@@ -16,7 +16,7 @@ namespace GP_GCP_GUC
         //D600,
 
         [PointInfo(Device.D, "GUCF_ConveyorSpeed", Operator = Operator.DivisionC, OperatorA = "10")]
-        D334,
+        D290,
         //[PointInfo(Device.D, "GUC.UVController1.UVPower")]
         //D310,
         //[PointInfo(Device.D, "GUC.UVController2.UVPower")]

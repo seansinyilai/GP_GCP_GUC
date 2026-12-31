@@ -14,6 +14,8 @@ namespace GP_GCP_GUC
 {
     public class PPManager : GPPPManager<ProcessProgram>
     {
+        /// <summary> 配方內容已存檔或刪除（配方名稱）。每個畫面各有自己的 PPManager，所以是靜態事件</summary>
+        public static event Action<string> RecipeModified;
         /// <summary> 將PP內容寫入PLC</summary>
         public Action<ProcessProgram> PPWritePLC;
         /// <summary> 全版彈跳視窗繫結</summary>
@@ -83,13 +85,13 @@ namespace GP_GCP_GUC
         /// <param name="PP"></param>
         public override void PPChange(PPBase<ProcessProgram> PP, SecsState PPState)
         {
+            RecipeModified?.Invoke(PP.ProcessProgramName);
             //套件上報時會讀取配方檔的參數，所以刪除要在移走檔案前上報，新增與修改要在寫入檔案後上報
             if (PPState == SecsState.Delting)
                 ReportPPState(PP.ProcessProgramName, PPState);
             try
             {
-                String Tmp2 = $"C:\\GP\\PP\\{PP.ProcessProgramName}{DateTime.Now:yyyyMMddHHmmssfff}.pjb";
-                Directory.Move($"C:\\ITRIinit\\ProcessJob\\{PP.ProcessProgramName}.pjb", Tmp2);
+                Directory.Move($"C:\\ITRIinit\\ProcessJob\\{PP.ProcessProgramName}.pjb", BackupPath(PP.ProcessProgramName));
             }
             catch (Exception ex)
             {
@@ -117,54 +119,72 @@ namespace GP_GCP_GUC
         /// <param name="P"></param>
         public bool InsertData(PPBase<ProcessProgram> P)
         {
-            //DeletePP(P.ProcessProgramName);
-            var Tmp = DataCollection.Where(o => o.ProcessProgramName.Equals(P.ProcessProgramName));
-            bool result = true;
-            if (!P.ProcessProgram.CheckRecipeCCAmount(12))
+            var current = DataCollection.FirstOrDefault(o => o.ProcessProgramName.Equals(P.ProcessProgramName));
+            bool editing = current != null && (current.ProcessProgramState.Equals(ProcessProgramState.Editing) || current.ProcessProgramState.Equals(ProcessProgramState.New));
+            if (editing || !P.ProcessProgram.CheckRecipeCCAmount(12))
             {
-                result = false;
-                if (Tmp.Count().Equals(0))
-                {
-                    String Tmp2 = $"C:\\GP\\PP\\{P.ProcessProgramName}{DateTime.Now:yyyyMMddHHmmssfff}.pjb";
-                    Directory.Move($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb", Tmp2);
-                }
+                RestoreFile(P.ProcessProgramName, current);
+                return false;
+            }
+            try
+            {
+                //套件通知時已用新內容覆寫配方檔，所以由程式內的內容備份舊版
+                current?.ProcessProgram.LayOutPP(BackupPath(P.ProcessProgramName));
+                P.ProcessProgram.LayOutPP($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb");
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "PPManager.InsertData");
+                RestoreFile(P.ProcessProgramName, current);
+                return false;
+            }
+            if (current != null)
+            {
+                current.ProcessProgram = P.ProcessProgram.Copy();
             }
             else
             {
-                if (Tmp.Count() > 0)
-                {
-                    try
-                    {
-                        String Tmp2 = $"C:\\GP\\PP\\{P.ProcessProgramName}{DateTime.Now:yyyyMMddHHmmssfff}.pjb";
-                        Directory.Move($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb", Tmp2);
-                        if (Tmp.First().ProcessProgramState.Equals(ProcessProgramState.Editing) || Tmp.First().ProcessProgramState.Equals(ProcessProgramState.New))
-                        {
-                            result = false;
-                        }
-                        else
-                        {
-                            Tmp.First().ProcessProgram = P.ProcessProgram.Copy();
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Logger.Warning(ex, "PPManager.InsertData");
-                    }
-
-                }
-                else
-                {
+                P.ProcessProgramState = ProcessProgramState.Query;
+                //配方頁綁定這個清單，只能在畫面執行緒加入
+                var dispatcher = Application.Current?.Dispatcher;
+                if (dispatcher == null)
                     AddData(P);
-                    P.ProcessProgramState = ProcessProgramState.Query;
-                }
-                P.ProcessProgram.LayOutPP($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb");
-                if (result.Equals(true))
-                {
-                    SaveData();
-                    NotifyPropertyChanged(nameof(DataCollection));
-                }
+                else
+                    dispatcher.Invoke(() => AddData(P));
             }
-            return result;
+            SaveData();
+            RecipeModified?.Invoke(P.ProcessProgramName);
+            NotifyPropertyChanged(nameof(DataCollection));
+            return true;
+        }
+        /// <summary> 不接受 Host 的配方時，把套件已覆寫的配方檔還原，否則檔案會與程式、資料庫的內容不同</summary>
+        private void RestoreFile(string name, PPBase<ProcessProgram> current)
+        {
+            try
+            {
+                string file = $"C:\\ITRIinit\\ProcessJob\\{name}.pjb";
+                if (current == null || current.ProcessProgramState.Equals(ProcessProgramState.New))//沒有存過的配方
+                    Directory.Move(file, BackupPath(name));
+                else if (current.ProcessProgramState.Equals(ProcessProgramState.Editing))//程式內是還沒存檔的草稿
+                    SavedRecipe(name)?.LayOutPP(file);
+                else
+                    current.ProcessProgram.LayOutPP(file);
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, $"配方檔 {name} 還原失敗");
+            }
+        }
+        /// <summary> 資料庫中的配方內容</summary>
+        private static ProcessProgram SavedRecipe(string name)
+        {
+            return new PPManager().DataCollection.FirstOrDefault(o => o.ProcessProgramName.Equals(name))?.ProcessProgram;
+        }
+        /// <summary> 配方備份的檔名，資料夾不存在時建立</summary>
+        private static string BackupPath(string name)
+        {
+            Directory.CreateDirectory("C:\\GP\\PP");
+            return $"C:\\GP\\PP\\{name}{DateTime.Now:yyyyMMddHHmmssfff}.pjb";
         }
         /// <summary> 刪除該PP名稱(僅適用於傳遞S7F19) </summary>
         /// <param name="P"></param>
@@ -178,9 +198,9 @@ namespace GP_GCP_GUC
                 P.ProcessProgramState = ProcessProgramState.Delting;
                 //DelDataCollection.Add(P);
                 SaveData();
+                RecipeModified?.Invoke(PPName);
 
-                String Tmp = $"C:\\GP\\PP\\{P.ProcessProgramName}{DateTime.Now.ToString("yyyymmddHHmmssfff")}";
-                Directory.Move($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb", Tmp);
+                Directory.Move($"C:\\ITRIinit\\ProcessJob\\{P.ProcessProgramName}.pjb", BackupPath(P.ProcessProgramName));
 
             }
             catch (Exception)

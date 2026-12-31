@@ -9,7 +9,9 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver;
 
 namespace GP_GCP_GUC
 {
@@ -42,11 +44,7 @@ namespace GP_GCP_GUC
         public String LotID
         {
             get { return this._LotID; }
-            //set
-            //{
-            //    this._LotId = value;
-            //    NotifyPropertyChanged();
-            //}
+            private set { this._LotID = value; }//唯讀屬性不會存進資料庫
         }
         /// <summary> 數量</summary>
         public int Amount
@@ -103,6 +101,9 @@ namespace GP_GCP_GUC
         /// <summary> Host 下發的批次資料；操作員自行輸入的批號為 null</summary>
         [BsonIgnore]
         public HostLotData HostData { get; private set; }
+        /// <summary> 生產途中已停止進板，且已上報暫停</summary>
+        [BsonIgnore]
+        public bool IsPaused { get; set; }
         /// <summary> 生產資料紀錄</summary>
         [Obsolete("use only for design mode", true)]
         public Lot()
@@ -139,26 +140,29 @@ namespace GP_GCP_GUC
         {
             HostData = data;
         }
-        /// <summary> Host 再次下發同一批的資料（逐片下發時每片一次）。沒有給數量時，以收到的產品數為準</summary>
+        /// <summary>
+        /// Host 再次下發同一批的資料。整批下發時以新的資料取代；逐片下發時累加，沒有給數量時以收到的產品數為準。
+        /// 新資料沒有指定配方時保留原本的
+        /// </summary>
         public void UpdateHostData(HostLotData data)
         {
-            if (HostData != null)
+            if (HostData != null && data.Recipe.Length == 0)
+                data.Recipe = HostData.Recipe;
+            if (HostData != null && !data.IsWholeLot)
             {
                 data.JobIDs = HostData.JobIDs.Union(data.JobIDs).ToList();
                 foreach (var field in HostData.Fields.Where(o => !data.Fields.ContainsKey(o.Key)))
                     data.Fields.Add(field.Key, field.Value);
-                if (data.Recipe.Length == 0)
-                    data.Recipe = HostData.Recipe;
             }
             HostData = data;
-            Amount = Math.Max(Amount, Math.Max(data.Quantity, data.JobIDs.Count));
+            Amount = data.IsWholeLot ? data.Quantity : Math.Max(Amount, Math.Max(data.Quantity, data.JobIDs.Count));
         }
         /// <summary> 增加一片生產</summary>
         public void AddSubstrate(Substrate s)
         {
             Substrates.Add(s);
             s.LotId = LotID;
-            DBConnect.UpdateData("GCP_GUC", "LotProduct", this);
+            Save();
         }
         /// <summary> 確認是否批生產完成</summary>
         public void EndSubstrate(Substrate s)
@@ -178,6 +182,13 @@ namespace GP_GCP_GUC
         {
             COMPLETEDLOT();
         }
+        /// <summary> 生產中的批號被中止或移除，記錄為已停止，否則資料庫會一直是生產中</summary>
+        public void ProductAbort()
+        {
+            LotState = LotState.STOPPED;
+            EndTimeSpan = DateTime.Now;
+            Save();
+        }
         /// <summary> 開始批號 </summary>
         /// <param name="lotid">批號</param>
         private void STARTLOT()
@@ -186,7 +197,7 @@ namespace GP_GCP_GUC
             StartTimeSpan = DateTime.Now;
             EndTimeSpan = DateTime.Now;//防呆
             KccHost.Current?.ReportLot(KccHost.LotStart, this);
-            DBConnect.UpdateData("GCP_GUC", "LotProduct", this);
+            Save();
         }
         /// <summary> 結束批號 </summary>
         /// <param name="lotid">批號</param>
@@ -196,9 +207,26 @@ namespace GP_GCP_GUC
             EndTimeSpan = DateTime.Now;
             KccHost.Current?.ReportLot(KccHost.LotEnd, this);
             CompletedLot?.Invoke(LotID);
-            DBConnect.UpdateData("GCP_GUC", "LotProduct", this);
+            Save();
         }
 
+        /// <summary> 將目前內容排入背景存檔</summary>
+        private void Save()
+        {
+            if (Id == ObjectId.Empty)
+                Id = ObjectId.GenerateNewId();//每次都存同一筆
+            Lot copy = (Lot)MemberwiseClone();//存檔時批號可能已改變，先取下目前內容
+            copy._Substrates = new ObservableCollection<Substrate>(_Substrates);
+            BackgroundSave.Run(() =>
+            {
+                //不用 DBConnect.UpdateData：第一次存檔失敗時它不會回報，之後也只更新不新增，整批資料會遺失
+                DBConnect.GetDatabase(DBConnect.CreateClient(), "GCP_GUC").GetCollection<MongodbDataBaseClass>("LotProduct")
+                    .ReplaceOne(o => o.Id == copy.Id, copy, new ReplaceOptions { IsUpsert = true });
+            });
+        }
+
+        /// <summary> 批號完成時的通知（批號）。委派無法存進資料庫，沒有排除會整筆存檔失敗</summary>
+        [BsonIgnore]
         public Action<string> CompletedLot;
         public bool FindfilterSort<T>(T filter)
         {
@@ -217,6 +245,30 @@ namespace GP_GCP_GUC
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
         #endregion PropertyChangedEventHandler
+    }
+    /// <summary> 在背景依序存檔。批號在鎖內存檔，資料庫沒有回應時不可擋住停止進板</summary>
+    internal static class BackgroundSave
+    {
+        private static readonly object Lock = new object();
+        private static Task Queue = Task.CompletedTask;
+
+        public static void Run(Action save)
+        {
+            lock (Lock)
+            {
+                Queue = Queue.ContinueWith(o =>
+                {
+                    try
+                    {
+                        save();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Logger.Error(e, "生產資料存檔失敗");
+                    }
+                }, TaskScheduler.Default);
+            }
+        }
     }
     /// <summary> LotState</summary>
     public enum LotState

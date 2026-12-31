@@ -26,28 +26,61 @@ namespace GP_GCP_GUC
         private static readonly Lazy<Dictionary<int, string[]>> Variables = new Lazy<Dictionary<int, string[]>>(() => Load("EqpDV.csv"));
         private static readonly Lazy<Dictionary<int, string[]>> Alarms = new Lazy<Dictionary<int, string[]>>(() => Load("EqpAlarm.csv"));
 
+        /// <summary> 現場的定義。套件上報時讀的是現場檔，程式要用同一份；讀不到時改用內嵌的</summary>
+        private static Dictionary<int, string[]> SiteEvents;
+        private static Dictionary<int, string[]> SiteVariables;
+        private static Dictionary<int, string[]> SiteAlarms;
+        /// <summary> EqpAlarm.csv 的 ALCD 欄位置</summary>
+        private const int AlarmLevelColumn = 8;
+        private static int SiteAlarmLevelColumn = AlarmLevelColumn;
+
         /// <summary> 事件要由程式填值的 DV（名稱、VID），依欄位順序</summary>
         public static IEnumerable<KeyValuePair<string, int>> VariablesOf(int ceid)
         {
-            if (!Events.Value.TryGetValue(ceid, out string[] row))
+            if (!(SiteEvents ?? Events.Value).TryGetValue(ceid, out string[] row))
                 return Enumerable.Empty<KeyValuePair<string, int>>();
-            return Cell(row, 3).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse)
-                .Select(id => new KeyValuePair<string, int>(Cell(Variables.Value[id], 0), id));
+            Dictionary<int, string[]> variables = SiteVariables ?? Variables.Value;
+            //現場可能加入 SV，那不是由這裡填值
+            return Regex.Matches(Cell(row, 3), "[0-9]+").Cast<Match>().Select(o => int.TryParse(o.Value, out int id) ? id : 0)
+                .Where(variables.ContainsKey).Select(id => new KeyValuePair<string, int>(Cell(variables[id], 0), id)).ToList();
         }
 
         /// <summary> 是否為嚴重警報（ALCD = 3）。沒有定義的警報視為嚴重</summary>
         public static bool IsSerious(int alid)
         {
-            return !Alarms.Value.TryGetValue(alid, out string[] row) || Cell(row, 8) != "2";
+            bool site = SiteAlarms != null;
+            if (!(site ? SiteAlarms : Alarms.Value).TryGetValue(alid, out string[] row))
+                return true;
+            string level = Cell(row, site ? SiteAlarmLevelColumn : AlarmLevelColumn);
+            return level.Length == 0 || level == "3";
         }
 
-        /// <summary> 補上現場設定檔缺少的內容。任何錯誤只寫紀錄，不影響程式啟動</summary>
+        /// <summary> 補上現場設定檔缺少的內容，並改用現場的定義。任何錯誤只寫紀錄，不影響程式啟動</summary>
         public static void Merge(string directory)
+        {
+            AddMissing(directory);
+            try
+            {
+                SiteEvents = LoadSite(Path.Combine(directory, "EqpEvent.csv"));
+                SiteVariables = LoadSite(Path.Combine(directory, "EqpDV.csv"));
+                string alarm = Path.Combine(directory, "EqpAlarm.csv");
+                SiteAlarms = LoadSite(alarm);
+                if (SiteAlarms != null)
+                    SiteAlarmLevelColumn = AlarmLevelColumnOf(ReadLines(alarm));
+            }
+            catch (Exception e)
+            {
+                SiteEvents = SiteVariables = SiteAlarms = null;
+                Log.Logger.Error(e, "讀取現場的 KCC 定義失敗，改用程式內建的定義");
+            }
+        }
+
+        private static void AddMissing(string directory)
         {
             try
             {
                 string sv = Path.Combine(directory, "EqpSV.csv");
-                if (!File.Exists(sv) || !File.ReadAllLines(sv, FileEncoding).Any(line => line.StartsWith(MachineSV, StringComparison.Ordinal)))
+                if (!File.Exists(sv) || !ReadLines(sv).Any(line => line.StartsWith(MachineSV, StringComparison.Ordinal)))
                 {
                     Log.Logger.Warning($"{directory} 不是本機型的 SECS 設定，沒有補上 KCC 定義");
                     return;
@@ -112,7 +145,7 @@ namespace GP_GCP_GUC
                     titles.Add(name);
             }
             lines[title] = string.Join(",", titles);
-            int column = titles.FindIndex(o => o.Trim().Equals("ALCD", StringComparison.OrdinalIgnoreCase));
+            int column = AlarmLevelColumnOf(lines);
             for (int i = 0; i < lines.Count; i++)
             {
                 if (!Alarms.Value.TryGetValue(IdOf(lines[i]), out string[] alarm))
@@ -121,9 +154,17 @@ namespace GP_GCP_GUC
                 while (row.Count < titles.Count)
                     row.Add(string.Empty);
                 if (string.IsNullOrWhiteSpace(row[column]))
-                    row[column] = Cell(alarm, 8);
+                    row[column] = Cell(alarm, AlarmLevelColumn);
                 lines[i] = string.Join(",", row);
             }
+        }
+
+        /// <summary> 依標題列找出 ALCD 欄；沒有時為最大值，讀到的內容會是空白</summary>
+        private static int AlarmLevelColumnOf(IEnumerable<string> lines)
+        {
+            string title = lines.FirstOrDefault(line => Cell(Split(line), 1).Equals("ID", StringComparison.OrdinalIgnoreCase));
+            int column = title == null ? -1 : Array.FindIndex(Split(title), o => o.Trim().Equals("ALCD", StringComparison.OrdinalIgnoreCase));
+            return column < 0 ? int.MaxValue : column;
         }
 
         private static void Update(string path, Action<List<string>> change)
@@ -133,7 +174,7 @@ namespace GP_GCP_GUC
                 Log.Logger.Warning($"找不到 {path}，沒有補上 KCC 定義");
                 return;
             }
-            string[] original = File.ReadAllLines(path, FileEncoding);
+            List<string> original = ReadLines(path);
             List<string> lines = original.ToList();
             change(lines);
             if (lines.SequenceEqual(original))
@@ -141,6 +182,26 @@ namespace GP_GCP_GUC
             File.Copy(path, $"{path}.bak-{DateTime.Now:yyyyMMddHHmmss}", true);
             File.WriteAllText(path, string.Join("\r\n", lines) + "\r\n", FileEncoding);
             Log.Logger.Information($"已補上 KCC 定義：{path}");
+        }
+
+        /// <summary> 以單位元組讀取。File.ReadAllLines 遇到 BOM 會改用 UTF-8 解碼，寫回時中文會變成問號，不可使用</summary>
+        private static List<string> ReadLines(string path)
+        {
+            List<string> lines = FileEncoding.GetString(File.ReadAllBytes(path)).Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).ToList();
+            if (lines[lines.Count - 1].Length == 0)//檔尾的換行
+                lines.RemoveAt(lines.Count - 1);
+            return lines;
+        }
+
+        /// <summary> 讀取現場的定義檔，沒有檔案時為 null。編號重複時以後面的為準，與套件相同</summary>
+        private static Dictionary<int, string[]> LoadSite(string path)
+        {
+            if (!File.Exists(path))
+                return null;
+            var rows = new Dictionary<int, string[]>();
+            foreach (string line in ReadLines(path).Where(line => IdOf(line) > 0))
+                rows[IdOf(line)] = Split(line);
+            return rows;
         }
 
         /// <summary> 讀取內嵌的定義檔</summary>

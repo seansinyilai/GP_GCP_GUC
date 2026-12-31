@@ -242,15 +242,33 @@ namespace GP_GCP_GUC
                         }
                         else if (o.Description.Equals("ProcessState"))
                         {
-                            if (GCPGUCProcessState.TryParse(o.Val, out GCPGUCProcessState gUCJProcessState))
+                            GCPGUCProcessState? state = StateOf(o.Val);
+                            if (state.HasValue)
                             {
-                                GCFGUCJProcessState = gUCJProcessState;
+                                GCFGUCJProcessState = state.Value;
                             }
                         }
                     };
                     GPPLCInfoList.Add(Tmp);
                 }
             };
+        }
+        /// <summary> PLC 的機台狀態碼轉為製程狀態；未定義的值為 null，維持原狀態。PLC 沒有保養的狀態碼</summary>
+        private static GCPGUCProcessState? StateOf(string status)
+        {
+            switch (status)
+            {
+                case "0"://停止
+                    return GCPGUCProcessState.INIT;
+                case "1"://運轉
+                    return GCPGUCProcessState.EXECUTING;
+                case "2"://閒置
+                    return GCPGUCProcessState.IDLE;
+                case "3"://故障
+                    return GCPGUCProcessState.ERROR;
+                default:
+                    return null;
+            }
         }
         private void InitAlarmSetting()
         {
@@ -570,16 +588,19 @@ namespace GP_GCP_GUC
                 {
                     GPServiceClien.GPServiceClient?.SetDeviceByDefine(
                         ((int)PLCStation).ToString(),
-                        PPDefine.ToArray(),
+                        PPDefine.Select(WritePointOf).ToArray(),
                         Value.ToArray()
                                     );
                     //GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), L2.ToArray(), L.ToArray());
+                    //比對的是 PLC 目前採用的值，不是剛寫入的位址；PLC 沒有採用時視為失敗
                     Task.Delay(TimeSpan.FromSeconds(5)).Wait();
                     bool check = true;
                     for (int i = 0; i < PPDefine.Count(); i++)
                     {
-                        if (!GPPLCInfoList.First(p => p.Description.Equals(PPDefine[i])).Val.Equals(Value[i]))
+                        string actual = GPPLCInfoList.First(p => p.Description.Equals(PPDefine[i])).Val;
+                        if (!actual.Equals(Value[i]))
                         {
+                            Log.Logger.Warning($"烤箱配方 {P.ProcessProgramName} 的 {PPDefine[i]} 寫入 {Value[i]}，PLC 採用的是 {actual}");
                             check = false;
                         }
                     }
@@ -587,7 +608,6 @@ namespace GP_GCP_GUC
                     {
                         return false;
                     }
-                    SECSTool.GEM.AxQGWrapper.UpdateSV(42, P.ProcessProgramName);//update配方名稱
                     return true;
                 }
                 else
@@ -596,6 +616,12 @@ namespace GP_GCP_GUC
                 }
             }
             );
+        }
+        /// <summary> 寫入用的點位名稱。讀寫不同位址的點位，寫入的名稱加上 Write_；沒有時讀寫同一點</summary>
+        private string WritePointOf(string description)
+        {
+            string write = $"Write_{description}";
+            return this[write] == null ? description : write;
         }
         #endregion "委派區域"
         #region "RelayCommand"

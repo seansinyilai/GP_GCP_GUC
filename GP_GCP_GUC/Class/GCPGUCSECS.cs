@@ -450,9 +450,12 @@ namespace GP_GCP_GUC
             var recipes = new List<SecsItem>();
             foreach (SecsItem recipe in body[1].Items)
             {
-                bool saved = IsText(recipe[3], RecipeOK) && InsertDownloadedRecipe(recipe[1].GetString().Trim());
+                //RESULT 固定在最後一項；規格 v1.0 每筆 7 項，v0.9 為 4 項
+                List<SecsItem> fields = recipe.Items.ToList();
+                bool saved = IsText(fields.Last(), RecipeOK) && InsertDownloadedRecipe(fields[1].GetString().Trim());
                 allSaved &= saved;
-                recipes.Add(SecsItem.L(recipe[0], recipe[1], recipe[2], SecsItem.A(saved ? RecipeOK : RecipeNG)));
+                fields[fields.Count - 1] = SecsItem.A(saved ? RecipeOK : RecipeNG);
+                recipes.Add(SecsItem.L(fields));
             }
             return SecsItem.L(SecsItem.A(allSaved ? RecipeOK : RecipeNG), SecsItem.L(recipes)).ToBytes();
         }

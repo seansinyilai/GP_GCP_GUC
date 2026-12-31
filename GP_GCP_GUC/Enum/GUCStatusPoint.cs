@@ -14,10 +14,10 @@ namespace GP_GCP_GUC
         //D8600,
         //[PointInfo(Device.D, "LampState")]
         //D8601,
+        /// <summary> 0 熄燈、1 點燈中、2 點燈完成、3 熄燈冷卻中 </summary>
         [PointInfo(Device.D, "UV_LampState")]
-        M530,
-        [PointInfo(Device.D, "UV_MachineState")]
-        M630,
+        D30,
+        //M630 是「輸送啟動」命令，不是機台狀態，不可當狀態使用，見 GUCControlPoint。這台 PLC 沒有機台狀態點位
 
         /// <summary> 燈1使用時數 </summary>
         [PointInfo(Device.CAL, "Lamp1UsedHoursO", Operator = Operator.Composite, OperatorA = "D180", OperatorB = "D181")]

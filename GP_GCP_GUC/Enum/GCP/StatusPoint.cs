@@ -22,8 +22,9 @@ namespace GP_GCP_GUC
         //D8608,
         //[PointInfo(Device.D, "ProcessState")]
         //D8609,
+        /// <summary> 機台狀態：0 停止、1 運轉、2 閒置、3 故障</summary>
         [PointInfo(Device.D, "ProcessState")]
-        D740,
+        D9031,
         /// <summary> LotManagementEnabled</summary>
         [PointInfo(Device.M, "LotManagementEnabled")]
         M5010,

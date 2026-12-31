@@ -12,6 +12,12 @@ namespace GP_GCP_GUC
     /// </summary>
     public enum GUCControlPoint
     {
+        /// <summary> 輸送啟動，保持型：1 運轉、0 停止</summary>
+        [PointInfo(Device.M, "UV_ConveyorRun")]
+        M630,
+        /// <summary> 點燈啟動，保持型：1 點燈、0 熄燈。輸送要先啟動</summary>
+        [PointInfo(Device.M, "UV_LampRun")]
+        M632,
         ///// <summary> Auto</summary>
         //[PointInfo(Device.M, "Auto")]
         //M8600,

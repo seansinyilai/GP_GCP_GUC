@@ -36,8 +36,36 @@ namespace GP_GCP_GUC
         //D8809,
         //[PointInfo(Device.D, "GCP.BakeTime.BakeTime")]
         //D820,
+        /// <summary> 步進時間，PLC 目前採用的值（唯讀）</summary>
         [PointInfo(Device.D, "GCP_StepTime", Operator = Operator.DivisionC, OperatorA = "10")]
-        D820,
+        D9190,
+        //以下為寫入用的位址，名稱是 Write_ 加上對應的讀取點位名稱
+        [PointInfo(Device.D, "Write_GCP_StepTime", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9690,
+        [PointInfo(Device.D, "Write_GCP_TempController1_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9650,
+        [PointInfo(Device.D, "Write_GCP_TempController2_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9651,
+        [PointInfo(Device.D, "Write_GCP_TempController3_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9652,
+        [PointInfo(Device.D, "Write_GCP_TempController4_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9653,
+        [PointInfo(Device.D, "Write_GCP_TempController5_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9654,
+        [PointInfo(Device.D, "Write_GCP_TempController6_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9655,
+        [PointInfo(Device.D, "Write_GCP_TempController7_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9656,
+        [PointInfo(Device.D, "Write_GCP_TempController8_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9657,
+        [PointInfo(Device.D, "Write_GCP_TempController9_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9658,
+        [PointInfo(Device.D, "Write_GCP_TempController10_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9659,
+        [PointInfo(Device.D, "Write_GCP_TempController11_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9660,
+        [PointInfo(Device.D, "Write_GCP_TempController12_SV", Operator = Operator.DivisionC, OperatorA = "10")]
+        D9661,
         //[PointInfo(Device.D, "GCP.TempController1.SV", Operator = Operator.DivisionC, OperatorA = "10")]
         //D800,
         //[PointInfo(Device.D, "GCP.TempController2.SV", Operator = Operator.DivisionC, OperatorA = "10")]

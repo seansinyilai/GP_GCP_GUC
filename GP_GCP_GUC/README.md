@@ -66,7 +66,7 @@ flowchart LR
 
 | 頁面 | 功能 | 按鈕所需權限 |
 |---|---|---|
-| 主頁 | 溫度、UV 燈、連線狀態、選配方、開始/停止、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
+| 主頁 | 溫度、UV 燈設定與實際點燈狀態、連線狀態、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
 | 生產紀錄 / 警報歷史 / 溫度歷史 | 依時間查詢 | 無限制 |
 | 參數設定 | 各站的 SV、DV、事件、警報定義 | Manager 以上 |
 | P.P. Manager | 配方編輯 | Manager 以上 |
@@ -83,13 +83,15 @@ flowchart LR
 
 | RCMD | 參數 | 行為 |
 |---|---|---|
-| `PP_SELECT` | `PPID` | 下載配方到兩台 PLC。需 PC 可控,且批號佇列為空、與目前配方同名,或沒有批號在生產且下一批由 Host 指定使用該配方 |
-| `START` | – | 開始生產。下一批由 Host 指定的配方尚未選用時回 `CantPerform` |
-| `ADDLOT` | `LOTID`、`COUNT` | 新增批號 |
+| `PP_SELECT` | `PPID` | 下載配方到兩台 PLC。需 PC 可控、兩台 PLC 都連線,且沒有批號在生產中(暫停也算,同名配方也不行)。佇列中有等待的批號時,只能選目前的配方、上次沒寫完的配方,或下一批由 Host 指定的配方 |
+| `START` | – | 開始或恢復生產。任一台 PLC 未連線、配方正在寫入或沒有完整寫入、下一批由 Host 指定的配方尚未選好時回 `CantPerform` |
+| `ADDLOT` | `LOTID`、`COUNT` | 新增批號。數量要大於 0 |
 | `REMOVELOT` | `LOTID` | 移除批號 |
 | `GO_LOCAL` / `GO_REMOTE` | – | 切換 Online Local / Remote |
 | `STOP` | – | 停止進板(`M8700` 寫 0)。原本未在生產時回 `Already`;PLC 未連線或寫入失敗時回 `CantPerform` |
-| `WARM_UP`、`LIGHT_ON`、`LIGHT_OFF` | – | **只回覆 Acknowledge,不會動作**(見 HANDOFF) |
+| `LIGHT_ON` | – | 啟動 UV 機輸送並點燈,燈亮後才回成功,最長約 30 秒。未連線、冷卻中、急停或輸送異常、沒有選用任何燈、正在寫配方,或燈沒有亮時回 `CantPerform` |
+| `LIGHT_OFF` | – | 熄燈,輸送不停。燈亮著而且可能正在進板,或無法確認已熄燈時回 `CantPerform` |
+| `WARM_UP` | – | **只回覆 Acknowledge,不會動作**(見 HANDOFF 2.1) |
 
 ### 訊息格式(KCC)
 
@@ -105,18 +107,21 @@ flowchart LR
 
 | 項目 | 行為 |
 |---|---|
-| 批次資料下發 | 加入批號佇列,等待開始命令;同一批號再次下發時合併資料 |
-| 批次命令 | 開始、結束、取消、中止、暫停、繼續,完成後上報同編號的事件。移動載具回覆無法執行 |
-| 開始批次 | 只能開始佇列中的下一批,且要先由操作員選好 Host 指定的配方 |
-| 操作員呼叫 | 顯示在「Host 訊息」視窗;等級 2 以上會停止進板並蜂鳴。程式無法讓整機立即停止 |
+| 批次資料下發 | 加入批號佇列,等待開始命令。同一批號再次下發時,整批資料會取代原本的,逐片資料則累加。生產中不可改配方,數量也不可減到已進板的片數以下 |
+| 批次命令 | 開始、結束、取消、中止、暫停、繼續,完成後上報同編號的事件。只有正在進板的批號可以暫停或繼續。移動載具回覆無法執行 |
+| 開始批次 | 只能開始佇列中的下一批,且要先由操作員選好 Host 指定的配方。Host 的批次不會自動開始,要由 Host 下命令或操作員按「開始」 |
+| 配方已選好 | 兩台 PLC 都寫入,且 5 秒後回讀相同才算,`SV 42` 也在此時更新。寫入失敗後所有批號都不能開始或恢復,要重新選擇。程式重啟、寫入失敗,或配方內容之後被 Host 或操作員修改,都要重新選擇 |
+| 操作員呼叫 | 顯示在「Host 訊息」視窗;等級 2 以上會停止進板並蜂鳴,等級不是 1 到 3 時拒絕。程式無法讓整機立即停止 |
 | 模式與狀態切換 | 只接受與目前相同的值;設備狀態由 PLC 決定 |
 | 設備狀態 | PLC 製程狀態改變時上報,依客戶的切換順序補上中間狀態;故障時附上造成停機的嚴重警報 |
-| 操作員登入 | 登入時上報工號;登出後清空 |
+| 操作員登入 | 登入時上報工號(可用中文、韓文,超過 30 bytes 時送空白);登出後清空 |
 | 配方 | 新增、刪除會上報;修改後送 Host 確認,被拒絕時通知操作員 |
 
-操作員自行輸入的批號沒有 Host 資料,不會上報批次事件。
+操作員自行輸入的批號沒有 Host 資料,不會上報批次事件;Host 之後下發同一批號時,會補報就緒,已開始或暫停的也一併補報。
 
-**定義檔**:`EqpEvent.csv`、`EqpDV.csv`、`EqpAlarm.csv`、`EqpSV.csv` 也內嵌在程式中。啟動時 [KccDefinitions.cs](Class/KccDefinitions.cs) 會替 `C:\ITRIinit\EqpInitData` 補上缺少的列與欄位,不覆蓋現場已填的內容;有變更時先備份成 `.bak-日期時間`。只有本機型的設定檔才會處理。
+畫面、Host 與 PLC 訊號都會操作批號佇列,程式以 `LotLock` 確保同時只有一方在處理。新增會用到 `LotQueue` 的程式時,也要先取得這個鎖;持有鎖時不可直接寫資料庫,請用 `BackgroundSave`([Lot.cs](Class/Lot.cs)),否則資料庫沒有回應時會擋住停止進板。
+
+**定義檔**:`EqpEvent.csv`、`EqpDV.csv`、`EqpAlarm.csv`、`EqpSV.csv` 也內嵌在程式中。啟動時 [KccDefinitions.cs](Class/KccDefinitions.cs) 會替 `C:\ITRIinit\EqpInitData` 補上缺少的列與欄位,不覆蓋現場已填的內容;有變更時先備份成 `.bak-日期時間`。只有本機型的設定檔才會處理。警報輕重與事件欄位以現場的檔案為準,修改後需重開程式。
 
 尚未完成的項目見 [HANDOFF.md](HANDOFF.md)。
 
@@ -124,18 +129,24 @@ flowchart LR
 
 點位以列舉加上 `[PointInfo]` 屬性定義:列舉名稱是 PLC 位址,`Description` 是程式內與 SECS 使用的名稱。`DivisionC` / `"10"` 表示 PLC 值為實際值的 10 倍。
 
+> 溫度、步進時間、設備狀態、警報與 UV 燈的位址依本機台的 PLC 點位表;標示「待確認」的在表中沒有明確對應,見 [HANDOFF.md](HANDOFF.md) 2.0。
+
 | 內容 | 位址 | 定義位置 |
 |---|---|---|
-| 溫控 1–12 段 SV / PV | D800–D811 / D900–D911(×10) | [StaticClass.cs](StaticClass/StaticClass.cs) |
-| UV 燈 1–4 開關 / 功率 | M395–M398 / D310–D313 | 同上 |
-| 烤箱步進時間 | D820(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
-| UV 輸送速度 | D334(×10) | [GUCRecipePoint.cs](Enum/GUCRecipePoint.cs) |
-| 製程狀態 / 批號管理啟用 | D740 / M5010 | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
-| PC 可控(`0` = 可控) | M130 | [ControlPoint.cs](Enum/GCP/ControlPoint.cs) |
-| 進板許可 / 配方下載完成脈波(2 秒) | M8700 / M8701 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
-| 烤箱警報(ALID 4000–4146) | M2000–M2146 | [AlarmPoint.cs](Enum/GCP/AlarmPoint.cs) |
-| UV 機警報(ALID 4147 起) | M1 起 | [GUCFAlarmPoint.cs](Enum/GUCFAlarmPoint.cs) |
-| UV 燈使用時數 | D180–D187、D280–D287 | [GUCStatusPoint.cs](Enum/GUCStatusPoint.cs) |
+| 溫控 1–12 段 SV / PV(讀取) | D9150–D9161 / D9200–D9211(×10) | [StaticClass.cs](StaticClass/StaticClass.cs) |
+| 溫控 1–12 段設定(寫入) | D9650–D9661(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
+| UV 燈 1–4(下1、下2、上1、上2)選用 / 功率 | M390、M391、M394、M395 / D310、D311、D314、D315 | [StaticClass.cs](StaticClass/StaticClass.cs) |
+| 烤箱步進時間 | 寫入 D9690、讀取 D9190(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
+| UV 輸送速度(m/min) | D290(×10) | [GUCRecipePoint.cs](Enum/GUCRecipePoint.cs) |
+| 設備狀態(0 停止、1 運轉、2 閒置、3 故障)/ 批號管理啟用 | D9031 / M5010(待確認) | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
+| PC 可控(`0` = 可控) | M130,待確認 | [ControlPoint.cs](Enum/GCP/ControlPoint.cs) |
+| 進板許可 / 配方下載完成脈波(2 秒) | M8700 / M8701,待確認 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
+| PC 心跳(每 2 秒切換) | M9111 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
+| 烤箱警報(ALID 4000–4146) | F 開頭;21 個待確認的仍為 M2047–M2143 | [AlarmPoint.cs](Enum/GCP/AlarmPoint.cs) |
+| UV 機警報(ALID 4147–4186) | M0–M60;11 個沒有對應的已停用 | [GUCFAlarmPoint.cs](Enum/GUCFAlarmPoint.cs) |
+| UV 燈狀態(0 熄燈、1 點燈中、2 完成、3 冷卻中) | D30 | [GUCStatusPoint.cs](Enum/GUCStatusPoint.cs) |
+| UV 機輸送啟動、點燈啟動(持續為 1,停止寫 0) | M630、M632 | [GUCControlPoint.cs](Enum/GUCControlPoint.cs) |
+| UV 燈使用時數 | D180–D187、D280–D287,待確認 | [GUCStatusPoint.cs](Enum/GUCStatusPoint.cs) |
 
 ## 資料與日誌位置
 
@@ -155,7 +166,7 @@ flowchart LR
 | `C:\GP\OPCommand`、`C:\GP\RemoteCommand` | 操作員按鈕、Host 遠端命令 |
 | `C:\GP\HostMessage\History.txt` | 已確認的 Host 訊息(最近 1000 筆) |
 | `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
-| `C:\GP\PP` | 被覆蓋或刪除的配方備份 |
+| `C:\GP\PP` | 被覆蓋、刪除或拒收的配方備份,資料夾不存在時自動建立 |
 | `C:\ITRIinit` | SECS/GEM 設定;配方檔在 `ProcessJob\*.pjb` |
 | `C:\ITRIinit\Log` | SECS 拒收訊息、配方與 EC 的原因(保留 30 天) |
 | 程式目錄 `HSMS_Log` | HSMS 收發內容(保留 30 天) |

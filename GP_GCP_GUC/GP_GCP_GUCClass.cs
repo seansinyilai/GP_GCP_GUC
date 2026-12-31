@@ -405,6 +405,7 @@ namespace GP_GCP_GUC
             SECS_GEM.Kcc.LotReceived = HostLotReceived;
             SECS_GEM.Kcc.LotCommand = HostLotCommand;
             SECS_GEM.Kcc.Notify = o => HostMessageViewModel.Receive("Host", o, false);
+            PPManager.RecipeModified += RecipeModified;
             SECS_GEM.InsertPPEvent += InsertPPCommand;
             SECS_GEM.DeletePPEvent += DeletePPCommand;
             SECS_GEM.SelectPPCommand += rm =>
@@ -449,7 +450,15 @@ namespace GP_GCP_GUC
             };
             SECS_GEM.StartCommand += rm =>
             {
-                var HCAck = Start();
+                var HCAck = HCACKValule.CantPerform;
+                try
+                {
+                    HCAck = Start();
+                }
+                catch (Exception e)//沒有回覆會讓 Host 逾時
+                {
+                    Log.Logger.Error(e, "SECS StartCommand");
+                }
                 RemoteCommandLog.Debug($"START:{HCAck}");
                 return new RemoteCommandResponse(HCAck);
             };
@@ -477,22 +486,8 @@ namespace GP_GCP_GUC
                 RemoteCommandLog.Debug($"WarmUpCommand:{HCAck}");
                 return new RemoteCommandResponse(HCAck);
             };
-            SECS_GEM.LightONCommand += rm =>
-            {
-                //var Tmp = IndependentPLCList.Find(o => o.PLCStation.Equals(PLCStation.GUCJ)) as GUCJPLC;
-                //var HCAck = Tmp.Light_On().Result;
-                var HCAck = HCACKValule.Acknowledge;
-                RemoteCommandLog.Debug($"Light_On:{HCAck}");
-                return new RemoteCommandResponse(HCAck);
-            };
-            SECS_GEM.LightOFFCommand += rm =>
-            {
-                //var Tmp = IndependentPLCList.Find(o => o.PLCStation.Equals(PLCStation.GUCJ)) as GUCJPLC;
-                //HCACKValule HCAck = Tmp.Light_Off().Result;
-                var HCAck = HCACKValule.Acknowledge;
-                RemoteCommandLog.Debug($"Light_Off:{HCAck}");
-                return new RemoteCommandResponse(HCAck);
-            };
+            SECS_GEM.LightONCommand += rm => HostLamp("LIGHT_ON", Light_On);
+            SECS_GEM.LightOFFCommand += rm => HostLamp("LIGHT_OFF", () => Light_Off(o => ReportHostLamp("LIGHT_OFF", HCACKValule.Acknowledge, o)));
             SECS_GEM.ADDLOTCommand += rm =>
             {
                 string lotid = string.Empty;
@@ -525,7 +520,15 @@ namespace GP_GCP_GUC
                 {
                     return new RemoteCommandResponse(HCACKValule.ParameterInvalid);
                 }
-                var HCAck = REMOVELOT(lotid);
+                var HCAck = HCACKValule.CantPerform;
+                try
+                {
+                    HCAck = REMOVELOT(lotid);
+                }
+                catch (Exception e)//無法停止進板時批號仍保留在佇列
+                {
+                    Log.Logger.Error(e, "SECS REMOVELOTCommand");
+                }
                 RemoteCommandLog.Debug($"REMOVELOT:{HCAck} {lotid}");
                 return new RemoteCommandResponse(HCAck);
             };
@@ -559,7 +562,7 @@ namespace GP_GCP_GUC
                 }
             };
             LotQueue = new ObservableCollection<Lot>();
-            BindingOperations.EnableCollectionSynchronization(LotQueue, new Object());
+            BindingOperations.EnableCollectionSynchronization(LotQueue, LotLock);
             LotQueue.CollectionChanged += (e, s) =>
             {
                 var a = SECSTool.GEM?.GemSVDataUpdateNew(EqpBase.EqpSVViewModel, "LotIDList", LotQueue.Count);
@@ -645,6 +648,7 @@ namespace GP_GCP_GUC
                         {
                             var Ap = typeof(GUCFAlarmPoint);
                             GUCJPLC Tmp = new GUCJPLC(GPPLCGate, pLCStation, (int)pLCStation, 4, null, Ap);
+                            Tmp.LampWentOut += () => HostMessageViewModel.Receive("UV", "UV 燈已熄滅，但點燈命令仍為 1，警報排除後可能自動點亮。不使用時請按 UV OFF / UV lamp went out but its command is still on and it may light again. Press UV OFF if not needed", true);
                             IndependentPLCList.Add(Tmp);
                         }
                         //else if (pLCStation.Equals(PLCStation.GUCJR))
@@ -808,20 +812,19 @@ namespace GP_GCP_GUC
             ButtonStaffLogOut = new RelayCommand(ButtonStaffLogOutConnect, parm => true);
             ButtonOPInput = new RelayCommand(ButtonOPInputConnect);
             ButtonClearOPInput = new RelayCommand(ButtonClearOPInputConnect);
-            ButtonSelectPP = new RelayCommand(async o =>
+            ButtonSelectPP = OperatorCommand("選擇配方 / Select recipe", () =>
             {
-                await Task.Factory.StartNew(() =>
+                var Tmp = PPSelectViewModel.Show().Result;
+                if (Tmp.Item1.Equals(true))
                 {
-                    var Tmp = PPSelectViewModel.Show().Result;
-                    if (Tmp.Item1.Equals(true))
+                    //選擇畫面開著時配方可能已被更新，以資料庫目前的內容為準
+                    var recipe = Tmp.Item2 == null ? null : new PPManager().DataCollection.FirstOrDefault(p => p.ProcessProgramName.Equals(Tmp.Item2.ProcessProgramName));
+                    if (recipe != null && !PPSelect(recipe).Equals(HCACKValule.Acknowledge))
                     {
-                        if (Tmp.Item2 != null)
-                        {
-                            PPSelect(Tmp.Item2);
-                        }
+                        HostMessageViewModel.Receive("Recipe", $"配方 {recipe.ProcessProgramName} 沒有選成。請確認兩台 PLC 已連線、沒有批號在生產中 / Recipe {recipe.ProcessProgramName} not selected. Check both PLCs and that no lot is in process", false);
                     }
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
+                }
+            });
             //ButtonConveyorStart = new GPPLCButton(GPPLCInfoList.First(o => o.Point.Equals(ControlPoint.M610.ToString())));
             //ButtonConveyorStart.PLCValueSet += SetValue;
             //ButtonConveyorStop = new GPPLCButton(GPPLCInfoList.First(o => o.Point.Equals(ControlPoint.M611.ToString())));
@@ -830,69 +833,62 @@ namespace GP_GCP_GUC
             //ButtonUVON.PLCValueSet += SetValue;
             //ButtonUVOFF = new GPPLCButton(GPPLCInfoList.First(o => o.Point.Equals(ControlPoint.M613.ToString())));
             //ButtonUVOFF.PLCValueSet += SetValue;
-            ButtonStart = new RelayCommand(async o =>
+            ButtonStart = OperatorCommand("開始 / Start", () =>
             {
-                await Task.Factory.StartNew(() =>
-                {
-                    Start();
-                    OPCommandLog.Debug($"START");
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
-            ButtonStop = new RelayCommand(async o =>
+                Start();
+                OPCommandLog.Debug($"START");
+            });
+            ButtonStop = OperatorCommand("停止 / Stop", () =>
             {
-                await Task.Factory.StartNew(() =>
-                {
-                    Stop();
-                    OPCommandLog.Debug($"STOP");
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
-            ButtonLIGHT_ON = new RelayCommand(async o =>
+                Stop();
+                OPCommandLog.Debug($"STOP");
+            });
+            ButtonLIGHT_ON = OperatorCommand("點燈 / UV ON", () => ReportLamp("UV ON", Light_On()));
+            ButtonLIGHT_OFF = OperatorCommand("熄燈 / UV OFF", () => ReportLamp("UV OFF", Light_Off(o => ReportLamp("UV OFF", o))));
+            ButtonADDLOT = OperatorCommand("新增批號 / Add lot", () =>
             {
-                await Task.Factory.StartNew(async () =>
+                var Tmp = ADDLOTViewModel.Show().Result;
+                if (Tmp.Item1.Equals(true))
                 {
-                    await Light_On();
-                    OPCommandLog.Debug($"Light_On");
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
-            ButtonLIGHT_OFF = new RelayCommand(async o =>
-            {
-                await Task.Factory.StartNew(async () =>
-                {
-                    //await Light_Off();
-                    OPCommandLog.Debug($"Light_Off");
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
-            ButtonADDLOT = new RelayCommand(async o =>
-            {
-                await Task.Factory.StartNew(() =>
-                {
-                    var Tmp = ADDLOTViewModel.Show().Result;
-                    if (Tmp.Item1.Equals(true))
+                    if (Tmp.Item2.Amount > 0 && Tmp.Item2.lotid != string.Empty)
                     {
-                        if (Tmp.Item2.Amount != 0 && Tmp.Item2.lotid != string.Empty)
-                        {
-                            ADDLOT(Tmp.Item2.lotid, Tmp.Item2.Amount);
-                            OPCommandLog.Debug($"ADDLOT{Tmp.Item2.lotid}{Tmp.Item2.Amount}");
-                        }
+                        ADDLOT(Tmp.Item2.lotid, Tmp.Item2.Amount);
+                        OPCommandLog.Debug($"ADDLOT{Tmp.Item2.lotid}{Tmp.Item2.Amount}");
                     }
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
-            ButtonREMOVELOT = new RelayCommand(async o =>
+                }
+            });
+            ButtonREMOVELOT = OperatorCommand("移除批號 / Remove lot", () =>
             {
-                await Task.Factory.StartNew(() =>
+                var Tmp = REMOVELOTViewModel.Show().Result;
+                if (Tmp.Item1.Equals(true))
                 {
-                    var Tmp = REMOVELOTViewModel.Show().Result;
-                    if (Tmp.Item1.Equals(true))
+                    if (Tmp.Item2 != string.Empty)
                     {
-                        if (Tmp.Item2 != string.Empty)
-                        {
-                            REMOVELOT(Tmp.Item2);
-                            OPCommandLog.Debug($"REMOVELOT{Tmp.Item2}");
-                        }
+                        REMOVELOT(Tmp.Item2);
+                        OPCommandLog.Debug($"REMOVELOT{Tmp.Item2}");
                     }
-                }, TaskCreationOptions.LongRunning);
-            }, parm => true);
+                }
+            });
             ButtonTerminalReply = new RelayCommand(ButtonTerminalReplyConnect, parm => true);
+        }
+        /// <summary> 在背景執行操作員的命令。例外不可傳回畫面執行緒，否則程式會終止</summary>
+        private RelayCommand OperatorCommand(string name, Action action)
+        {
+            return new RelayCommand(async o =>
+            {
+                await Task.Factory.StartNew(() =>
+                {
+                    try
+                    {
+                        action();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Logger.Error(e, name);
+                        HostMessageViewModel.Receive("PLC", $"{name}：執行失敗，請確認 PLC 連線 / failed, check PLC connection", true);
+                    }
+                }, TaskCreationOptions.LongRunning);
+            }, parm => true);
         }
         #region "PP"
         /// <summary>
@@ -915,12 +911,27 @@ namespace GP_GCP_GUC
 
         }
         #endregion "PP"
-        /// <summary>Start </summary>
+        /// <summary> 選擇配方，寫入兩台 PLC </summary>
         public HCACKValule PPSelect(PPBase<ProcessProgram> P)
         {
-            //佇列中有批號時不可換配方，除非沒有批號在生產，且下一批是 Host 指定使用這個配方
-            bool nextLotNeedsIt = !LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS)) && LotQueue.FirstOrDefault()?.HostData?.Recipe == P.ProcessProgramName;
-            if (CurrentRecipe == P.ProcessProgramName || LotQueue.Count == 0 || nextLotNeedsIt)
+            lock (LotLock)
+            {
+                if (SelectingRecipe != null || !PLCReady)
+                    return HCACKValule.CantPerform;
+                //生產中（含暫停）連同名配方也不可重寫，內容可能已改，會使同一批的製程參數不同
+                if (LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS)))
+                    return HCACKValule.CantPerform;
+                //佇列中有批號時不可換配方，除非下一批是 Host 指定使用這個配方，或是重試上次沒有寫完的配方
+                bool allowed = CurrentRecipe == P.ProcessProgramName || UnfinishedRecipe == P.ProcessProgramName || LotQueue.FirstOrDefault()?.HostData?.Recipe == P.ProcessProgramName;
+                if (LotQueue.Count != 0 && !allowed)
+                    return HCACKValule.CantPerform;
+                SelectingRecipe = P.ProcessProgramName;
+                UnfinishedRecipe = P.ProcessProgramName;
+                SelectingRecipeModified = false;
+                LoadedRecipe = null;//寫入途中或失敗時，兩台 PLC 的內容可能不一致
+            }
+            //寫入要十幾秒，不可佔住鎖，否則 Host 命令會逾時
+            try
             {
                 if (GCFPLC.PPSelectLamda(P).Result.Equals(true)
                                && GUCJRPLC.PPSelectLamda(P).Result.Equals(true))
@@ -929,13 +940,50 @@ namespace GP_GCP_GUC
                     Task.Delay(TimeSpan.FromSeconds(2)).Wait();
                     GPPLCGate.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] {
                                 "M8701" }, new string[1] { "0" });
+                    SECS_GEM.AxQGWrapper.UpdateSV(42, P.ProcessProgramName);//兩台都寫入後才更新配方名稱
+                    lock (LotLock)
+                    {
+                        UnfinishedRecipe = null;
+                        if (!SelectingRecipeModified)
+                            LoadedRecipe = P.ProcessProgramName;
+                    }
                     SECS_GEM.Kcc.RecipeSelected(P.ProcessProgramName);
                     return HCACKValule.Acknowledge;
                 }
             }
+            catch (Exception e)
+            {
+                Log.Logger.Error(e, $"配方 {P.ProcessProgramName} 寫入失敗");
+            }
+            finally
+            {
+                lock (LotLock)
+                {
+                    SelectingRecipe = null;
+                }
+            }
             return HCACKValule.CantPerform;
         }
-        /// <summary> 目前使用的配方名稱</summary>
+        /// <summary> 已完整寫入兩台 PLC 的配方；寫入失敗，或之後配方內容被修改時為 null，要重新選擇</summary>
+        private string LoadedRecipe;
+        /// <summary> 寫入中或寫入失敗的配方。不為 null 時兩台 PLC 的參數可能不一致，不可進板，要重新選擇配方</summary>
+        private string UnfinishedRecipe;
+        /// <summary> 正在寫入 PLC 的配方</summary>
+        private string SelectingRecipe;
+        /// <summary> 寫入 PLC 期間配方內容又被修改</summary>
+        private bool SelectingRecipeModified;
+        /// <summary> 配方內容被 Host 或操作員修改，PLC 內的已不是最新內容</summary>
+        private void RecipeModified(string name)
+        {
+            lock (LotLock)
+            {
+                if (LoadedRecipe == name)
+                    LoadedRecipe = null;
+                if (SelectingRecipe == name)
+                    SelectingRecipeModified = true;
+            }
+        }
+        /// <summary> 最近選擇的配方名稱（SV 42）。只能用來判斷名稱，不代表兩台 PLC 都已寫入，見 LoadedRecipe</summary>
         private string CurrentRecipe
         {
             get
@@ -944,136 +992,145 @@ namespace GP_GCP_GUC
                 return name?.ToString().Trim() ?? string.Empty;
             }
         }
+        /// <summary> 兩台 PLC 都已連線</summary>
+        private bool PLCReady => (LoadUnLoadPLC?.PLCConnect ?? false) && (GUCJRPLC?.PLCConnect ?? false);
+        /// <summary> 開放進板前的檢查，所有開始與恢復進板的路徑都要通過</summary>
+        private bool CanFeed()
+        {
+            string reason;
+            if (!PLCReady)
+                reason = "PLC 未連線，不能進板 / PLC not connected, feeding not allowed";
+            else if (SelectingRecipe != null)
+                reason = $"正在寫入配方 {SelectingRecipe}，請稍後再開始 / Recipe {SelectingRecipe} is being written, start later";
+            else if (UnfinishedRecipe != null)
+                reason = $"配方 {UnfinishedRecipe} 沒有完整寫入，請重新選擇配方 / Recipe {UnfinishedRecipe} was not fully written, select a recipe again";
+            else
+                return true;
+            HostMessageViewModel.Receive("Lot", reason, false);
+            return false;
+        }
         /// <summary>Start </summary>
         public HCACKValule Start()
         {
-            if (LoadUnLoadPLC?.PCLink.Equals(true) ?? false)
+            lock (LotLock)
             {
-                if (LoadUnLoadPLC.StartCommand.Equals(true))
+                if (!(LoadUnLoadPLC?.PCLink.Equals(true) ?? false))
                 {
+                    return HCACKValule.CantPerform;
+                }
+                Lot feeding = FeedingLot;
+                if (feeding != null)//原有正在生產的情況
+                {
+                    if (LoadUnLoadPLC.StartCommand.Equals(false))
+                    {
+                        if (!CanFeed())
+                        {
+                            return HCACKValule.CantPerform;
+                        }
+                        OpenFeeding();
+                        if (feeding.IsPaused)
+                        {
+                            feeding.IsPaused = false;
+                            SECS_GEM.Kcc.ReportLot(KccHost.LotResume, feeding);
+                        }
+                    }
                     return HCACKValule.Acknowledge;
                 }
-                //else if (!GUCJRPLC?.LampState.DemoVal.Equals("2") ?? true)
-                //{
-                //    return HCACKValule.CantPerform;
-                //}
-                else
+                if (!CanFeed())
                 {
-                    var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0);
-                    if (Tmp.Count() == 0 && !IsRecipeReady(LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.NOT_ACCESSED))))
-                    {
-                        return HCACKValule.CantPerform;
-                    }
+                    return HCACKValule.CantPerform;
+                }
+                Lot next = LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.NOT_ACCESSED));
+                if (next == null)//等待新增批號
+                {
                     LoadUnLoadPLC.StartCommand = true;
-                    if (Tmp.Count() > 0)//原有正在生產的情況
-                    {
-                        StartProduct();
-                        SECS_GEM.Kcc.ReportLot(KccHost.LotResume, Tmp.First());
-                    }
-                    else
-                    {
-                        StartALot();
-                    }
                     return HCACKValule.Acknowledge;
                 }
-            }
-            else
-            {
-                return HCACKValule.CantPerform;
+                if (!IsRecipeReady(next))
+                {
+                    return HCACKValule.CantPerform;
+                }
+                BeginLot(next);
+                return HCACKValule.Acknowledge;
             }
         }
         /// <summary>Stop </summary>
         public HCACKValule Stop()
         {
-            //PCLink中斷或程式重啟時StartCommand會是false，但M8700可能仍為1，故一律先停止進板
-            StopProduct();
-            if (LoadUnLoadPLC.StartCommand.Equals(false))
+            lock (LotLock)
             {
-                return HCACKValule.Already;
+                //PCLink中斷或程式重啟時StartCommand會是false，但M8700可能仍為1，故一律先停止進板
+                StopProduct();
+                List<Lot> paused = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0 && !o.IsPaused).ToList();
+                bool stopped = LoadUnLoadPLC.StartCommand || paused.Count > 0;
+                LoadUnLoadPLC.StartCommand = false;
+                foreach (Lot lot in paused)
+                {
+                    lot.IsPaused = true;
+                    SECS_GEM.Kcc.ReportLot(KccHost.LotPause, lot);
+                }
+                return stopped ? HCACKValule.Acknowledge : HCACKValule.Already;
             }
-            LoadUnLoadPLC.StartCommand = false;
-            LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0).ToList().ForEach(l => SECS_GEM.Kcc.ReportLot(KccHost.LotPause, l));
-            return HCACKValule.Acknowledge;
         }
-        /// <summary>ConveyorStart </summary>
-        private void ConveyorStart()
+        /// <summary> 啟動 UV 機輸送並點燈</summary>
+        /// <returns> 失敗原因，成功時為 null</returns>
+        private string Light_On()
         {
-            //GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new String[] { "ConveyorON" }, new String[] { "1" });
-        }
-        /// <summary>ConveyorStop </summary>
-        private void ConveyorStop()
-        {
-            //GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new String[] { "ConveyorOFF" }, new String[] { "1" });
-        }
-        /// <summary>UVON </summary>
-        private void UVON()
-        {
-            //GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new String[] { "UVON" }, new String[] { "1" });
-        }
-        /// <summary>UVOFF </summary>
-        private void UVOFF()
-        {
-            //GPServiceClien.GPServiceClient.SetDeviceByDefine(((int)PLCStation).ToString(), new String[] { "UVOFF" }, new String[] { "1" });
-        }
-        /// <summary> Light_On指令</summary>
-        /// <returns> 執行結果</returns>
-        public Task<HCACKValule> Light_On()
-        {
-            return Task.Run(() =>
+            string blocked()
             {
-                if (GUCJRPLC?.LightOn.Equals(false) ?? false)//判斷沒連線則驅動無效
+                lock (LotLock)
                 {
-                    ConveyorStart();
-                    Thread.Sleep(TimeSpan.FromSeconds(5));
-                    //Task.Delay(TimeSpan.FromSeconds(5)).Wait();
+                    return SelectingRecipe == null ? null : "正在寫入配方，請稍後再點燈 / Recipe is being written, try again later";
                 }
-                if (GUCJRPLC?.LightOn.Equals(true) ?? false)//UV機輸送運轉
-                {
-                    if (GUCJRPLC?.LightOn.Equals(false) ?? false)
-                    {
-                        UVON();
-                        Task.Delay(TimeSpan.FromSeconds(5)).Wait();
-                        if (GUCJRPLC?.LightOn.Equals(true) ?? false)
-                        {
-                            return HCACKValule.Acknowledge;
-                        }
-                        else
-                        {
-                            return HCACKValule.CantPerform;
-                        }
-                    }
-                }
-                else//UV機輸送未運轉
-                {
-                    return HCACKValule.CantPerform;
-                }
-                return HCACKValule.CantPerform;
-            });
+            }
+            //燈已亮時不需要寫入，由 LampOn 判斷
+            return (GUCJRPLC.IsLampOn ? null : blocked()) ?? GUCJRPLC.LampOn(blocked);
         }
-        /// <summary> Light_Off指令</summary>
-        /// <returns> 執行結果</returns>
-        public Task<HCACKValule> Light_Off()
+        /// <summary> 熄滅 UV 燈，輸送不停。進板中不可熄燈。程式不知道機內是否還有板子，要由操作員確認</summary>
+        /// <param name="notify"> 燈已熄滅，但有事項要提醒操作員時呼叫</param>
+        /// <returns> 失敗原因，成功時為 null</returns>
+        private string Light_Off(Action<string> notify)
         {
-            return Task.Run(async () =>
+            //燈還沒亮時不擋，讓操作員隨時可以取消點燈
+            //烤箱斷線時無法確認是否停止進板，按過 Stop 後仍可熄燈，但要提醒操作員
+            bool connected = LoadUnLoadPLC.PLCConnect;
+            if (GUCJRPLC.IsLampOn && (LoadUnLoadPLC.StartCommand || (connected && !FeedStopped)))
+                return "可能正在進板，請先按 Stop，並確認機內板子都已出板，再熄燈 / May be feeding, press Stop and make sure all panels are out before turning the lamp off";
+            string failure = GUCJRPLC.LampOff();
+            if (failure == null && !connected)
+                notify("燈已熄滅。烤箱 PLC 未連線，無法確認已停止進板，請在機台確認 / Lamp is off. Oven PLC not connected, check on the machine that feeding has stopped");
+            return failure;
+        }
+        /// <summary> 執行 Host 的燈控命令，等到有結果才回覆，點燈最長約 30 秒。Host 命令各自在背景執行，等待時不影響其他命令</summary>
+        private RemoteCommandResponse HostLamp(string command, Func<string> action)
+        {
+            string failure;
+            try
             {
-                if (GUCJRPLC?.LightOn.Equals(true) ?? false)
-                {
-                    UVOFF();
-                    await Task.Delay(TimeSpan.FromSeconds(5));
-                }
-                if (GUCJRPLC?.LightOn.Equals(true) ?? false)
-                {
-                    return HCACKValule.CantPerform;
-                }
-                else
-                {
-                    if (GCFPLC?.MoventStart.Equals(true) ?? false)//UV機輸送運轉
-                    {
-                        ConveyorStop();//停止輸送
-                    }
-                }
-                return HCACKValule.CantPerform;
-            });
+                failure = action();
+            }
+            catch (Exception e)//沒有回覆會讓 Host 逾時
+            {
+                Log.Logger.Error(e, $"SECS {command}");
+                failure = "執行失敗，請確認 PLC 連線 / failed, check PLC connection";
+            }
+            var HCAck = failure == null ? HCACKValule.Acknowledge : HCACKValule.CantPerform;
+            ReportHostLamp(command, HCAck, failure);
+            return new RemoteCommandResponse(HCAck);
+        }
+        /// <summary> 記錄 Host 燈控命令的結果。回覆碼不含原因，有訊息時在畫面告知操作員</summary>
+        private void ReportHostLamp(string command, HCACKValule HCAck, string message)
+        {
+            RemoteCommandLog.Debug($"{command}:{HCAck} {message}");
+            if (message != null)
+                HostMessageViewModel.Receive($"Host {command}", message, false);
+        }
+        /// <summary> 記錄操作員按鈕的結果，有訊息時顯示在畫面</summary>
+        private void ReportLamp(string command, string message)
+        {
+            OPCommandLog.Debug($"{command}:{message ?? "OK"}");
+            if (message != null)
+                HostMessageViewModel.Receive(command, message, false);
         }
 
         /// <summary>
@@ -1122,10 +1179,31 @@ namespace GP_GCP_GUC
                 }
                 else
                 {
+                    SendHeartbeat();
                 }
                 NotifyPropertyChanged(nameof(CurrentDateTime));
                 Checker.Change(1000, Timeout.Infinite);
             }, null, 0, Timeout.Infinite);
+        }
+
+        /// <summary> 目前送出的心跳值</summary>
+        private bool HeartbeatOn;
+        /// <summary> 心跳計次</summary>
+        private int HeartbeatCount;
+        /// <summary> PC 心跳。烤箱 PLC 要求 10 秒內要有一個脈波，每 2 秒切換一次 ON、OFF（每秒呼叫一次）</summary>
+        private void SendHeartbeat()
+        {
+            if (!(LoadUnLoadPLC?.PLCConnect ?? false) || HeartbeatCount++ % 2 != 0)
+                return;
+            HeartbeatOn = !HeartbeatOn;
+            try
+            {
+                GPPLCGate.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] { "M9111" }, new string[1] { HeartbeatOn ? "1" : "0" });
+            }
+            catch (Exception e)//計時器內的例外會讓程式關閉
+            {
+                Log.Logger.Warning(e, "PC 心跳寫入失敗");
+            }
         }
 
         /// <summary> 確認WCF連線狀態</summary>
@@ -1443,79 +1521,125 @@ namespace GP_GCP_GUC
         {
             if (GCFPLC.StartCommand.Equals(true))
             {
+                FeedStopped = false;
                 GPPLCGate.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] { "M8700" }, new string[1] { "1" });
             }
         }
+        /// <summary> 最後一次送出的進板許可是停止。程式剛啟動時為 false，因為 M8700 可能仍為 1</summary>
+        private volatile bool FeedStopped;
         /// <summary> 設定PLC停止進板</summary>
         private void StopProduct()
         {
             GPPLCGate.GPServiceClient.SetDevice(((int)PLCStation.GCP).ToString(), new string[1] { "M8700" }, new string[1] { "0" });
+            FeedStopped = LoadUnLoadPLC.PLCConnect;//寫入沒有回傳結果，斷線時可能沒有寫到
             //SetValue(Tuple.Create(ControlPoint.M8700.ToString(), "0"));
         }
-        /// <summary> 開始一批板子進入</summary>
+        /// <summary> 批號佇列、進板與目前配方共用的鎖。畫面、Host 與 PLC 訊號在不同執行緒，存取前都要取得</summary>
+        private readonly object LotLock = new object();
+        /// <summary> 正在進板（或進板途中被暫停）的批號，沒有時為 null</summary>
+        private Lot FeedingLot => LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0);
+        /// <summary> 開放進板。PLC 寫入失敗時還原狀態，才能再次開始</summary>
+        private void OpenFeeding()
+        {
+            LoadUnLoadPLC.StartCommand = true;
+            try
+            {
+                StartProduct();
+            }
+            catch (Exception)
+            {
+                LoadUnLoadPLC.StartCommand = false;
+                throw;
+            }
+        }
+        /// <summary> 開始指定的批號</summary>
+        private void BeginLot(Lot l)
+        {
+            OpenFeeding();
+            l.ProductStart();
+        }
+        /// <summary> 已在生產狀態時，自動接續下一批。Host 的批次要等 Host 或操作員下開始命令，不自動開始</summary>
         public void StartALot()
         {
-            var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0);
-            if (Tmp.Count().Equals(0) && LoadUnLoadPLC.StartCommand.Equals(true))//需換下一批料號
+            lock (LotLock)
             {
-                Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.NOT_ACCESSED));
-                if (Tmp.Count() > 0)
+                if (FeedingLot != null || LoadUnLoadPLC.StartCommand.Equals(false))
+                    return;
+                Lot next = LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.NOT_ACCESSED));
+                if (next == null)
+                    return;
+                if (next.HostData != null || !CanFeed())
                 {
-                    Lot L = Tmp.First();
-                    if (!IsRecipeReady(L))
-                        return;
-                    StartProduct();
-                    L.ProductStart();
+                    LoadUnLoadPLC.StartCommand = false;//讓操作員可以再按開始
+                    return;
+                }
+                try
+                {
+                    BeginLot(next);
+                }
+                catch (Exception e)//批號仍在佇列中，可以再按開始
+                {
+                    Log.Logger.Error(e, $"批號 {next.LotID} 無法開始進板");
+                    HostMessageViewModel.Receive("PLC", $"批號 {next.LotID} 無法開始進板，請確認 PLC 連線 / Lot {next.LotID} not started, check PLC connection", true);
                 }
             }
         }
         /// <summary> 結束一批板子進入</summary>
         public void StopALot(string lotid)
         {
-            var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.LotID.Equals(lotid));
-            if (Tmp.Count() > 0)
+            lock (LotLock)
             {
-                //Stop(); //20210608 --可能需要批與批暫停//20220418連續進板 與楊梅廠同
-                StopProduct();
+                if (LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS) && o.LotID.Equals(lotid)))
+                {
+                    //Stop(); //20210608 --可能需要批與批暫停//20220418連續進板 與楊梅廠同
+                    StopProduct();
+                }
+                StartALot();//確定是否有下一批
             }
-            StartALot();//確定是否有下一批
         }
         /// <summary> 結束一批板子</summary>
         public void CompleteALot(string lotid)
         {
-            var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.COMPLETE) && o.LotID.Equals(lotid));
-            if (Tmp.Count() > 0)
+            lock (LotLock)
             {
-                LotQueue.Remove(Tmp.First());
+                Lot lot = LotQueue.FirstOrDefault(o => o.LotState.Equals(LotState.COMPLETE) && o.LotID.Equals(lotid));
+                if (lot != null)
+                {
+                    LotQueue.Remove(lot);
+                }
             }
         }
         /// <summary> 每次進板都要做</summary>
         public void PanelIn(Substrate s)
         {
-            var Tmp = LotQueue.Where(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0);
-            if (Tmp.Count() > 0)
+            lock (LotLock)
             {
-                Lot L = Tmp.First();
-                s.LotId = L.LotID;
-                s.Barcode = $"{L.LotID}-{L.ProducedAmount + 1}";
-                L.AddSubstrate(s);
-                //KCC 板件進出事件要有實際的產品序號，取得 PLC 訊號後再加
-                if (L.RemainingAmount.Equals(0))
+                Lot L = FeedingLot;
+                if (L != null)
                 {
-                    StopALot(L.LotID);//剩餘數量0
+                    s.LotId = L.LotID;
+                    s.Barcode = $"{L.LotID}-{L.ProducedAmount + 1}";
+                    L.AddSubstrate(s);
+                    //KCC 板件進出事件要有實際的產品序號，取得 PLC 訊號後再加
+                    if (L.RemainingAmount.Equals(0))
+                    {
+                        StopALot(L.LotID);//剩餘數量0
+                    }
                 }
             }
         }
         /// <summary> 每次進板都要做</summary>
         public void PanelOut(Substrate s)
         {
-            var Tmp = LotQueue.Where(o => o.LotID.Equals(s.LotId) && o.LotState.Equals(LotState.IN_ACCESS));
-            if (Tmp.Count() > 0)
+            lock (LotLock)
             {
-                Lot L = Tmp.First();
-                //先送出板再送結批
-                s.EndProduct();
-                L.EndSubstrate(s);
+                Lot L = LotQueue.FirstOrDefault(o => o.LotID.Equals(s.LotId) && o.LotState.Equals(LotState.IN_ACCESS));
+                if (L != null)
+                {
+                    //先送出板再送結批
+                    s.EndProduct();
+                    L.EndSubstrate(s);
+                }
             }
         }
         /// <summary> 新增批號 </summary>
@@ -1523,17 +1647,25 @@ namespace GP_GCP_GUC
         /// <param name="quality">數量</param>
         public HCACKValule ADDLOT(string lotid, int quality)
         {
+            if (quality <= 0)
+                return HCACKValule.ParameterInvalid;
             Lot NLot = new Lot(lotid, quality);
             NLot.CompletedLot += CompleteALot;
-            LotQueue.Add(NLot);
-            StartALot();//確定是否該啟動
+            lock (LotLock)
+            {
+                LotQueue.Add(NLot);
+                StartALot();//確定是否該啟動
+            }
             return HCACKValule.Acknowledge;
         }
         /// <summary> 移除批號 </summary>
         /// <param name="lotid">批號</param>
         public HCACKValule REMOVELOT(string lotid)
         {
-            LotQueue.Where(o => o.LotID.Equals(lotid)).ToList().ForEach(RemoveLot);
+            lock (LotLock)
+            {
+                LotQueue.Where(o => o.LotID.Equals(lotid)).ToList().ForEach(RemoveLot);
+            }
             return HCACKValule.Acknowledge;
         }
         /// <summary> 由佇列移除一批。生產中的批號先停止進板；不自動開始下一批，避免把要移除的批號啟動</summary>
@@ -1543,18 +1675,23 @@ namespace GP_GCP_GUC
             StopFeeding(l);
             LotQueue.Remove(l);
             SECS_GEM.Kcc.ReportLot(started ? KccHost.LotAbort : KccHost.LotCancel, l);
+            if (started)
+                l.ProductAbort();
         }
-        /// <summary> 停止這一批進板。已全部進板的批號不處理，此時進板中的是下一批</summary>
+        /// <summary> 停止這一批進板，下一批要重新按開始。已全部進板的批號不處理，此時進板中的是下一批</summary>
         private void StopFeeding(Lot l)
         {
             if (l.LotState.Equals(LotState.IN_ACCESS) && l.RemainingAmount > 0)
+            {
                 StopProduct();
+                LoadUnLoadPLC.StartCommand = false;
+            }
         }
-        /// <summary> Host 指定配方的批號，要先選好該配方才能開始</summary>
+        /// <summary> Host 指定配方的批號，要先選好該配方，且兩台 PLC 都已寫入目前的內容才能開始</summary>
         private bool IsRecipeReady(Lot l)
         {
-            string recipe = l?.HostData?.Recipe;
-            if (string.IsNullOrEmpty(recipe) || recipe == CurrentRecipe)
+            string recipe = l.HostData?.Recipe;
+            if (string.IsNullOrEmpty(recipe) || recipe == LoadedRecipe)
                 return true;
             HostMessageViewModel.Receive("Lot", $"批號 {l.LotID} 需使用配方 {recipe}，請先選擇配方 / Select recipe {recipe} for lot {l.LotID}", false);
             return false;
@@ -1562,30 +1699,63 @@ namespace GP_GCP_GUC
         /// <summary> Host 下發批次資料，加入佇列等待開始命令</summary>
         private HCACKValule HostLotReceived(HostLotData data)
         {
-            lock (HostLotLock)
+            HCACKValule HCAck;
+            lock (LotLock)
             {
                 Lot lot = LotQueue.FirstOrDefault(o => o.LotID.Equals(data.LotID));
-                if (lot == null)
-                {
-                    lot = new Lot(data);
-                    lot.CompletedLot += CompleteALot;
-                    LotQueue.Add(lot);
-                    SECS_GEM.Kcc.ReportLot(KccHost.LotReady, lot);
-                }
-                else
-                {
-                    lot.UpdateHostData(data);
-                }
+                HCAck = lot == null ? AddHostLot(data) : UpdateHostLot(lot, data);
             }
-            RemoteCommandLog.Debug($"LOT DATA:{data.LotID} {data.Quantity} {data.Recipe}");
+            RemoteCommandLog.Debug($"LOT DATA:{HCAck} {data.LotID} {data.Quantity} {data.Recipe}");
+            return HCAck;
+        }
+        private HCACKValule AddHostLot(HostLotData data)
+        {
+            Lot lot = new Lot(data);
+            lot.CompletedLot += CompleteALot;
+            LotQueue.Add(lot);
+            SECS_GEM.Kcc.ReportLot(KccHost.LotReady, lot);
+            StartALot();
             return HCACKValule.Acknowledge;
         }
-        private readonly object HostLotLock = new object();
+        private HCACKValule UpdateHostLot(Lot lot, HostLotData data)
+        {
+            bool started = lot.LotState.Equals(LotState.IN_ACCESS);
+            if (started && data.Recipe.Length > 0)
+            {
+                //生產中不能換配方，否則上報的配方會與實際生產的不同
+                string inUse = string.IsNullOrEmpty(lot.HostData?.Recipe) ? CurrentRecipe : lot.HostData.Recipe;
+                if (data.Recipe != inUse)
+                    return HCACKValule.CantPerform;
+            }
+            //已進板的片數無法收回；要提早結束請用結束命令
+            if (data.IsWholeLot && data.Quantity < lot.Amount && lot.ProducedAmount > 0 && data.Quantity <= lot.ProducedAmount)
+                return HCACKValule.CantPerform;
+            bool fromOperator = lot.HostData == null;
+            bool allFed = FeedingLot == null;
+            lot.UpdateHostData(data);
+            if (fromOperator)
+            {
+                //操作員先輸入的批號，補報 Host 還沒收到的事件
+                SECS_GEM.Kcc.ReportLot(KccHost.LotReady, lot);
+                if (started)
+                    SECS_GEM.Kcc.ReportLot(KccHost.LotStart, lot);
+                if (lot.IsPaused)
+                    SECS_GEM.Kcc.ReportLot(KccHost.LotPause, lot);
+            }
+            if (allFed && FeedingLot != null && LoadUnLoadPLC.StartCommand)//全部進板後又追加產品
+            {
+                if (CanFeed())
+                    OpenFeeding();
+                else
+                    LoadUnLoadPLC.StartCommand = false;//讓操作員可以再按開始
+            }
+            return HCACKValule.Acknowledge;
+        }
         /// <summary> Host 批次命令。完成後由批號流程上報同編號的事件</summary>
         private HCACKValule HostLotCommand(int command, string lotid)
         {
             HCACKValule HCAck;
-            lock (HostLotLock)
+            lock (LotLock)
             {
                 HCAck = RunHostLotCommand(command, LotQueue.FirstOrDefault(o => o.LotID.Equals(lotid)));
             }
@@ -1608,12 +1778,12 @@ namespace GP_GCP_GUC
             {
                 case KccHost.LotStart when !started:
                     if (!LoadUnLoadPLC.PCLink
-                        || LotQueue.Any(o => o.LotState.Equals(LotState.IN_ACCESS) && o.RemainingAmount > 0)
+                        || FeedingLot != null
                         || LotQueue.First(o => o.LotState.Equals(LotState.NOT_ACCESSED)) != lot
-                        || !IsRecipeReady(lot))
+                        || !IsRecipeReady(lot)
+                        || !CanFeed())
                         return HCACKValule.CantPerform;
-                    LoadUnLoadPLC.StartCommand = true;
-                    StartALot();
+                    BeginLot(lot);
                     return HCACKValule.Acknowledge;
                 case KccHost.LotEnd when started:
                     StopFeeding(lot);
@@ -1622,9 +1792,10 @@ namespace GP_GCP_GUC
                 case KccHost.LotAbort when started:
                     RemoveLot(lot);
                     return HCACKValule.Acknowledge;
-                case KccHost.LotPause when started:
+                //進板是整機共用的，只有正在進板的批號可以暫停或繼續
+                case KccHost.LotPause when lot == FeedingLot:
                     return Stop();
-                case KccHost.LotResume when started:
+                case KccHost.LotResume when lot == FeedingLot:
                     return Start();
                 default://狀態不符，或沒有移動載具的功能
                     return HCACKValule.CantPerform;
