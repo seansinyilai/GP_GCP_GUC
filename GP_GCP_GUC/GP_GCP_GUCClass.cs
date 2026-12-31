@@ -316,6 +316,11 @@ namespace GP_GCP_GUC
         {
             get;
         }
+        /// <summary> 隧道爐的設備監控</summary>
+        public OvenMonitorViewModel OvenMonitor
+        {
+            get;
+        }
         private Logger RemoteCommandLog;
         /// <summary> 資料蒐集用Timer</summary>
         private Timer DataRecordTimer;
@@ -608,6 +613,7 @@ namespace GP_GCP_GUC
             TemperatureHistory = new TemperatureHistory();
             CurrentUser = new StaffInfo() { Op_Id = "Passenger", Priority = SysPriority.Passenger };
             InitialOverview();
+            OvenMonitor = new OvenMonitorViewModel(GCFPLC, @"C:\GP\OvenCapacity.txt", () => CurrentUser, EventLog);
             WatchSecs();
             //建立動作
             InitialCommand();

@@ -1,0 +1,242 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        主頁與設備監控共用、內容含多國語言文字的樣式與樣板。
+        不能放進 App.xaml 合併的 LiveStyles.xaml：App 載入資源時 LanguagesControl 還找不到，所以由各畫面自行合併
+    -->
+    <!--  文字：Tag 為 LanguagesControl 的文字名稱，沒有對應文字時原樣顯示  -->
+    <Style x:Key="LiveKeyText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Text">
+            <Setter.Value>
+                <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                    <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  卡片的狀態色帶，Tag 為圖示。圖示與文字讓狀態不只靠顏色辨識  -->
+    <Geometry x:Key="LiveIconUnknown">M1,7 H17 V11 H1 Z</Geometry>
+    <Geometry x:Key="LiveIconStopped">M1,1 H17 V17 H1 Z</Geometry>
+    <Geometry x:Key="LiveIconRunning">M2,0 L18,9 L2,18 Z</Geometry>
+    <Style x:Key="LiveStateBand" TargetType="ContentControl">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
+        <Setter Property="Tag" Value="{StaticResource LiveIconUnknown}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border
+                        Padding="6,2"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="6">
+                        <Viewbox StretchDirection="DownOnly">
+                            <StackPanel Orientation="Horizontal">
+                                <Path
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,9,0"
+                                    VerticalAlignment="Center"
+                                    Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Fill="White" />
+                                <ContentPresenter />
+                            </StackPanel>
+                        </Viewbox>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  卡片標題：設備名稱與發生中警報數  -->
+    <DataTemplate x:Key="LiveCardHeader">
+        <DockPanel MinHeight="26">
+            <Border DockPanel.Dock="Right" ToolTip="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ActiveAlarms], Source={StaticResource LanguagesControl}, Mode=OneWay}">
+                <Border.Style>
+                    <Style BasedOn="{StaticResource LiveBadge}" TargetType="Border">
+                        <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasActiveAlarm}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
+                                <Setter Property="TextElement.Foreground" Value="White" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <Path
+                        Width="12"
+                        Height="12"
+                        Margin="0,0,4,0"
+                        VerticalAlignment="Center"
+                        Data="M 6,0 L 12,11 L 0,11 Z"
+                        Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"
+                        Stretch="Uniform" />
+                    <TextBlock Text="{Binding ActiveAlarmText}" />
+                </StackPanel>
+            </Border>
+            <TextBlock
+                FontSize="20"
+                FontWeight="Bold"
+                TextTrimming="CharacterEllipsis">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                        <Binding Path="PLCStation" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </DockPanel>
+    </DataTemplate>
+    <!--  PLC 連線標籤  -->
+    <DataTemplate x:Key="LiveConnectionBadge">
+        <Border
+            x:Name="Band"
+            Height="26"
+            Padding="8,2"
+            Background="#FFD073"
+            CornerRadius="6"
+            TextElement.Foreground="#573300">
+            <StackPanel Orientation="Horizontal">
+                <Grid
+                    Width="18"
+                    Height="18"
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center">
+                    <Ellipse Stroke="{Binding (TextElement.Foreground), ElementName=Band}" StrokeThickness="1.8" />
+                    <Path
+                        x:Name="Symbol"
+                        Data="M9,4.8 V9.7 M9,13 V13.2"
+                        Stroke="{Binding (TextElement.Foreground), ElementName=Band}"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                </Grid>
+                <TextBlock
+                    x:Name="Label"
+                    VerticalAlignment="Center"
+                    FontSize="15"
+                    FontWeight="Bold"
+                    Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding PLCConnect}" Value="True">
+                <Setter TargetName="Band" Property="Background" Value="{StaticResource LiveOkSoftBrush}" />
+                <Setter TargetName="Band" Property="TextElement.Foreground" Value="#1B5E20" />
+                <Setter TargetName="Symbol" Property="Data" Value="M5,9.3 L8,12.2 L13,6.2" />
+                <Setter TargetName="Label" Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!--  隧道爐狀態色帶（DataContext = GCPPLC）  -->
+    <DataTemplate x:Key="LiveOvenState">
+        <ContentControl>
+            <ContentControl.Style>
+                <Style BasedOn="{StaticResource LiveStateBand}" TargetType="ContentControl">
+                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EquipmentStatus], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    <Setter Property="Background" Value="#A64500" />
+                    <Setter Property="Tag" Value="{StaticResource LiveIconStopped}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding StateKey}" Value="StateUnknown">
+                            <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
+                            <Setter Property="Tag" Value="{StaticResource LiveIconUnknown}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateKey}" Value="State_EXECUTING">
+                            <Setter Property="Background" Value="#08754E" />
+                            <Setter Property="Tag" Value="{StaticResource LiveIconRunning}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateKey}" Value="State_ERROR">
+                            <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+            <TextBlock>
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                        <Binding Path="StateKey" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </ContentControl>
+    </DataTemplate>
+
+    <Style x:Key="LiveKeyLabel" BasedOn="{StaticResource LiveKeyText}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource LiveMutedBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="LiveSectionTitle" BasedOn="{StaticResource LiveKeyText}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!--  數值（DataContext = LivePoint）。只有狀態碼查文字，數字要原樣顯示：0、1 等數字在文字清單中另有意思  -->
+    <Style x:Key="LivePointText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Text" Value="{Binding Display, Mode=OneWay}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsTextKey}" Value="True">
+                <Setter Property="Text">
+                    <Setter.Value>
+                        <MultiBinding Converter="{StaticResource MonitorTextConvert}">
+                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                            <Binding Path="Display" />
+                        </MultiBinding>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="LivePointValue" BasedOn="{StaticResource LivePointText}" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas, Microsoft JhengHei UI" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!--  點位的提示（DataContext = LivePoint）：名稱與位址  -->
+    <DataTemplate x:Key="LivePointTip">
+        <StackPanel>
+            <TextBlock
+                FontWeight="SemiBold"
+                Style="{StaticResource LiveKeyText}"
+                Tag="{Binding NameKey}" />
+            <TextBlock Text="{Binding Address}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!--  運行模式標籤（DataContext = LivePoint）：自動藍、手動橘、其他灰  -->
+    <DataTemplate x:Key="LiveModeBadge">
+        <Border>
+            <Border.ToolTip>
+                <TextBlock Style="{StaticResource LiveKeyText}" Tag="OvenModeTip" />
+            </Border.ToolTip>
+            <Border.Style>
+                <Style BasedOn="{StaticResource LiveBadge}" TargetType="Border">
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Display}" Value="OvenModeManual">
+                            <Setter Property="Background" Value="{StaticResource LiveWarnSoftBrush}" />
+                            <Setter Property="TextElement.Foreground" Value="#A64500" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Display}" Value="OvenModeAuto">
+                            <Setter Property="Background" Value="{StaticResource LiveAccentSoftBrush}" />
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource LiveAccentBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource LivePointText}" />
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

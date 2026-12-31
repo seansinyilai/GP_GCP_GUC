@@ -1,0 +1,603 @@
+﻿<UserControl
+    x:Class="GP_GCP_GUC.View.UnitMonitorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:GP_GCP_GUC.View"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="960"
+    d:DesignWidth="1680"
+    mc:Ignorable="d">
+    <!--
+        設備監控頁（DataContext = OvenMonitorViewModel），版型與 GSPC-6-GCP-75A 的夾式爐設備監視相同：
+        上方為狀態列；左側固定顯示格位圖，下方捲動顯示運轉狀態、加熱槽與數值；
+        右側固定顯示警報（發生中排最上面）與其他訊號。只讀取，不寫入 PLC。
+    -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GP_GCP_GUC;component/Resource/LiveTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!--  一個 ON／OFF 訊號（DataContext = LivePoint）：ON 綠、需提醒的橘、OFF 灰、沒有資料「—」  -->
+            <DataTemplate x:Key="SignalCard">
+                <Border
+                    x:Name="Face"
+                    Height="40"
+                    Margin="3,2"
+                    Padding="6,2"
+                    Background="White"
+                    BorderBrush="{StaticResource LiveCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    TextElement.Foreground="{StaticResource LiveMutedBrush}">
+                    <Border.ToolTip>
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LivePointTip}" />
+                    </Border.ToolTip>
+                    <DockPanel>
+                        <StackPanel
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right"
+                            TextElement.FontSize="11">
+                            <TextBlock
+                                x:Name="State"
+                                HorizontalAlignment="Right"
+                                FontWeight="Bold"
+                                Style="{StaticResource LiveMono}"
+                                Text="—" />
+                            <TextBlock Style="{StaticResource LiveMono}" Text="{Binding Address}" />
+                        </StackPanel>
+                        <TextBlock
+                            MaxHeight="34"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource LiveKeyText}"
+                            Tag="{Binding NameKey}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding HasValue}" Value="True">
+                        <Setter TargetName="Face" Property="Background" Value="{StaticResource LiveRowAltBrush}" />
+                        <Setter TargetName="State" Property="Text" Value="OFF" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsOn}" Value="True">
+                        <Setter TargetName="Face" Property="Background" Value="#08754E" />
+                        <Setter TargetName="Face" Property="BorderBrush" Value="#08754E" />
+                        <Setter TargetName="Face" Property="TextElement.Foreground" Value="White" />
+                        <Setter TargetName="State" Property="Text" Value="ON" />
+                    </DataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsOn}" Value="True" />
+                            <Condition Binding="{Binding IsCaution}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="Face" Property="Background" Value="#A64500" />
+                        <Setter TargetName="Face" Property="BorderBrush" Value="#A64500" />
+                    </MultiDataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <!--  加熱槽的一段（DataContext = OvenZoneMonitor），溫差過大時轉紅  -->
+            <Style x:Key="ZoneCard" TargetType="ContentControl">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Border
+                                x:Name="Face"
+                                Margin="3"
+                                Padding="9,3"
+                                Background="White"
+                                BorderBrush="{StaticResource LiveCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                                        <TextBlock
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource LiveKeyText}"
+                                            Tag="OvenZone" />
+                                        <TextBlock
+                                            Margin="5,0,0,0"
+                                            FontSize="14"
+                                            FontWeight="Bold"
+                                            Text="{Binding Number}" />
+                                    </StackPanel>
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsDeviating}" Value="True">
+                                    <Setter TargetName="Face" Property="Background" Value="{StaticResource LiveErrorSoftBrush}" />
+                                    <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource LiveErrorBrush}" />
+                                    <Setter TargetName="Face" Property="TextElement.Foreground" Value="{StaticResource LiveErrorBrush}" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!--  一列數值（DataContext = LivePoint，Tag 為左側的名稱）  -->
+            <Style x:Key="ZoneValue" TargetType="ContentControl">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <DockPanel Background="Transparent">
+                                <DockPanel.ToolTip>
+                                    <TextBlock Text="{Binding Address}" />
+                                </DockPanel.ToolTip>
+                                <TextBlock
+                                    DockPanel.Dock="Left"
+                                    FontSize="12"
+                                    Foreground="{StaticResource LiveMutedBrush}"
+                                    Style="{StaticResource LiveKeyText}"
+                                    Tag="{TemplateBinding Tag}" />
+                                <Viewbox
+                                    Height="20"
+                                    Margin="4,0,0,0"
+                                    HorizontalAlignment="Right"
+                                    StretchDirection="DownOnly">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontSize="16" Style="{StaticResource LivePointValue}" />
+                                        <TextBlock
+                                            Margin="3,0,0,0"
+                                            FontSize="12"
+                                            Style="{StaticResource LiveLabel}"
+                                            Text="{Binding Unit}" />
+                                    </StackPanel>
+                                </Viewbox>
+                            </DockPanel>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ZoneItems" TargetType="ItemsControl">
+                <Setter Property="ItemsSource" Value="{Binding Zones}" />
+                <Setter Property="Height" Value="146" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="6" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="MonitorTab" TargetType="TabItem">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border
+                                x:Name="Face"
+                                MinWidth="96"
+                                Margin="0,0,4,4"
+                                Padding="12,5"
+                                Background="{StaticResource LiveRowAltBrush}"
+                                CornerRadius="6"
+                                Cursor="Hand"
+                                TextElement.Foreground="{StaticResource LiveMutedBrush}">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource LiveKeyText}"
+                                    Tag="{TemplateBinding Header}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Face" Property="Background" Value="{StaticResource LiveAccentSoftBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Face" Property="Background" Value="{StaticResource LiveAccentBrush}" />
+                                    <Setter TargetName="Face" Property="TextElement.Foreground" Value="White" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  數值方塊（DataContext = LivePoint）  -->
+            <DataTemplate x:Key="ValueTile">
+                <Border
+                    Width="168"
+                    Margin="3"
+                    Padding="8,4"
+                    Style="{StaticResource LiveCard}">
+                    <Border.ToolTip>
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LivePointTip}" />
+                    </Border.ToolTip>
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                DockPanel.Dock="Right"
+                                FontSize="11"
+                                Foreground="{StaticResource LiveMutedBrush}"
+                                Style="{StaticResource LiveMono}"
+                                Text="{Binding Address}" />
+                            <TextBlock Style="{StaticResource LiveKeyLabel}" Tag="{Binding NameKey}" />
+                        </DockPanel>
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                            <TextBlock FontSize="21" Style="{StaticResource LivePointValue}" />
+                            <TextBlock
+                                Margin="5,0,0,2"
+                                VerticalAlignment="Bottom"
+                                FontSize="12"
+                                Foreground="{StaticResource LiveMutedBrush}"
+                                Text="{Binding Unit}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+
+            <!--  警報列（DataContext = LivePoint）：燈號、位址、名稱，發生中整列紅色  -->
+            <DataTemplate x:Key="AlarmRow">
+                <Border
+                    x:Name="Row"
+                    MinHeight="30"
+                    Background="Transparent">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="66" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse
+                            x:Name="Lamp"
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource LiveLampBase}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            FontSize="13"
+                            Style="{StaticResource LiveMono}"
+                            Text="{Binding Address}" />
+                        <TextBlock
+                            x:Name="AlarmText"
+                            Grid.Column="2"
+                            Margin="0,2,6,2"
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            TextWrapping="Wrap">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource PLCDescriptionDescrip}" ConverterParameter="1">
+                                    <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
+                                    <Binding Path="NameKey" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding HasValue}" Value="True">
+                        <Setter TargetName="Lamp" Property="Fill" Value="{StaticResource LiveOffBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsOn}" Value="True">
+                        <Setter TargetName="Lamp" Property="Fill" Value="{StaticResource LiveErrorBrush}" />
+                        <Setter TargetName="Row" Property="Background" Value="{StaticResource LiveErrorSoftBrush}" />
+                        <Setter TargetName="Row" Property="TextElement.Foreground" Value="{StaticResource LiveErrorBrush}" />
+                        <Setter TargetName="Row" Property="TextElement.FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="8" Style="{StaticResource LivePage}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" MinWidth="330" />
+        </Grid.ColumnDefinitions>
+
+        <!--  1. 狀態列  -->
+        <Border
+            Grid.ColumnSpan="3"
+            Margin="0,0,0,6"
+            Padding="12,4"
+            Style="{StaticResource LiveCard}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" MinWidth="170" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter
+                    VerticalAlignment="Center"
+                    Content="{Binding PLC}"
+                    ContentTemplate="{StaticResource LiveCardHeader}" />
+                <ContentPresenter
+                    Grid.Column="1"
+                    Margin="14,-2,14,2"
+                    Content="{Binding PLC}"
+                    ContentTemplate="{StaticResource LiveOvenState}" />
+                <ContentPresenter
+                    Grid.Column="2"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Content="{Binding Mode}"
+                    ContentTemplate="{StaticResource LiveModeBadge}" />
+                <ContentPresenter
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    Content="{Binding PLC}"
+                    ContentTemplate="{StaticResource LiveConnectionBadge}" />
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="1">
+            <!--  2. 格位圖，不隨下方捲動  -->
+            <Border
+                Margin="0,0,0,6"
+                Padding="4,2"
+                DockPanel.Dock="Top"
+                Style="{StaticResource LiveCard}">
+                <local:OvenSlotMap />
+            </Border>
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                PanningMode="VerticalOnly"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,4,0">
+                    <!--  3. 運轉狀態  -->
+                    <Border
+                        Margin="0,0,0,6"
+                        Padding="8,6"
+                        Style="{StaticResource LiveCard}">
+                        <StackPanel>
+                            <TextBlock
+                                Margin="3,0,0,2"
+                                Style="{StaticResource LiveSectionTitle}"
+                                Tag="OperatingStatus" />
+                            <ItemsControl ItemTemplate="{StaticResource SignalCard}" ItemsSource="{Binding OperatingSignals}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="5" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  4. 加熱槽  -->
+                    <Border
+                        Margin="0,0,0,6"
+                        Padding="8,6"
+                        Style="{StaticResource LiveCard}">
+                        <StackPanel>
+                            <DockPanel Margin="3,0,0,6">
+                                <TextBlock Style="{StaticResource LiveSectionTitle}" Tag="OvenZones" />
+                                <Border
+                                    Width="12"
+                                    Height="12"
+                                    Margin="14,0,6,0"
+                                    Background="{StaticResource LiveErrorSoftBrush}"
+                                    BorderBrush="{StaticResource LiveErrorBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="3" />
+                                <TextBlock Style="{StaticResource LiveKeyLabel}" Tag="OvenDeviating" />
+                            </DockPanel>
+                            <TabControl
+                                Margin="3,0"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemContainerStyle="{StaticResource MonitorTab}"
+                                Style="{x:Null}">
+                                <TabItem Header="OvenTabTemperature">
+                                    <ItemsControl Style="{StaticResource ZoneItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Style="{StaticResource ZoneCard}">
+                                                    <StackPanel>
+                                                        <ContentControl
+                                                            DataContext="{Binding PV}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="PV" />
+                                                        <ContentControl
+                                                            DataContext="{Binding SV}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="SV" />
+                                                    </StackPanel>
+                                                </ContentControl>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TabItem>
+                                <TabItem Header="OvenTabDeviation">
+                                    <ItemsControl Style="{StaticResource ZoneItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Style="{StaticResource ZoneCard}">
+                                                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                                        <TextBlock
+                                                            FontSize="18"
+                                                            FontWeight="SemiBold"
+                                                            Style="{StaticResource LiveMono}"
+                                                            Text="{Binding DeviationText}" />
+                                                        <TextBlock
+                                                            Margin="4,0,0,0"
+                                                            Style="{StaticResource LiveLabel}"
+                                                            Text="°C" />
+                                                    </StackPanel>
+                                                </ContentControl>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TabItem>
+                                <TabItem Header="OvenTabCurrent">
+                                    <ItemsControl Style="{StaticResource ZoneItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Style="{StaticResource ZoneCard}">
+                                                    <StackPanel>
+                                                        <ContentControl
+                                                            DataContext="{Binding HeaterCurrent}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="OvenHeaterCurrent" />
+                                                        <ContentControl
+                                                            DataContext="{Binding BlowerCurrent}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="OvenBlowerCurrent" />
+                                                    </StackPanel>
+                                                </ContentControl>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TabItem>
+                                <TabItem Header="OvenTabAir">
+                                    <ItemsControl Style="{StaticResource ZoneItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Style="{StaticResource ZoneCard}">
+                                                    <StackPanel>
+                                                        <ContentControl
+                                                            DataContext="{Binding Exhaust}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="OvenExhaust" />
+                                                        <ContentControl
+                                                            DataContext="{Binding Hepa}"
+                                                            Style="{StaticResource ZoneValue}"
+                                                            Tag="HEPA" />
+                                                    </StackPanel>
+                                                </ContentControl>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TabItem>
+                                <TabItem Header="OvenTabDamper">
+                                    <ItemsControl Style="{StaticResource ZoneItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Style="{StaticResource ZoneCard}">
+                                                    <ContentControl DataContext="{Binding Damper}" Style="{StaticResource ZoneValue}" />
+                                                </ContentControl>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TabItem>
+                            </TabControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  5. 數值分組  -->
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Margin="0,0,0,6"
+                                    Padding="8,6"
+                                    Style="{StaticResource LiveCard}">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="4,0,0,2"
+                                            FontSize="15"
+                                            Style="{StaticResource LiveSectionTitle}"
+                                            Tag="{Binding TitleKey}" />
+                                        <ItemsControl ItemTemplate="{StaticResource ValueTile}" ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <Grid Grid.Row="1" Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="2*" />
+            </Grid.RowDefinitions>
+            <!--  6. 警報  -->
+            <Border Padding="10,8" Style="{StaticResource LiveCard}">
+                <DockPanel>
+                    <DockPanel Margin="0,0,0,6" DockPanel.Dock="Top">
+                        <TextBlock Style="{StaticResource LiveSectionTitle}" Tag="Alarms" />
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            Style="{StaticResource LiveLabel}"
+                            Text="{Binding Alarms.Count, StringFormat='({0})'}" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            Style="{StaticResource LiveKeyLabel}"
+                            Tag="AlarmsActiveFirst" />
+                    </DockPanel>
+                    <Border
+                        Padding="34,5,0,5"
+                        Background="{StaticResource LiveNeutralSoftBrush}"
+                        DockPanel.Dock="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Width="66"
+                                FontWeight="SemiBold"
+                                Style="{StaticResource LiveKeyLabel}"
+                                Tag="AlarmAddress" />
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Style="{StaticResource LiveKeyLabel}"
+                                Tag="AlarmName" />
+                        </StackPanel>
+                    </Border>
+                    <ScrollViewer
+                        CanContentScroll="True"
+                        PanningMode="VerticalOnly"
+                        VerticalScrollBarVisibility="Auto">
+                        <ItemsControl
+                            ItemTemplate="{StaticResource AlarmRow}"
+                            ItemsSource="{Binding Alarms}"
+                            VirtualizingPanel.IsVirtualizing="True"
+                            VirtualizingPanel.ScrollUnit="Pixel"
+                            VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            <!--  7. 其他訊號  -->
+            <Border
+                Grid.Row="2"
+                Padding="8"
+                Style="{StaticResource LiveCard}">
+                <DockPanel>
+                    <TextBlock
+                        Margin="3,0,0,4"
+                        DockPanel.Dock="Top"
+                        Style="{StaticResource LiveSectionTitle}"
+                        Tag="OtherSignals" />
+                    <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl
+                            VerticalAlignment="Top"
+                            ItemTemplate="{StaticResource SignalCard}"
+                            ItemsSource="{Binding OtherSignals}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

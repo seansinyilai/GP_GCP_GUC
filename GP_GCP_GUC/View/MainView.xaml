@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:GP_GCP_GUC.View"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:root="clr-namespace:GP_GCP_GUC"
     d:DesignHeight="960"
     d:DesignWidth="1680"
     mc:Ignorable="d">
@@ -18,219 +19,104 @@
         5. 產線總覽：IndependentPLCList[0] 為 UV 機、[1] 為烤箱。PLC 未連線時顯示「—」，不沿用舊值。
     -->
     <UserControl.Resources>
-        <!--  摘要列的一格  -->
-        <Style x:Key="SummaryCell" BasedOn="{StaticResource LiveCard}" TargetType="Border">
-            <Setter Property="Margin" Value="4" />
-            <Setter Property="Padding" Value="12,6" />
-        </Style>
-        <Style x:Key="SummaryValue" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="FontFamily" Value="Consolas, Microsoft JhengHei UI" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
-        </Style>
-        <!--  畫面較窄時縮小數值，不截斷  -->
-        <Style x:Key="SummaryFit" TargetType="Viewbox">
-            <Setter Property="Height" Value="27" />
-            <Setter Property="Margin" Value="0,2,0,0" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="StretchDirection" Value="DownOnly" />
-        </Style>
-        <Style x:Key="TrimmedCell" TargetType="TextBlock">
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
-        </Style>
-        <Style x:Key="LinkName" TargetType="TextBlock">
-            <Setter Property="Margin" Value="5,0,12,0" />
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="PLCLamp" BasedOn="{StaticResource LiveLampBase}" TargetType="Ellipse">
-            <Setter Property="Fill" Value="{StaticResource LiveErrorBrush}" />
-            <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding PLCConnect}" Value="True">
-                    <Setter Property="Fill" Value="{StaticResource LiveOkBrush}" />
-                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <!--  投產列表上方的按鈕，觸控操作所以較高  -->
-        <Style x:Key="ToolButton" BasedOn="{StaticResource LivePrimaryButton}" TargetType="Button">
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Padding" Value="16,0" />
-            <Setter Property="MinHeight" Value="40" />
-        </Style>
-        <Style x:Key="ToolGhostButton" BasedOn="{StaticResource LiveGhostButton}" TargetType="Button">
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Padding" Value="16,0" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style x:Key="ToolSeparator" TargetType="Rectangle">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Margin" Value="4,4,10,10" />
-            <Setter Property="Fill" Value="{StaticResource LiveUnknownBrush}" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GP_GCP_GUC;component/Resource/LiveTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!--  摘要列的一格  -->
+            <Style x:Key="SummaryCell" BasedOn="{StaticResource LiveCard}" TargetType="Border">
+                <Setter Property="Margin" Value="4" />
+                <Setter Property="Padding" Value="12,6" />
+            </Style>
+            <Style x:Key="SummaryValue" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontFamily" Value="Consolas, Microsoft JhengHei UI" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Style>
+            <!--  畫面較窄時縮小數值，不截斷  -->
+            <Style x:Key="SummaryFit" TargetType="Viewbox">
+                <Setter Property="Height" Value="27" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="StretchDirection" Value="DownOnly" />
+            </Style>
+            <Style x:Key="TrimmedCell" TargetType="TextBlock">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Style>
+            <Style x:Key="LinkName" TargetType="TextBlock">
+                <Setter Property="Margin" Value="5,0,12,0" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="PLCLamp" BasedOn="{StaticResource LiveLampBase}" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{StaticResource LiveErrorBrush}" />
+                <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding PLCConnect}" Value="True">
+                        <Setter Property="Fill" Value="{StaticResource LiveOkBrush}" />
+                        <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!--  投產列表上方的按鈕，觸控操作所以較高  -->
+            <Style x:Key="ToolButton" BasedOn="{StaticResource LivePrimaryButton}" TargetType="Button">
+                <Setter Property="Margin" Value="0,0,6,6" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="MinHeight" Value="40" />
+            </Style>
+            <Style x:Key="ToolGhostButton" BasedOn="{StaticResource LiveGhostButton}" TargetType="Button">
+                <Setter Property="Margin" Value="0,0,6,6" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="ToolSeparator" TargetType="Rectangle">
+                <Setter Property="Width" Value="1" />
+                <Setter Property="Margin" Value="4,4,10,10" />
+                <Setter Property="Fill" Value="{StaticResource LiveUnknownBrush}" />
+            </Style>
 
-        <!--  卡片的狀態色帶，Tag 為圖示。圖示與文字讓狀態不只靠顏色辨識  -->
-        <Geometry x:Key="IconUnknown">M1,7 H17 V11 H1 Z</Geometry>
-        <Geometry x:Key="IconStopped">M1,1 H17 V17 H1 Z</Geometry>
-        <Geometry x:Key="IconRunning">M2,0 L18,9 L2,18 Z</Geometry>
-        <Style x:Key="StateBand" TargetType="ContentControl">
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Margin" Value="0,4,0,0" />
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="FontSize" Value="24" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
-            <Setter Property="Tag" Value="{StaticResource IconUnknown}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Border
-                            Padding="6,2"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="6">
-                            <Viewbox StretchDirection="DownOnly">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path
-                                        Width="18"
-                                        Height="18"
-                                        Margin="0,0,9,0"
-                                        VerticalAlignment="Center"
-                                        Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                        Fill="White" />
-                                    <ContentPresenter />
-                                </StackPanel>
-                            </Viewbox>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!--  卡片標題：設備名稱與發生中警報數  -->
-        <DataTemplate x:Key="CardHeader">
-            <DockPanel MinHeight="26">
-                <Border DockPanel.Dock="Right" ToolTip="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[ActiveAlarms], Source={StaticResource LanguagesControl}, Mode=OneWay}">
-                    <Border.Style>
-                        <Style BasedOn="{StaticResource LiveBadge}" TargetType="Border">
-                            <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasActiveAlarm}" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
-                                    <Setter Property="TextElement.Foreground" Value="White" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <StackPanel Orientation="Horizontal">
-                        <Path
-                            Width="12"
-                            Height="12"
-                            Margin="0,0,4,0"
-                            VerticalAlignment="Center"
-                            Data="M 6,0 L 12,11 L 0,11 Z"
-                            Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"
-                            Stretch="Uniform" />
-                        <TextBlock Text="{Binding ActiveAlarmText}" />
-                    </StackPanel>
-                </Border>
-                <TextBlock
-                    FontSize="20"
-                    FontWeight="Bold"
-                    TextTrimming="CharacterEllipsis">
-                    <TextBlock.Text>
-                        <MultiBinding Converter="{StaticResource MonitorTextConvert}">
-                            <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
-                            <Binding Path="PLCStation" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>
-            </DockPanel>
-        </DataTemplate>
-        <!--  PLC 連線標籤  -->
-        <DataTemplate x:Key="ConnectionBadge">
-            <Border
-                x:Name="Band"
-                Height="26"
-                Padding="8,2"
-                Background="#FFD073"
-                CornerRadius="6"
-                TextElement.Foreground="#573300">
-                <StackPanel Orientation="Horizontal">
-                    <Grid
-                        Width="18"
-                        Height="18"
-                        Margin="0,0,6,0"
-                        VerticalAlignment="Center">
-                        <Ellipse Stroke="{Binding (TextElement.Foreground), ElementName=Band}" StrokeThickness="1.8" />
-                        <Path
-                            x:Name="Symbol"
-                            Data="M9,4.8 V9.7 M9,13 V13.2"
-                            Stroke="{Binding (TextElement.Foreground), ElementName=Band}"
-                            StrokeEndLineCap="Round"
-                            StrokeLineJoin="Round"
-                            StrokeStartLineCap="Round"
-                            StrokeThickness="2" />
-                    </Grid>
-                    <TextBlock
-                        x:Name="Label"
-                        VerticalAlignment="Center"
-                        FontSize="15"
-                        FontWeight="Bold"
-                        Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOff], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-                </StackPanel>
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding PLCConnect}" Value="True">
-                    <Setter TargetName="Band" Property="Background" Value="{StaticResource LiveOkSoftBrush}" />
-                    <Setter TargetName="Band" Property="TextElement.Foreground" Value="#1B5E20" />
-                    <Setter TargetName="Symbol" Property="Data" Value="M5,9.3 L8,12.2 L13,6.2" />
-                    <Setter TargetName="Label" Property="Text" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[PLCOn], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
-        <!--  UV 燈管表格  -->
-        <Style x:Key="LampCell" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style x:Key="LampValue" BasedOn="{StaticResource LiveMono}" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="FontSize" Value="17" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <!--  Tag 為 PLC 是否連線，未連線時不顯示 ON／OFF  -->
-        <Style x:Key="PowerPill" BasedOn="{StaticResource LiveBadge}" TargetType="Border">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="MinWidth" Value="48" />
-            <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
-                        <Condition Binding="{Binding PowerOn}" Value="ON" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="{StaticResource LiveOkBrush}" />
-                    <Setter Property="TextElement.Foreground" Value="White" />
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="PowerText" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="Text" Value="—" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
-                    <Setter Property="Text" Value="{Binding PowerOn}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+            <!--  UV 燈管表格  -->
+            <Style x:Key="LampCell" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="LampValue" BasedOn="{StaticResource LiveMono}" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <!--  Tag 為 PLC 是否連線，未連線時不顯示 ON／OFF  -->
+            <Style x:Key="PowerPill" BasedOn="{StaticResource LiveBadge}" TargetType="Border">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="MinWidth" Value="48" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource LiveMutedBrush}" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
+                            <Condition Binding="{Binding PowerOn}" Value="ON" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="{StaticResource LiveOkBrush}" />
+                        <Setter Property="TextElement.Foreground" Value="White" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="PowerText" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Text" Value="—" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
+                        <Setter Property="Text" Value="{Binding PowerOn}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid Margin="8" Style="{StaticResource LivePage}">
@@ -239,7 +125,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="2*" MinHeight="127" />
             <!--  畫面夠高時產線總覽維持固定高度，其餘給投產列表；較矮時縮小溫度圖  -->
-            <RowDefinition Height="3*" MaxHeight="412" />
+            <RowDefinition Height="3.5*" MaxHeight="412" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <!--  今日事件依時間與類別兩欄的內容決定寬度。  -->
@@ -722,28 +608,28 @@
                     <DockPanel>
                         <ContentPresenter
                             Content="{Binding}"
-                            ContentTemplate="{StaticResource CardHeader}"
+                            ContentTemplate="{StaticResource LiveCardHeader}"
                             DockPanel.Dock="Top" />
                         <ContentControl DockPanel.Dock="Top">
                             <ContentControl.Style>
-                                <Style BasedOn="{StaticResource StateBand}" TargetType="ContentControl">
+                                <Style BasedOn="{StaticResource LiveStateBand}" TargetType="ContentControl">
                                     <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[LampState], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding LampStateKey}" Value="LampState0">
                                             <Setter Property="Background" Value="{StaticResource LiveOffBrush}" />
-                                            <Setter Property="Tag" Value="{StaticResource IconStopped}" />
+                                            <Setter Property="Tag" Value="{StaticResource LiveIconStopped}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding LampStateKey}" Value="LampState1">
                                             <Setter Property="Background" Value="#A64500" />
-                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
+                                            <Setter Property="Tag" Value="{StaticResource LiveIconRunning}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding LampStateKey}" Value="LampState2">
                                             <Setter Property="Background" Value="#08754E" />
-                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
+                                            <Setter Property="Tag" Value="{StaticResource LiveIconRunning}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding LampStateKey}" Value="LampState3">
                                             <Setter Property="Background" Value="#A64500" />
-                                            <Setter Property="Tag" Value="{StaticResource IconStopped}" />
+                                            <Setter Property="Tag" Value="{StaticResource LiveIconStopped}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -758,7 +644,7 @@
                             </TextBlock>
                         </ContentControl>
                         <DockPanel Margin="0,4,0,0" DockPanel.Dock="Top">
-                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ConnectionBadge}" />
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LiveConnectionBadge}" />
                             <StackPanel
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
@@ -944,60 +830,73 @@
                         </Border>
                     </DockPanel>
                 </Border>
-                <!--  烤箱  -->
-                <Border
+                <!--  隧道爐：整張圖卡可點選，開啟設備監控  -->
+                <Button
+                    x:Name="OvenCard"
                     Grid.Column="1"
                     Padding="10,8"
-                    DataContext="{Binding IndependentPLCList[1]}"
-                    Style="{StaticResource LiveCard}">
-                    <DockPanel>
+                    Command="{Binding ButtonSubSystem}"
+                    CommandParameter="{x:Static root:SubSystem.UnitMonitor}"
+                    Style="{StaticResource LiveCardButton}">
+                    <DockPanel DataContext="{Binding OvenMonitor}">
+                        <DockPanel.ToolTip>
+                            <TextBlock Style="{StaticResource LiveKeyText}" Tag="OvenCardTip" />
+                        </DockPanel.ToolTip>
                         <ContentPresenter
-                            Content="{Binding}"
-                            ContentTemplate="{StaticResource CardHeader}"
+                            Content="{Binding PLC}"
+                            ContentTemplate="{StaticResource LiveCardHeader}"
                             DockPanel.Dock="Top" />
-                        <ContentControl DockPanel.Dock="Top">
-                            <ContentControl.Style>
-                                <Style BasedOn="{StaticResource StateBand}" TargetType="ContentControl">
-                                    <Setter Property="ToolTip" Value="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[EquipmentStatus], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
-                                    <Setter Property="Background" Value="#A64500" />
-                                    <Setter Property="Tag" Value="{StaticResource IconStopped}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding StateKey}" Value="StateUnknown">
-                                            <Setter Property="Background" Value="{StaticResource LiveMutedBrush}" />
-                                            <Setter Property="Tag" Value="{StaticResource IconUnknown}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding StateKey}" Value="State_EXECUTING">
-                                            <Setter Property="Background" Value="#08754E" />
-                                            <Setter Property="Tag" Value="{StaticResource IconRunning}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding StateKey}" Value="State_ERROR">
-                                            <Setter Property="Background" Value="{StaticResource LiveErrorBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ContentControl.Style>
-                            <TextBlock>
-                                <TextBlock.Text>
-                                    <MultiBinding Converter="{StaticResource MonitorTextConvert}">
-                                        <Binding Path="Languages" Source="{StaticResource LanguagesControl}" />
-                                        <Binding Path="StateKey" />
-                                    </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
-                        </ContentControl>
                         <ContentPresenter
-                            Margin="0,4,0,0"
-                            HorizontalAlignment="Left"
-                            Content="{Binding}"
-                            ContentTemplate="{StaticResource ConnectionBadge}"
+                            Content="{Binding PLC}"
+                            ContentTemplate="{StaticResource LiveOvenState}"
                             DockPanel.Dock="Top" />
+                        <DockPanel Margin="0,4,0,0" DockPanel.Dock="Top">
+                            <ContentPresenter
+                                Content="{Binding Mode}"
+                                ContentTemplate="{StaticResource LiveModeBadge}"
+                                DockPanel.Dock="Right" />
+                            <ContentPresenter
+                                HorizontalAlignment="Left"
+                                Content="{Binding PLC}"
+                                ContentTemplate="{StaticResource LiveConnectionBadge}" />
+                        </DockPanel>
                         <Separator
                             Margin="0,4"
                             Background="{StaticResource LiveCardBorderBrush}"
                             DockPanel.Dock="Top" />
-                        <local:OvenTemperatureChart />
+                        <!--  重點數值  -->
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding KeyValues}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="2,0,6,4">
+                                        <StackPanel.ToolTip>
+                                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LivePointTip}" />
+                                        </StackPanel.ToolTip>
+                                        <TextBlock Style="{StaticResource LiveKeyLabel}" Tag="{Binding NameKey}" />
+                                        <Viewbox
+                                            Height="22"
+                                            HorizontalAlignment="Left"
+                                            StretchDirection="DownOnly">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock FontSize="17" Style="{StaticResource LivePointValue}" />
+                                                <TextBlock
+                                                    Margin="4,0,0,0"
+                                                    Style="{StaticResource LiveLabel}"
+                                                    Text="{Binding Unit}" />
+                                            </StackPanel>
+                                        </Viewbox>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <local:OvenTemperatureChart DataContext="{Binding PLC}" IsHitTestVisible="False" />
                     </DockPanel>
-                </Border>
+                </Button>
             </Grid>
         </GroupBox>
     </Grid>

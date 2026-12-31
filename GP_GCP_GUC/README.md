@@ -83,7 +83,8 @@ flowchart LR
 
 | 頁面 | 功能 | 按鈕所需權限 |
 |---|---|---|
-| 主頁 | 今日事件、SECS 通訊控制、產線摘要、投產列表、產線總覽(UV 燈設定與實際點燈狀態、烤箱 12 段溫度)、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
+| 主頁 | 今日事件、SECS 通訊控制、產線摘要、投產列表、產線總覽(UV 燈設定與實際點燈狀態、烤箱狀態、模式、件數、產能、用電與 12 段溫度;點選烤箱圖卡會開啟設備監控)、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
+| 設備監控 | 烤箱的格位圖、運轉狀態、12 段的溫度／偏差／電流／壓差／風門、生產／配方／電力／保養數值、警報(發生中排最上面)與其他訊號。只讀取,不寫入 PLC | 無限制;爐內格數只有系統管理員可以設定 |
 | 生產紀錄 / 警報歷史 / 溫度歷史 | 依時間查詢 | 無限制 |
 | 參數設定 | 各站的 SV、DV、事件、警報定義 | Manager 以上 |
 | P.P. Manager | 配方編輯 | Manager 以上 |
@@ -162,6 +163,7 @@ flowchart LR
 | 烤箱步進時間 | 寫入 D9690、讀取 D9190(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
 | UV 輸送速度(m/min) | D290(×10) | [GUCRecipePoint.cs](Enum/GUCRecipePoint.cs) |
 | 設備狀態(0 停止、1 運轉、2 閒置、3 故障)/ 批號管理啟用 | D9031 / M5010(待確認) | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
+| 烤箱設備監控(只顯示,不上報) | M9001–M9036、D9030–D9062、D9100、D9192–D9198;各段 D9250／D9300／D9350／D9400／D9450 起 | [OvenMonitorPoint.cs](Enum/GCP/OvenMonitorPoint.cs)、[GCPPLC.cs](ViewModel/GCPPLC.cs) |
 | PC 可控(`0` = 可控) | M130,待確認 | [ControlPoint.cs](Enum/GCP/ControlPoint.cs) |
 | 進板許可 / 配方下載完成脈波(2 秒) | M8700 / M8701,待確認 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
 | PC 心跳(每 2 秒切換) | M9111 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
@@ -188,6 +190,7 @@ flowchart LR
 | `C:\GP\Error` | 程式錯誤與警告(查問題先看這裡) |
 | `C:\GP\OPCommand`、`C:\GP\RemoteCommand` | 操作員按鈕、Host 遠端命令 |
 | `C:\GP\Events` | 主頁今日事件，每天一個檔案，不會自動刪除 |
+| `C:\GP\OvenCapacity.txt` | 爐內格數,在設備監控頁設定 |
 | `C:\GP\HostMessage\History.txt` | 已確認的 Host 訊息(最近 1000 筆) |
 | `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
 | `C:\GP\PP` | 被覆蓋、刪除或拒收的配方備份,資料夾不存在時自動建立 |

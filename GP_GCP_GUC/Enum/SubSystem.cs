@@ -16,6 +16,8 @@ namespace GP_GCP_GUC
         GEMConfig,
         PPManager,
         StaffManager,
-        TemperatureHistory
+        TemperatureHistory,
+        /// <summary> 設備監控（隧道爐）</summary>
+        UnitMonitor
     }
 }
