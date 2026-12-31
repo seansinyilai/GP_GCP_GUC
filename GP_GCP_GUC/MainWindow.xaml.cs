@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Serilog;
 
 namespace GP_GCP_GUC
 {
@@ -34,7 +33,6 @@ namespace GP_GCP_GUC
                 //var B = Description.Substring(3);
                 //var Tmp = Application.Current.FindResource("GCPGUCClass") as IGPServiceCallback;
                 //Tmp.SearchACT("1",new GPCore.MeasuringPoint() { Description = "3600"},"0");
-                Log.Logger = new LoggerConfiguration().WriteTo.File($@"C:\GP\Error\ErrorLog.txt", rollingInterval: RollingInterval.Day, shared: true, encoding: System.Text.Encoding.UTF8).MinimumLevel.Debug().CreateLogger();
                 Panel.SetZIndex(PopGrid, 1000);
             }
             catch (Exception ex)

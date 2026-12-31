@@ -5,8 +5,8 @@
     <LangVersion>latest</LangVersion>
     <OutputType>WinExe</OutputType>
     <Platforms>AnyCPU;x86;x64</Platforms>
-    <AssemblyVersion>25.10.29.0</AssemblyVersion>
-    <FileVersion>25.10.29.0</FileVersion>
+    <AssemblyVersion>26.12.31.0</AssemblyVersion>
+    <FileVersion>26.12.31.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Resource\GPL.png" />
@@ -19,15 +19,16 @@
     <PackageReference Include="OxyPlot.Wpf" Version="2.2.1" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="System.Configuration.Install" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Resource\GPL.png" />
     <Resource Include="Resource\Project1.ico" />
   </ItemGroup>
   <ItemGroup>
     <!-- 啟動時用來補上現場缺少的 KCC 定義，見 Class\KccDefinitions.cs -->
     <EmbeddedResource Include="Document\ITRIinit\EqpInitData\Eqp*.csv" LogicalName="EqpInitData.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 啟動時補齊 C:\ITRIinit 與匯入 GEM 資料的來源，見 InstallClass -->
+    <None Update="Document\ITRIinit\**\*;Document\GCP.bson;Document\GUCF.bson;Document\Main.bson" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Document\ITRIinit\ProcessJob\" />

@@ -57,10 +57,26 @@ flowchart LR
 
 安裝專案在上一層的 `GP_GCP_GUCInstall`,在 Visual Studio 建置後產生 `.msi`。它會:
 
-1. 安裝主程式,並把 `Document` 內的 SECS/GEM 設定放到 `C:\ITRIinit`。
-2. 詢問「是否覆蓋 ITRI 文件」。選 Yes 時,由 [ITRISet.cs](InstallClass/ITRISet.cs) 把 `GCP.bson`、`GUCF.bson` 匯入 MongoDB `GPSECS.MutiEqpBase`。
+1. 安裝主程式,並把 `Document` 內的 SECS/GEM 設定與 `ITRIInstallSetting.ini` 放到 `C:\ITRIinit`。
+2. 替安裝時登入的 Windows 帳號,把主程式設為「以系統管理員身分執行」。
 
-> 覆蓋前請先備份現場的 `C:\ITRIinit` 與 MongoDB,現場調整過的設定可能只存在該機台上。
+安裝檔不會動資料庫,GEM 資料改由程式啟動時匯入([App.xaml.cs](App.xaml.cs)):
+
+1. 補上 `C:\ITRIinit` 缺少的資料夾與檔案,已有的不變。
+2. `C:\ITRIinit\ITRIInstallSetting.ini` 的 `[IfToInstall] YesOrNo` 為 `1` 時,開啟 [ITRISelection.xaml](View/ITRISelection.xaml) 詢問是否匯入。需要系統管理員權限,不是的話會跳出 UAC 重新啟動。
+
+| 選擇 | 結果 |
+|---|---|
+| 是 | 以程式目錄的 `Document\GCP.bson`、`GUCF.bson` 取代 MongoDB `GPSECS.MutiEqpBase` 的 GCP、GUCF 兩站,原資料備份在 `MutiEqpBase_backup`(只留一份);並覆蓋 `C:\ITRIinit\EqpInitData` 的 8 個定義檔,內容不同的舊檔備份成 `.bak-日期時間`。其他站別與 `DefineProcessProgram.txt` 不變。沒有 `Main` 站時,以 `Document\Main.bson` 補上空白的一站 |
+| 否,或直接關閉視窗 | 保留現有資料 |
+
+完成後 `YesOrNo` 會改為 `0`,之後不再詢問;匯入失敗後關閉視窗則維持 `1`,下次啟動再問。要重新匯入時,把它改回 `1` 再開程式。升級安裝不一定會改回 `1`,請自行確認。
+
+`MutiEqpBase` 被清空或刪除時,匯入視為全新資料庫,不會自動還原 `MutiEqpBase_backup`;需要時請手動還原。
+
+> `GPSECS.MutiEqpBase` 由同一台電腦上的各專案共用,「參數設定」頁會列出所有專案的站別。
+
+> 選「是」會取代現場調整過的站別定義。匯入前仍請先備份現場的 `C:\ITRIinit` 與 MongoDB。
 
 ## 操作畫面
 
@@ -168,6 +184,7 @@ flowchart LR
 | `C:\GP\PLCSighn` | 板架條碼讀取紀錄 |
 | `C:\GP\PP` | 被覆蓋、刪除或拒收的配方備份,資料夾不存在時自動建立 |
 | `C:\ITRIinit` | SECS/GEM 設定;配方檔在 `ProcessJob\*.pjb` |
+| `C:\ITRIinit\ITRIInstallSetting.ini` | 啟動時是否詢問匯入 GEM 資料(見「安裝與部署」) |
 | `C:\ITRIinit\Log` | SECS 拒收訊息、配方與 EC 的原因(保留 30 天) |
 | 程式目錄 `HSMS_Log` | HSMS 收發內容(保留 30 天) |
 
@@ -183,5 +200,5 @@ Enum/                PLC 點位、站別、溫控與 UV 清單
 ViewModel/           各頁邏輯;GCPPLC.cs(烤箱)、GUCJPLC.cs(UV 機)
 View/ MyUserControl/ WPF 畫面與彈出視窗
 Document/            SECS/GEM 初始設定與 MongoDB 匯入檔
-InstallClass/        安裝時執行的自訂動作
+InstallClass/        啟動時準備 C:\ITRIinit 與匯入 GEM 資料
 ```
