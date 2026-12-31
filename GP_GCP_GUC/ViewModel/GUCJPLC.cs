@@ -772,7 +772,7 @@ namespace GP_GCP_GUC
                 }
                 catch (Exception ex)
                 {
-                    ex.ToString();
+                    Log.Error($"{ex.Message} {Point.Point} {Point.Description}");
                 }
             });
         }

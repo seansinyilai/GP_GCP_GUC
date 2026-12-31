@@ -163,7 +163,7 @@ flowchart LR
 | 烤箱步進時間 | 寫入 D9690、讀取 D9190(×10) | [RecipePoint.cs](Enum/GCP/RecipePoint.cs) |
 | UV 輸送速度(m/min) | D290(×10) | [GUCRecipePoint.cs](Enum/GUCRecipePoint.cs) |
 | 設備狀態(0 停止、1 運轉、2 閒置、3 故障)/ 批號管理啟用 | D9031 / M5010(待確認) | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
-| 烤箱設備監控(只顯示,不上報) | M9001–M9036、D9030–D9062、D9100、D9192–D9198;各段 D9250／D9300／D9350／D9400／D9450 起 | [OvenMonitorPoint.cs](Enum/GCP/OvenMonitorPoint.cs)、[GCPPLC.cs](ViewModel/GCPPLC.cs) |
+| 烤箱設備監控 | M9001–M9036(已註解,機台上讀不到)、D9030–D9062、D9100、D9192–D9198;各段 D9250／D9300／D9350／D9400／D9450 起 | [StatusPoint.cs](Enum/GCP/StatusPoint.cs) |
 | PC 可控(`0` = 可控) | M130,待確認 | [ControlPoint.cs](Enum/GCP/ControlPoint.cs) |
 | 進板許可 / 配方下載完成脈波(2 秒) | M8700 / M8701,待確認 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |
 | PC 心跳(每 2 秒切換) | M9111 | [GP_GCP_GUCClass.cs](GP_GCP_GUCClass.cs) |

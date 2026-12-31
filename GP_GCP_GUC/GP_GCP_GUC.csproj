@@ -5,8 +5,8 @@
     <LangVersion>latest</LangVersion>
     <OutputType>WinExe</OutputType>
     <Platforms>AnyCPU;x86;x64</Platforms>
-    <AssemblyVersion>26.12.31.0</AssemblyVersion>
-    <FileVersion>26.12.31.0</FileVersion>
+    <AssemblyVersion>26.12.31.2</AssemblyVersion>
+    <FileVersion>26.12.31.2</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Resource\GPL.png" />

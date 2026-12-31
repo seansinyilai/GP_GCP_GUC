@@ -189,38 +189,6 @@ namespace GP_GCP_GUC
             InitControlSetting();
             InitRecipeSetting();
             InitialTemperatureController();
-            InitMonitorPoint();
-        }
-        /// <summary> 各段的監視點位名稱與第 1 段的位址，後面各段連號</summary>
-        private static readonly Dictionary<string, int> ZoneMonitorPoints = new Dictionary<string, int>()
-        {
-            { "Oven_Exhaust", 9250 },
-            { "Oven_HeaterCurrent", 9300 },
-            { "Oven_BlowerCurrent", 9350 },
-            { "Oven_Hepa", 9400 },
-            { "Oven_Damper", 9450 },
-        };
-        /// <summary> 初始化設備監視的點位。只供畫面顯示，不上報 SV</summary>
-        private void InitMonitorPoint()
-        {
-            void add(Device device, string point, string description)
-            {
-                GPPLCInfoList.Add(new GPPLCValueInfo()
-                {
-                    Device = device,
-                    Point = point,
-                    Description = description,
-                    Val = "-1",
-                });
-            }
-            foreach (OvenMonitorPoint point in Enum.GetValues(typeof(OvenMonitorPoint)))
-            {
-                PointInfoAttribute info = typeof(OvenMonitorPoint).GetField(point.ToString()).GetCustomAttribute<PointInfoAttribute>();
-                add(info.Device, point.ToString(), info.Description);
-            }
-            foreach (var zone in ZoneMonitorPoints)
-                for (int i = 0; i < TempControllers.Count; i++)
-                    add(Device.D, $"D{zone.Value + i}", $"{zone.Key}{i + 1}");
         }
         /// <summary> 初始化生產參數</summary>
         private void InitialPoint()
@@ -706,7 +674,7 @@ namespace GP_GCP_GUC
                 }
                 catch (Exception ex)
                 {
-                    ex.ToString();
+                    Log.Error($"{ex.Message} {Point.Point} {Point.Description}");
                 }
             });
         }

@@ -60,7 +60,7 @@ namespace GP_GCP_GUC
             LivePoint step = bit("Oven_Step");
             LivePoint stepTime = word("GCP_StepTime", "s", 1, "0.0");//點位已換算
             stepTime.NameKey = "OvenStepTime";
-            LivePoint bakeTime = word("Oven_BakeTime", "min", 0.1, "0.0");
+            LivePoint bakeTime = word("Oven_BakeTime", "min", 1, "0.0");
             LivePoint current = word("Oven_CurrentL1", "A", 0.001, "0.0");
             LivePoint energy = word("Oven_Energy", "kWh", 0.1, "0.0");
 
@@ -82,9 +82,9 @@ namespace GP_GCP_GUC
                 new LivePointGroup("OvenGroupProduction", inside, today, total,
                     word("Oven_RackTotal"), word("Oven_RackLoading"), word("Oven_RackUnloading")),
                 new LivePointGroup("OvenGroupRecipe", word("Oven_RecipeNo"), stepTime, bakeTime,
-                    word("Oven_BoardLength", "mm", 0.1, "0.0"), word("Oven_BoardWidth", "mm", 0.1, "0.0"), word("Oven_BoardThickness", "mm", 0.1, "0.0")),
+                    word("Oven_BoardLength", "mm", 1, "0.0"), word("Oven_BoardWidth", "mm", 1, "0.0"), word("Oven_BoardThickness", "mm", 1, "0.0")),
                 new LivePointGroup("OvenGroupPower", heater, current, word("Oven_CurrentL2", "A", 0.001, "0.0"),
-                    word("Oven_Voltage", "V", 0.1, "0.0"), word("Oven_Frequency", "Hz", 0.1, "0.0"), word("Oven_PowerFactor", "", 0.001, "0.000"), energy),
+                    word("Oven_Voltage", "V", 0.1, "0.0"), word("Oven_Frequency", "Hz", 1, "0.0"), word("Oven_PowerFactor", "", 1, "0.000"), energy),
                 new LivePointGroup("OvenGroupMaintain", word("Oven_MonthDays", "day"), word("Oven_SeasonDays", "day"), word("Oven_YearDays", "day")),
             };
             Zones = Enumerable.Range(1, plc.TempControllers.Count).Select(o => new OvenZoneMonitor(plc, o)).ToArray();
@@ -250,10 +250,10 @@ namespace GP_GCP_GUC
                 new LivePoint(plc, $"{plc.PLCStation}_TempController{number}_{kind}") { Unit = "°C", Format = "0.0" };//點位已換算
             SV = temperature(TempControllerStatusValue.SV);
             PV = temperature(TempControllerStatusValue.PV);
-            HeaterCurrent = new LivePoint(plc, $"Oven_HeaterCurrent{number}") { Unit = "A", Scale = 0.1, Format = "0.0" };
-            BlowerCurrent = new LivePoint(plc, $"Oven_BlowerCurrent{number}") { Unit = "A", Scale = 0.1, Format = "0.0" };
-            Exhaust = new LivePoint(plc, $"Oven_Exhaust{number}") { Unit = "m/s", Scale = 0.01, Format = "0.00" };
-            Hepa = new LivePoint(plc, $"Oven_Hepa{number}") { Unit = "Pa", Scale = 0.1, Format = "0.0" };
+            HeaterCurrent = new LivePoint(plc, $"Oven_HeaterCurrent{number}") { Unit = "A", Format = "0.0" };
+            BlowerCurrent = new LivePoint(plc, $"Oven_BlowerCurrent{number}") { Unit = "A", Format = "0.0" };
+            Exhaust = new LivePoint(plc, $"Oven_Exhaust{number}") { Unit = "m/s", Format = "0.00" };
+            Hepa = new LivePoint(plc, $"Oven_Hepa{number}") { Unit = "Pa", Format = "0.0" };
             Damper = new LivePoint(plc, $"Oven_Damper{number}") { Unit = "%" };
             foreach (LivePoint point in new[] { SV, PV })
                 point.PropertyChanged += (s, e) =>
