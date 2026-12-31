@@ -140,7 +140,7 @@ namespace GP_GCP_GUC
             Double ColorStep = 1.0 / 12;//隨便除，隨便設定
             int i = 0;
 
-            foreach (String Description in DistinctLine)
+            foreach (string Description in DistinctLine)
             {
                 if (LineInfoList.Find(o => o.LineDescription.Equals(Description)) is LineInfo L)
                 {
@@ -201,7 +201,7 @@ namespace GP_GCP_GUC
                     Double ColorStep = 1.0 / DistinctLine.Count();//隨便除，隨便設定
                     int i = 0;
 
-                    foreach (String Description in DistinctLine)
+                    foreach (string Description in DistinctLine)
                     {
                         if (LineInfoList.Find(o => o.LineDescription.Equals(Description)) is LineInfo L)
                         {
@@ -271,9 +271,9 @@ namespace GP_GCP_GUC
 
         //}
         /// <summary> Enum轉換器</summary>
-        String GetEnumDescription(object value)
+        string GetEnumDescription(object value)
         {
-            return String.Empty;
+            return string.Empty;
             //MachineParameter M = ParameterSet<MachineParameter>.GetParameter("GBO", "GBO", "SYS", value.ToString());
             //return M.MachineNumber;
             ////FieldInfo fi = value.GetType().GetField(value.ToString());
@@ -296,9 +296,9 @@ namespace GP_GCP_GUC
     public class LineInfo
     {
         public ObservableQueue<DataPointInfo> ItemSourceQueue { get; private set; }
-        public String LineDescription { get; private set; }
+        public string LineDescription { get; private set; }
         public LineSeries LineSeries { get; private set; }
-        public LineInfo(String lineDescription, LineSeries lineSeries)
+        public LineInfo(string lineDescription, LineSeries lineSeries)
         {
             ItemSourceQueue = new ObservableQueue<DataPointInfo>();
             BindingOperations.EnableCollectionSynchronization(ItemSourceQueue, new Object());
@@ -317,9 +317,9 @@ namespace GP_GCP_GUC
         /// <summary>
         /// 紀錄資料
         /// </summary>
-        public String DData { get; }
+        public string DData { get; }
         /// <summary> Point資料初建構</summary>
-        public DataPointInfo(DateTime dTime, String dData)
+        public DataPointInfo(DateTime dTime, string dData)
         {
             DTime = dTime;
             DData = dData;

@@ -23,14 +23,14 @@ namespace GP_GCP_GUC
     public class TerminalMessageArgs : EventArgs
     {
         /// <summary> TerminalMessageArgs</summary>
-        public TerminalMessageArgs(String message)
+        public TerminalMessageArgs(string message)
         {
             _Message = message;
         }
         /// <summary> _Message</summary>
-        private readonly String _Message;
+        private readonly string _Message;
         /// <summary> Message</summary>
-        public String Message
+        public string Message
         {
             get { return _Message; }
         }
@@ -55,14 +55,14 @@ namespace GP_GCP_GUC
     public class DeletePPCommandArgs : EventArgs
     {
         /// <summary> DeletePPCommandArgs</summary>
-        public DeletePPCommandArgs(String P)
+        public DeletePPCommandArgs(string P)
         {
             _ProcessProgram = P;
         }
         /// <summary> 刪除的PP Name</summary>
-        private readonly String _ProcessProgram;
+        private readonly string _ProcessProgram;
         /// <summary> 刪除的PP Name</summary>
-        public String ProcessProgram
+        public string ProcessProgram
         {
             get { return _ProcessProgram; }
         }
@@ -90,22 +90,22 @@ namespace GP_GCP_GUC
     public class ECChangeArgs : EventArgs
     {
         /// <summary> ECChange</summary>
-        public ECChangeArgs(String eCID, String value)
+        public ECChangeArgs(string eCID, string value)
         {
             _ECID = eCID;
             _Value = value;
         }
         /// <summary> ECID</summary>
-        private readonly String _ECID;
+        private readonly string _ECID;
         /// <summary> ECID</summary>
-        public String ECID
+        public string ECID
         {
             get { return _ECID; }
         }
         /// <summary> Value</summary>
-        private readonly String _Value;
+        private readonly string _Value;
         /// <summary> Value</summary>
-        public String Value
+        public string Value
         {
             get { return _Value; }
         }
@@ -132,9 +132,9 @@ namespace GP_GCP_GUC
             get { return _PortID; }
         }
         /// <summary> CarrierID</summary>
-        private readonly String _CarrierID;
+        private readonly string _CarrierID;
         /// <summary> CarrierID</summary>
-        public String CarrierID
+        public string CarrierID
         {
             get { return _CarrierID; }
         }
@@ -277,7 +277,7 @@ namespace GP_GCP_GUC
         /// <summary>
         /// 前一個Download的PP
         /// </summary>
-        private String LastDownloadPPID;
+        private string LastDownloadPPID;
         #endregion "GUCJSECS 目前除了基底外使用的變數 再想辦法拿掉"
         #region "SECS條件初始化區"
         /// <summary> 使用在Coater的GEM</summary>

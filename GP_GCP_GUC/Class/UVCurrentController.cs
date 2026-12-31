@@ -14,13 +14,13 @@ namespace GP_GCP_GUC
     {
         private GPPLCValueInfo _PV;
         /// <summary> 取得目前溫度值</summary>
-        public String PV
+        public string PV
         {
             get { return _PV.DemoVal; }
         }
 
         /// <summary> 溫度控制器</summary>
-        public UVCurrentController(GPPLCGate link, PLCStation pLCStation, String Name, List<GPPLCValueInfo> GPPLCInfoList, EqpBase eqpBase) : base(link, pLCStation, Name, eqpBase)
+        public UVCurrentController(GPPLCGate link, PLCStation pLCStation, string Name, List<GPPLCValueInfo> GPPLCInfoList, EqpBase eqpBase) : base(link, pLCStation, Name, eqpBase)
         {
             IEnumerable<GPPLCValueInfo> Tmp = GPPLCInfoList.Where(o => o.Description.StartsWith(ControllerName));
             _PV = Tmp.First(o => o.Description.Contains($"{UVCurrentControllerStatusValue.PV}"));

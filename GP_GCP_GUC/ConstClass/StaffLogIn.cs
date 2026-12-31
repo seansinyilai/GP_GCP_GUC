@@ -16,9 +16,9 @@ namespace GP_GCP_GUC
     /// <summary> 登入事件</summary>
     public class StaffLogIn : INotifyPropertyChanged
     {
-        public async Task<Tuple<Boolean, String, SysPriority>> Show(string msg, Boolean support_cancel)
+        public async Task<Tuple<Boolean, string, SysPriority>> Show(string msg, Boolean support_cancel)
         {
-            Password = String.Empty;
+            Password = string.Empty;
             StaffPriority = SysPriority.Passenger;
             if (support_cancel == false)
             {
@@ -38,18 +38,18 @@ namespace GP_GCP_GUC
 
             IsShown = Visibility.Collapsed;
 
-            return new Tuple<Boolean, String, SysPriority>(Result, StaffId, StaffPriority);
+            return new Tuple<Boolean, string, SysPriority>(Result, StaffId, StaffPriority);
         }
 
         private readonly AutoResetEvent Lock;
         private Visibility _IsShown = Visibility.Collapsed;
         //private string _Message;
         /// <summary> 登入人員</summary>
-        private String _StaffId;
+        private string _StaffId;
         /// <summary> 登入權限</summary>
         private SysPriority _StaffPriority;
         /// <summary> 登入密碼</summary>
-        private String _Password;
+        private string _Password;
         private bool _Result;
         private Visibility _SupportCancel;
         public RelayCommand OkayCommand { get; }
@@ -125,8 +125,8 @@ namespace GP_GCP_GUC
             Lock = new AutoResetEvent(false);
             //建立提示共用物件
             CheckPopUp = Application.Current.FindResource("CheckPopUp") as CheckPopUp;
-            StaffId = String.Empty;
-            Password = String.Empty;
+            StaffId = string.Empty;
+            Password = string.Empty;
             OkayCommand = new RelayCommand(e =>
             {
                 PasswordBox passwordBox = e as PasswordBox;

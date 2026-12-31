@@ -116,9 +116,9 @@ namespace GP_GCP_GUC
         ///// <summary> 紀錄Alarm資料 </summary>
         ///// <param name="Alid">Alarm ID</param>
         ///// <param name="Status"> Alarm狀態</param>
-        //public static void AlarmRecord_2(String Alid, Boolean Status, int machineStatus)
+        //public static void AlarmRecord_2(string Alid, Boolean Status, int machineStatus)
         //{
-        //    var T = new AlarmRecord(Alid, Status, String.Empty, machineStatus);
+        //    var T = new AlarmRecord(Alid, Status, string.Empty, machineStatus);
         //    DBConnect.InsertData("GCP_GUC", "AlarmRecord", T);
         //    if (int.TryParse(Alid.Substring(0, 1), out int Tmp))
         //        OutputAlarmDataToCsv((PLCStation)(Tmp - 3), T);
@@ -163,7 +163,7 @@ namespace GP_GCP_GUC
 
         }
         /// <summary> 輸出溫度資料至Csv </summary>
-        public static void OutputTemperatureDataToCsv(PLCStation pLCStation, TemperatureRecord T, String FileName = "")
+        public static void OutputTemperatureDataToCsv(PLCStation pLCStation, TemperatureRecord T, string FileName = "")
         {
 
             TemperatureWriteTask.StartNew(() =>
@@ -172,7 +172,7 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"C:\Layout\TemperatureRecord\{pLCStation}";
+                    string strFilePath = $@"C:\Layout\TemperatureRecord\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
@@ -218,7 +218,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> 輸出機器資料至Csv </summary>
-        public static void OutputMachineDataToCsv(PLCStation pLCStation, MachineRecord T, String FileName = "")
+        public static void OutputMachineDataToCsv(PLCStation pLCStation, MachineRecord T, string FileName = "")
         {
             MachineWriteTask.StartNew(() =>
             {
@@ -226,7 +226,7 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"C:\Layout\MachineRecord\{pLCStation}";
+                    string strFilePath = $@"C:\Layout\MachineRecord\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
@@ -273,7 +273,7 @@ namespace GP_GCP_GUC
             });
         }
         /// <summary> 輸出Alarm資料至Csv </summary>
-        public static void OutputAlarmDataToCsv(PLCStation pLCStation, AlarmRecord Alarm, String FileName = "")
+        public static void OutputAlarmDataToCsv(PLCStation pLCStation, AlarmRecord Alarm, string FileName = "")
         {
             AlarmWriteTask.StartNew(() =>
             {
@@ -281,7 +281,7 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"C:\Layout\Alarm\{pLCStation}";
+                    string strFilePath = $@"C:\Layout\Alarm\{pLCStation}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
@@ -331,7 +331,7 @@ namespace GP_GCP_GUC
         /// <param name="PLCType"></param>
         /// <param name="OPInputData"></param>
         /// <param name="FileName"></param>
-        public static void OutputOPInputDataToCsv(PLCTypeEnum PLCType, OPInputData OPInputData, String FileName = "")
+        public static void OutputOPInputDataToCsv(PLCTypeEnum PLCType, OPInputData OPInputData, string FileName = "")
         {
             AlarmWriteTask.StartNew(() =>
             {
@@ -339,7 +339,7 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"C:\Layout\OPInputData\{PLCType}";
+                    string strFilePath = $@"C:\Layout\OPInputData\{PLCType}";
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
@@ -384,7 +384,7 @@ namespace GP_GCP_GUC
                 }
             });
         }
-        public static void ProductDataToCsv(/*PLCTypeEnum PLCType, */Substrate productRecord, String FileName = "")
+        public static void ProductDataToCsv(/*PLCTypeEnum PLCType, */Substrate productRecord, string FileName = "")
         {
             AlarmWriteTask.StartNew(() =>
             {
@@ -392,7 +392,7 @@ namespace GP_GCP_GUC
                 {
                     if (FileName == "")
                         FileName = DateTime.Now.ToString("yyyyMMdd");
-                    String strFilePath = $@"C:\Layout\ProductData";/*\{PLCType.ToString()}*/
+                    string strFilePath = $@"C:\Layout\ProductData";/*\{PLCType.ToString()}*/
                     if (!Directory.Exists(strFilePath))
                     {
                         Directory.CreateDirectory(strFilePath);
@@ -440,7 +440,7 @@ namespace GP_GCP_GUC
         //{
         //    //await Task.Factory.StartNew(() =>
         //    //{
-        //    String strFilePath = @"C:\LayoutExcel\TemperatureData\" + DateTime.Now.ToString("ddMMyyyy") + @".xlsx";
+        //    string strFilePath = @"C:\LayoutExcel\TemperatureData\" + DateTime.Now.ToString("ddMMyyyy") + @".xlsx";
         //    //檔案已存在 
         //    try
         //    {

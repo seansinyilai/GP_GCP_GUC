@@ -34,7 +34,7 @@ namespace GP_GCP_GUC
         {
             if (!System.DateTime.TryParse(value.ToString(), out DateTime DateTime))
             {
-                return String.Empty;
+                return string.Empty;
             }
             return DateTime.ToString("yyyy/MM/dd HH:mm:ss");
             //return DateTime.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss");

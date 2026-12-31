@@ -14,13 +14,13 @@ namespace GP_GCP_GUC
     public class StaffInfo : MongodbDataBaseClass, INotifyPropertyChanged
     {
         /// <summary> 人員Id </summary>
-        private String _Op_Id;
+        private string _Op_Id;
         /// <summary> 人員權限 </summary>
         private SysPriority _Priority;
         /// <summary> 人員密碼 </summary>
-        private String _PassWord;
+        private string _PassWord;
         /// <summary> 人員Id </summary>
-        public String Op_Id
+        public string Op_Id
         {
             get { return _Op_Id; }
             set
@@ -40,7 +40,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 人員密碼 </summary>
-        public String PassWord
+        public string PassWord
         {
             get { return _PassWord; }
             set

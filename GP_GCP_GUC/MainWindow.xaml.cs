@@ -29,7 +29,7 @@ namespace GP_GCP_GUC
                 Result.Append<short>(-1);
                 //MongoDB設定
                 //DBSets.OriginalSets();
-                //String Description = PLCDescripCollectionGCFModle.GetPLCDescriptionDesc("3600");
+                //string Description = PLCDescripCollectionGCFModle.GetPLCDescriptionDesc("3600");
                 //var A = Description.Substring(0, 3);
                 //var B = Description.Substring(3);
                 //var Tmp = Application.Current.FindResource("GCPGUCClass") as IGPServiceCallback;

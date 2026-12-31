@@ -16,7 +16,7 @@ namespace GP_GCP_GUC
         private readonly GPPLCValueInfo _EnergeSV;
         private readonly GPPLCValueInfo _EnergePV;
         /// <summary> 取得目前是否開燈</summary>
-        public String PowerOn
+        public string PowerOn
         {
             get
             {
@@ -36,13 +36,13 @@ namespace GP_GCP_GUC
             get { return _EnergeSV.DemoVal; }
         }
         /// <summary> 取得目前溫度值</summary>
-        public String EnergePV
+        public string EnergePV
         {
             get { return _EnergePV.DemoVal; }
         }
 
         /// <summary> 溫度控制器</summary>
-        public UVController(GPPLCGate link, PLCStation pLCStation, String Name, List<GPPLCValueInfo> GPPLCInfoList, EqpBase eqpBase) : base(link, pLCStation, Name, eqpBase)
+        public UVController(GPPLCGate link, PLCStation pLCStation, string Name, List<GPPLCValueInfo> GPPLCInfoList, EqpBase eqpBase) : base(link, pLCStation, Name, eqpBase)
         {
             IEnumerable<GPPLCValueInfo> Tmp = GPPLCInfoList.Where(o => o.Description.StartsWith(ControllerName));
             _PowerOn = Tmp.First(o => o.Description.Contains($"{UVControllerStatusValue.PowerOn}"));

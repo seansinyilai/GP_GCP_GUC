@@ -21,15 +21,15 @@ namespace GP_GCP_GUC
         /// <summary> 紀錄站別 </summary>
         public PLCStation PLCStation { get; set; }
         /// <summary> 工單批號</summary>
-        private String _JobId;
+        private string _JobId;
         /// <summary> 料號</summary>
-        private String _PartId;
+        private string _PartId;
         /// <summary> 批號</summary>
-        private String _LotId;
+        private string _LotId;
         /// <summary> 板號</summary>
-        private String _SubstrateId;
+        private string _SubstrateId;
         /// <summary> 工單批號</summary>
-        public String JobId
+        public string JobId
         {
             get { return this._JobId; }
             set
@@ -39,7 +39,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 料號</summary>
-        public String PartId
+        public string PartId
         {
             get { return this._PartId; }
             set
@@ -49,7 +49,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 批號</summary>
-        public String LotId
+        public string LotId
         {
             get { return this._LotId; }
             set
@@ -59,7 +59,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 板號</summary>
-        public String SubstrateId
+        public string SubstrateId
         {
             get { return this._SubstrateId; }
             set

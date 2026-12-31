@@ -32,9 +32,9 @@ namespace GP_GCP_GUC
             get { return _PLCStation; }
         }
         /// <summary> 還要幫他取名...</summary>
-        private String _ControllerName;
+        private string _ControllerName;
         /// <summary> 還要幫他取名...</summary>
-        public String ControllerName
+        public string ControllerName
         {
             get { 
                 return _ControllerName;

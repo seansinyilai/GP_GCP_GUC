@@ -25,13 +25,13 @@ namespace GP_GCP_GUC
         /// <summary> 批結束生產時間</summary>
         public DateTime EndTimeSpan { get; set; }
         /// <summary> 料號</summary>
-        private String _PartID;
+        private string _PartID;
         /// <summary> 批號</summary>
-        private String _LotID;
+        private string _LotID;
         /// <summary> 數量</summary>
         public int _Amount;
         /// <summary> 料號</summary>
-        public String PartID
+        public string PartID
         {
             get { return this._PartID; }
             //set
@@ -41,7 +41,7 @@ namespace GP_GCP_GUC
             //}
         }
         /// <summary> 批號</summary>
-        public String LotID
+        public string LotID
         {
             get { return this._LotID; }
             private set { this._LotID = value; }//唯讀屬性不會存進資料庫

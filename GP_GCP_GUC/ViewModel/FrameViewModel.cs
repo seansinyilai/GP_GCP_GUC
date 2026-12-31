@@ -14,9 +14,9 @@ namespace GP_GCP_GUC
         /// <summary> 紀錄站別 </summary>
         public PLCStation PLCStation { get; set; }
 
-        private String _FrameID;
+        private string _FrameID;
         /// <summary> Frame的ID</summary>
-        public String FrameID
+        public string FrameID
         {
             get
             {
@@ -42,7 +42,7 @@ namespace GP_GCP_GUC
         /// <summary> 紀錄Frame</summary>
         public FrameViewModel(PLCStation p) {
             PLCStation = p;
-            FrameID = String.Empty;
+            FrameID = string.Empty;
             ProductRecord = null;
         }
         /// <summary> 放置Substrate資料</summary>

@@ -11,15 +11,15 @@ namespace GP_GCP_GUC
     public class PointInfoAttribute : Attribute
     {
         public Device Device { get; set; }
-        public String Description { get; set; }
+        public string Description { get; set; }
         public Operator Operator { get; set; }
-        public String OperatorA { get; set; }
-        public String OperatorB { get; set; }
-        public String InOut { get; set; }
+        public string OperatorA { get; set; }
+        public string OperatorB { get; set; }
+        public string InOut { get; set; }
 
-        public String LoggedActionPoint { get; set; }
+        public string LoggedActionPoint { get; set; }
 
-        public PointInfoAttribute(Device device, String description)
+        public PointInfoAttribute(Device device, string description)
         {
             Device = device;
             Description = description;

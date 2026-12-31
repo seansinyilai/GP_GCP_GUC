@@ -149,8 +149,8 @@ namespace GP_GCP_GUC
                 }
                 if (parameter.Equals("1"))
                 {
-                    String A = PLCDescripCollectionGCFModle.GetPLCDescriptionDesc(values[1].ToString(), (Languages)values[0]);
-                    if (A == null || A.Equals(String.Empty) || A.Equals(""))
+                    string A = PLCDescripCollectionGCFModle.GetPLCDescriptionDesc(values[1].ToString(), (Languages)values[0]);
+                    if (A == null || A.Equals(string.Empty) || A.Equals(""))
                         return values[1];
                     return PLCDescripCollectionGCFModle.GetPLCDescriptionDesc(values[1].ToString(), (Languages)values[0]);
                 }

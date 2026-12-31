@@ -26,7 +26,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 標籤語言集合Normal</summary>
-        public Dictionary<String, String> MonitorTextDictionaryWithLanguage
+        public Dictionary<string, string> MonitorTextDictionaryWithLanguage
         {
             get
             {
@@ -555,7 +555,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> 取得畫面描述的解釋說明</summary>
-        public static String GetPLCDescriptionDesc(String Description, Languages Country)
+        public static string GetPLCDescriptionDesc(string Description, Languages Country)
         {
             if (Country == Languages.ZH_TW)
                 return NameValueCollection[Description];
@@ -1350,12 +1350,12 @@ namespace GP_GCP_GUC
             #endregion "列印狀態代碼設定區段"
         };
         /// <summary> 取得PLCDescrip的解釋</summary>
-        public static String GetPLCDescriptionDesc(String Description)
+        public static string GetPLCDescriptionDesc(string Description)
         {
             return NameValueCollectionCN[Description];
         }
         /// <summary> 取得PLCDescrip的解釋</summary>
-        public static String GetPLCDescriptionDesc(String Description, Languages Country)
+        public static string GetPLCDescriptionDesc(string Description, Languages Country)
         {
             if (Country == Languages.ZH_TW)
                 return NameValueCollection[Description];

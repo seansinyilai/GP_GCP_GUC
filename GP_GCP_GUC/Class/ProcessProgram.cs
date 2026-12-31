@@ -81,7 +81,7 @@ namespace GP_GCP_GUC
         }
         /// <summary> 輸出PP txt Or ini</summary>
         /// <param name="Path"> 輸出位置</param>
-        public void LayOutPP(String Path)
+        public void LayOutPP(string Path)
         {
             UpdateProcessProgram().EncodindIni(Path);
         }
@@ -228,7 +228,7 @@ namespace GP_GCP_GUC
                     {
                         string min = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Min;
                         string max = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(CCode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Max;
-                        //String comment = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(Ccode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Comment;
+                        //string comment = SECSTool.GEM.CCodeDocument.CCodeStructs.First(o => o.CCodeName.Equals(Ccode)).PParmStructs.First(o => o.PParamName.Equals(par.PParamName)).Comment;
                         par.SetValueMinMax(min, max);
                         //par.SetComment(comment)
                     }
@@ -359,7 +359,7 @@ namespace GP_GCP_GUC
         /// <returns></returns>
         public string GetTickFrequency()
         {
-            string Tmp = String.Empty;
+            string Tmp = string.Empty;
             if (PParamName.StartsWith("Power"))
                 Tmp = "1";
             else if (PParamName.StartsWith("Energe"))

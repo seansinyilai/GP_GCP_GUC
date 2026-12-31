@@ -30,14 +30,14 @@ namespace GP_GCP_GUC
     public class MachineData
     {
         /// <summary> 紀錄值</summary>
-        public String Data { get; set; }
+        public string Data { get; set; }
         /// <summary> 描述</summary>
-        public String Description { get; set; }
+        public string Description { get; set; }
 
         public MachineData()
         {
-            Description = String.Empty;
-            Data = String.Empty;
+            Description = string.Empty;
+            Data = string.Empty;
         }
     }
 }

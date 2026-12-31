@@ -9,19 +9,19 @@ namespace GP_GCP_GUC
     /// <summary> 配方資訊</summary>
     public class PPAttribute : Attribute
     {
-        public String CCode { get; set; }
-        public String DefaultValue { get; set; }
+        public string CCode { get; set; }
+        public string DefaultValue { get; set; }
 
-        public String Max { get; set; }
-        public String Min { get; set; }
+        public string Max { get; set; }
+        public string Min { get; set; }
 
-        public String TickFrequency { get; set; }
-        public PPAttribute(String cCode, String defaultValue)
+        public string TickFrequency { get; set; }
+        public PPAttribute(string cCode, string defaultValue)
         {
             CCode = cCode;
             DefaultValue = defaultValue;
-            Max = String.Empty;
-            Min = String.Empty;
+            Max = string.Empty;
+            Min = string.Empty;
             TickFrequency = "1";
         }
     }

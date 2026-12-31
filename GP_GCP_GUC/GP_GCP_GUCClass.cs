@@ -31,11 +31,11 @@ namespace GP_GCP_GUC
     /// GCP連結資料
     /// https://wunmao.pkgs.visualstudio.com/_packaging/WunmaoWork/nuget/v3/index.json
     /// </summary>
-    public class GCPGUCClass : INotifyPropertyChanged, IGPServiceCallback
+    public class GCPGUCClass : INotifyPropertyChanged
     {
         #region "主要Property區域"
         /// <summary> 主視窗名稱</summary>
-        public String MainWindowTitle
+        public string MainWindowTitle
         {
             get
             {
@@ -44,7 +44,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 目前時間</summary>
-        public String CurrentDateTime
+        public string CurrentDateTime
         {
             get
             {
@@ -339,7 +339,7 @@ namespace GP_GCP_GUC
         const int BarcodeLength = 6;//10個chrARK_6322_Q0A2E
 
         /// <summary> 上料Frame Barcode</summary>
-        public String LoadFrameBarcode
+        public string LoadFrameBarcode
         {
             get
             {
@@ -354,7 +354,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 下料Frame Barcode</summary>
-        public String UnLoadFrameBarcode
+        public string UnLoadFrameBarcode
         {
             get
             {
@@ -389,7 +389,8 @@ namespace GP_GCP_GUC
             //初始為首頁
             HostMessageViewModel = Application.Current.FindResource("HostMessageViewModel") as HostMessageViewModel;
             GPPLCGate = new GPPLCGate();
-            GPPLCGate.InitialInstanceContext(this);
+            GPPLCGate.SearchACT +=  SearchACT;
+            GPPLCGate.StatusBack += StatusBack;
 
             ///建立各PLC基本資料
             InitialIndependentPLC();
@@ -415,7 +416,7 @@ namespace GP_GCP_GUC
                     if (GCFPLC.PCLink)
                     {
                         PPManager PM = new PPManager();
-                        String ProcessProgramName = rm.RemoteCommandParameter.FirstOrDefault(t => t.CPNAME.ObjectData.ToString().ToUpper().Equals("PPID")).CPVAL.ObjectData.ToString();
+                        string ProcessProgramName = rm.RemoteCommandParameter.FirstOrDefault(t => t.CPNAME.ObjectData.ToString().ToUpper().Equals("PPID")).CPVAL.ObjectData.ToString();
                         PPBase<ProcessProgram> P = PM.DataCollection.First(p => p.ProcessProgramName.Equals(ProcessProgramName));
                         if (P != null)
                         {
@@ -758,7 +759,7 @@ namespace GP_GCP_GUC
                         Tmp.UnLoadReadIDAction += () =>
                         {
                             //新增片段
-                            String UnLoadFrameBarcodeTmp = UnLoadFrameBarcode;
+                            string UnLoadFrameBarcodeTmp = UnLoadFrameBarcode;
                             StringBuilder S = new StringBuilder();
                             S.Append($"- M8650 - UnLoadReadID - UnLoadFrameBarcode = {UnLoadFrameBarcodeTmp}");
                             S.Append(Environment.NewLine);
@@ -1294,8 +1295,8 @@ namespace GP_GCP_GUC
                             Debug.WriteLine("↑↑↑↑↑↑請檢查重複的描述資料↑↑↑↑↑↑");
                         }
                         //系統自我檢查
-                        //String[] INIDevice = { "D140", "M6500", "M6501", "M6502", "M6503", "M6504", "M6505", "M6506", "M6507", "M6510", "M6517" };
-                        //String[] INIValue = { "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0" };
+                        //string[] INIDevice = { "D140", "M6500", "M6501", "M6502", "M6503", "M6504", "M6505", "M6506", "M6507", "M6510", "M6517" };
+                        //string[] INIValue = { "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0" };
                         //GPServiceClient.SetDevice("1", INIDevice, INIValue);
                     });
                 }
@@ -1340,7 +1341,7 @@ namespace GP_GCP_GUC
                 //case SubSystem.ParameterSet:
                 //    await Task.Factory.StartNew(() =>
                 //    {
-                //        var StaffInfo = StaffLogIn.Show(String.Empty, true);
+                //        var StaffInfo = StaffLogIn.Show(string.Empty, true);
                 //        if (StaffInfo.Result.Item1 == true)
                 //        {
                 //            SystemValue = (SubSystem)e;
@@ -1378,7 +1379,7 @@ namespace GP_GCP_GUC
             SystemValue = SubSystem.Main;
             await Task.Factory.StartNew(() =>
             {
-                var StaffInfo = StaffLogIn.Show(String.Empty, true);
+                var StaffInfo = StaffLogIn.Show(string.Empty, true);
                 if (StaffInfo.Result.Item1 == true)
                 {
                     CurrentUser = new StaffInfo() { Op_Id = StaffInfo.Result.Item2, Priority = StaffInfo.Result.Item3 };
@@ -1423,8 +1424,8 @@ namespace GP_GCP_GUC
                 if (Result.Result.Item1 == true)
                 {
                     CurrentOPInputData = Result.Result.Item2;
-                    String Max = DBConnect.FindData<ProductRecord>("GCP_GUC", "ProductData", o => o.LotId.StartsWith(CurrentOPInputData.LotId)).Max(o => o.SubstrateId);
-                    if (Max == null || Max.Equals(String.Empty))
+                    string Max = DBConnect.FindData<ProductRecord>("GCP_GUC", "ProductData", o => o.LotId.StartsWith(CurrentOPInputData.LotId)).Max(o => o.SubstrateId);
+                    if (Max == null || Max.Equals(string.Empty))
                     {
                         CurrentProductedCount = 0;
                     }
@@ -1453,8 +1454,8 @@ namespace GP_GCP_GUC
             await Task.Factory.StartNew(() =>
             {
                 CurrentOPInputData = null;
-                String Max = DBConnect.FindData<ProductRecord>("GCP_GUC", "ProductData", o => o.LotId.StartsWith(DateTime.Now.ToString("yyyyMMdd"))).Max(o => o.SubstrateId);
-                if (Max == null || Max.Equals(String.Empty))
+                string Max = DBConnect.FindData<ProductRecord>("GCP_GUC", "ProductData", o => o.LotId.StartsWith(DateTime.Now.ToString("yyyyMMdd"))).Max(o => o.SubstrateId);
+                if (Max == null || Max.Equals(string.Empty))
                 {
                     CurrentProductedCount = 0;
                 }
@@ -1805,7 +1806,7 @@ namespace GP_GCP_GUC
         #endregion "LotManager"
         #region WCFcallback
         /// <summary> 關於資料蒐集的Ack</summary>
-        void IGPServiceCallback.SearchACT(string StationNo, MeasuringPoint Point, string Value)
+        void SearchACT(string StationNo, MeasuringPoint Point, string Value)
         {
             try
             {
@@ -1819,7 +1820,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 暫定PLC連線資訊</summary>
-        void IGPServiceCallback.StatusBack(string PLCInfo, bool val)
+        void StatusBack(string PLCInfo, bool val)
         {
             try
             {
@@ -1831,7 +1832,7 @@ namespace GP_GCP_GUC
                     {
                         try
                         {
-                            List<Tuple<MeasuringPoint, String>> Tmp = JsonConvert.DeserializeObject<List<Tuple<MeasuringPoint, String>>>(CompressString.GZipDecompressString(await GPPLCGate.GPServiceClient.Initial3_NewAsync(PLCInfo)));
+                            List<Tuple<MeasuringPoint, string>> Tmp = JsonConvert.DeserializeObject<List<Tuple<MeasuringPoint, string>>>(CompressString.GZipDecompressString(await GPPLCGate.GPServiceClient.Initial3_NewAsync(PLCInfo)));
                             Log.Logger.Debug("IGPServiceCallback.StatusBack5");
                             Tmp.ToList().ForEach(point =>
                             {

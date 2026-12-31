@@ -13,20 +13,20 @@ namespace GP_GCP_GUC
         public DateTime AlarmTime { get; set; }
 
         /// <summary> Alarm Id</summary>
-        public String Alid { get; set; }
+        public string Alid { get; set; }
 
         /// <summary> 警報</summary>
-        public String Description { get; set; }
+        public string Description { get; set; }
 
         /// <summary> 狀態Clear ,Set</summary>
         public Boolean Status { get; set; }
 
         /// <summary> 類型</summary>
-        public String AlarmType { get; set; }
+        public string AlarmType { get; set; }
 
         /// <summary> 顯示狀態字串Clear ,Set </summary>
         [MongoDB.Bson.Serialization.Attributes.BsonIgnore]
-        public String StatusView
+        public string StatusView
         {
             get
             {
@@ -40,7 +40,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> Alarm資料紀錄</summary>
-        public ServomechanismAlarm(String alid, Boolean status, string alarmType)
+        public ServomechanismAlarm(string alid, Boolean status, string alarmType)
         {
             AlarmTime = DateTime.Now;
             Alid = alid;

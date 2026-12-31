@@ -30,9 +30,9 @@ namespace GP_GCP_GUC
     public class TemperatureData
     {
         /// <summary> 溫度值</summary>
-        public String Data { get; set; }
+        public string Data { get; set; }
         /// <summary> 描述</summary>
-        public String Description { get; set; }
+        public string Description { get; set; }
 
         public TemperatureData()
         {

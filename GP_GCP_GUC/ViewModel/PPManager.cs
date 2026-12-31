@@ -64,7 +64,7 @@ namespace GP_GCP_GUC
             {
                 if (Result.Equals(true))
                 {
-                    //String Tmp = $"C:\\GP\\PP\\{DateTime.Now.ToString("yyyymmddHHmmssfff")}";
+                    //string Tmp = $"C:\\GP\\PP\\{DateTime.Now.ToString("yyyymmddHHmmssfff")}";
                     //Directory.Move("C:\\ITRIinit\\ProcessJob", Tmp);
                     //Directory.CreateDirectory("C:\\ITRIinit\\ProcessJob");
                     //DataCollection.ToList().ForEach(o =>
@@ -188,7 +188,7 @@ namespace GP_GCP_GUC
         }
         /// <summary> 刪除該PP名稱(僅適用於傳遞S7F19) </summary>
         /// <param name="P"></param>
-        public void DeletePP(String PPName)
+        public void DeletePP(string PPName)
         {
 
             try

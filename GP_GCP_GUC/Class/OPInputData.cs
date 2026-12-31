@@ -18,23 +18,23 @@ namespace GP_GCP_GUC
         /// <summary> OP輸入時間</summary>
         public DateTime InputTime { get; set; }
         /// <summary> 讀進的Barcode </summary>
-        private String _BarcodeReaded;
+        private string _BarcodeReaded;
         /// <summary> 工單批號</summary>
-        private String _JobId;
+        private string _JobId;
         /// <summary> 人員工號</summary>
-        private String _OPId;
+        private string _OPId;
         /// <summary> 料號</summary>
-        private String _PartId;
+        private string _PartId;
         /// <summary> 批號</summary>
-        private String _LotId;
+        private string _LotId;
         /// <summary> 數量</summary>
         private int _Amount;
         /// <summary> 已生產數量</summary>
         private int _ProducedAmount;
         /// <summary> 特殊紀錄</summary>
-        private String _Note;
+        private string _Note;
         /// <summary> 讀進的Barcode </summary>
-        public String BarcodeReaded
+        public string BarcodeReaded
         {
             get { return this._BarcodeReaded; }
             set
@@ -46,7 +46,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 工單批號</summary>
-        public String JobId
+        public string JobId
         {
             get { return this._JobId; }
             set
@@ -56,7 +56,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 人員工號</summary>
-        public String OPId
+        public string OPId
         {
             get { return this._OPId; }
             set
@@ -66,7 +66,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 料號</summary>
-        public String PartId
+        public string PartId
         {
             get { return this._PartId; }
             set
@@ -76,7 +76,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 批號</summary>
-        public String LotId
+        public string LotId
         {
             get { return this._LotId; }
             set
@@ -127,7 +127,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> 特殊紀錄</summary>
-        public String Note
+        public string Note
         {
             get { return this._Note; }
             set
@@ -143,7 +143,7 @@ namespace GP_GCP_GUC
             {
                 return true;
                 ////假如有填生產類別//JobId//OPId
-                //if (!ProductType.Equals(ProductType.None) && !JobId.Equals(String.Empty) && !OPId.Equals(String.Empty))
+                //if (!ProductType.Equals(ProductType.None) && !JobId.Equals(string.Empty) && !OPId.Equals(string.Empty))
                 //    return true;
                 //else
                 //    return false;
@@ -153,10 +153,10 @@ namespace GP_GCP_GUC
         /// <summary> 初始化OPInputData</summary>
         public OPInputData()
         {
-            BarcodeReaded = String.Empty;
-            JobId = String.Empty;
-            LotId = String.Empty;
-            PartId = String.Empty;
+            BarcodeReaded = string.Empty;
+            JobId = string.Empty;
+            LotId = string.Empty;
+            PartId = string.Empty;
             //TextChangedEvent = new RelayCommand(TextChangedEventConnect, param => true);
             TextChangedEvent = new RelayCommand(e =>
             {
@@ -168,18 +168,18 @@ namespace GP_GCP_GUC
             });
         }
         /// <summary> 確認資料正確性</summary>
-        public void CheckInput(String Value)
+        public void CheckInput(string Value)
         {
             if (Value.Length >= 16 && Value[4].Equals('-'))
             {
                 JobId = Value;
-                BarcodeReaded = String.Empty;
+                BarcodeReaded = string.Empty;
                 /*ProductType = ProductType.None;/*///每次條秒掃描時默認都不選
             }
             if (Value.Length == 10 && Value.StartsWith("Z") && Value.EndsWith("$"))
             {
                 OPId = Value.Substring(1,8);
-                BarcodeReaded = String.Empty;
+                BarcodeReaded = string.Empty;
                 /*ProductType = ProductType.None;*///每次條秒掃描時默認都不選
             }
             NotifyPropertyChanged(nameof(EnterComplete));
@@ -194,7 +194,7 @@ namespace GP_GCP_GUC
         /// <summary> 取得相關資料並回饋PLC</summary>
         private void TextChangedEventConnect(Object Msg)
         {
-            CheckInput((String)Msg);
+            CheckInput((string)Msg);
         }
 
 

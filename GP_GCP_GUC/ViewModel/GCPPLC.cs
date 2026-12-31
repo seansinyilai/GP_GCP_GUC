@@ -88,7 +88,7 @@ namespace GP_GCP_GUC
             get;
         }
         ///// <summary> 確認Machine狀態</summary>
-        //public String MachineStatus
+        //public string MachineStatus
         //{
         //    get
         //    {
@@ -272,7 +272,7 @@ namespace GP_GCP_GUC
         }
         private void InitAlarmSetting()
         {
-            List<String> AlarmArray = new List<string>();
+            List<string> AlarmArray = new List<string>();
             foreach (AlarmPoint recordPoint in Enum.GetValues(typeof(AlarmPoint)))
             {
                 FieldInfo fi = recordPoint.GetType().GetField(recordPoint.ToString());
@@ -453,7 +453,7 @@ namespace GP_GCP_GUC
                 };
                 Tmp.ValChanged += o =>
                  {
-                     if ((Tmp.LoggedActionPoint ?? String.Empty).Equals("TRUE"))
+                     if ((Tmp.LoggedActionPoint ?? string.Empty).Equals("TRUE"))
                      {
                          MachineRecordRecord = true;
                      }
@@ -513,7 +513,7 @@ namespace GP_GCP_GUC
                 //{
                 //    PPDefine.Add("RecipeName" + i);
                 //}
-                //if (P.ProcessProgramName == null) { P.ProcessProgramName = String.Empty; }
+                //if (P.ProcessProgramName == null) { P.ProcessProgramName = string.Empty; }
                 //foreach (short s in P.ProcessProgramName.PadRight(20, ' ').Substring(0, 20).HTNOASCIItoShorts())
                 //{
                 //    Value.Add(s.ToString());
@@ -571,8 +571,8 @@ namespace GP_GCP_GUC
                             );
                     }
                     );
-                List<String> L = new List<String>();
-                List<String> L2 = new List<String>();
+                List<string> L = new List<string>();
+                List<string> L2 = new List<string>();
                 //刷新使用次數資料
 
                 foreach (short s in P.ProcessProgramName.PadRight(20, ' ').Substring(0, 20).ASCIItoShorts())
@@ -653,7 +653,7 @@ namespace GP_GCP_GUC
             {
                 try
                 {
-                    if (Point.Description != null && Point.Description != String.Empty)
+                    if (Point.Description != null && Point.Description != string.Empty)
                     {
                         GPPLCValueInfo Tmp = GPPLCInfoList.First(o => o.Description == Point.Description);
                         Tmp.Val = Value;

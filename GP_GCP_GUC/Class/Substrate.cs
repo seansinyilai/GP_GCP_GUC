@@ -18,17 +18,17 @@ namespace GP_GCP_GUC
         /// <summary> 生產結束時間</summary>
         public DateTime EndTimeSpan { get; set; }
         /// <summary> 二維瑪</summary>
-        private String _Barcode;
+        private string _Barcode;
         /// <summary> FrameId</summary>
-        private String _FrameId;
+        private string _FrameId;
         /// <summary> 工單批號</summary>
-        private String _JobId;
+        private string _JobId;
         /// <summary> 料號</summary>
-        private String _PartId;
+        private string _PartId;
         /// <summary> 批號</summary>
-        private String _LotId;
+        private string _LotId;
         /// <summary> 二維瑪</summary>
-        public String Barcode
+        public string Barcode
         {
             get { return this._Barcode; }
             set
@@ -38,7 +38,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 框Id</summary>
-        public String FrameId
+        public string FrameId
         {
             get { return this._FrameId; }
             set
@@ -48,7 +48,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 工單批號</summary>
-        public String JobId
+        public string JobId
         {
             get { return this._JobId; }
             set
@@ -58,7 +58,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 料號</summary>
-        public String PartId
+        public string PartId
         {
             get { return this._PartId; }
             set
@@ -68,7 +68,7 @@ namespace GP_GCP_GUC
             }
         }
         /// <summary> 批號</summary>
-        public String LotId
+        public string LotId
         {
             get { return this._LotId; }
             set
@@ -83,7 +83,7 @@ namespace GP_GCP_GUC
             TimeSpan = DateTime.Now;
         }
         /// <summary> 生產資料紀錄</summary>
-        public Substrate(String barcode)
+        public Substrate(string barcode)
         {
             TimeSpan = DateTime.Now;
             Barcode = barcode;

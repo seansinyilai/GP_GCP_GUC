@@ -43,7 +43,7 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> 確認Machine狀態</summary>
-        public String MachineStatus
+        public string MachineStatus
         {
             get
             {
@@ -205,7 +205,7 @@ namespace GP_GCP_GUC
         }
         private void InitAlarmSetting(Type TEnum)
         {
-            List<String> AlarmArray = new List<string>();
+            List<string> AlarmArray = new List<string>();
             foreach (GUCFAlarmPoint recordPoint in Enum.GetValues(typeof(GUCFAlarmPoint)))
             {
                 FieldInfo fi = recordPoint.GetType().GetField(recordPoint.ToString());
@@ -445,7 +445,7 @@ namespace GP_GCP_GUC
                 //{
                 //    PPDefine.Add("RecipeName" + i);
                 //}
-                //if (P.ProcessProgramName == null) { P.ProcessProgramName = String.Empty; }
+                //if (P.ProcessProgramName == null) { P.ProcessProgramName = string.Empty; }
                 //foreach (short s in P.ProcessProgramName.PadRight(20, ' ').Substring(0, 20).HTNOASCIItoShorts())
                 //{
                 //    Value.Add(s.ToString());

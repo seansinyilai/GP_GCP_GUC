@@ -166,9 +166,9 @@ namespace GP_GCP_GUC
         }
 
         /// <summary> Alid</summary>
-        private String _Alid;
+        private string _Alid;
         /// <summary> Alid</summary>
-        public String Alid
+        public string Alid
         {
             get
             {
@@ -189,12 +189,12 @@ namespace GP_GCP_GUC
             Standby = true;
             StartDate = DateTime.Now.Date.AddDays(-6);
             EndDate = DateTime.Now.Date;
-            _Alid = String.Empty;
+            _Alid = string.Empty;
             ReFresh();
             ButtonDefault = new RelayCommand(o => {
                 StartDate = DateTime.Now.Date.AddDays(-6);
                 EndDate = DateTime.Now.Date;
-                Alid = String.Empty;
+                Alid = string.Empty;
                 NotifyPropertyChanged(nameof(StartDate));
                 NotifyPropertyChanged(nameof(EndDate));
                 NotifyPropertyChanged(nameof(Alid));
@@ -253,7 +253,7 @@ namespace GP_GCP_GUC
             Standby = false;
             _AlarmRecordCollection = null;
             expr = n => n.AlarmTime >= StartDate.Date && n.AlarmTime < EndDate.Date.AddDays(1)
-            && (n.Alid.Equals(Alid) || Alid == null || Alid.Equals(String.Empty) || Alid.Equals(""));
+            && (n.Alid.Equals(Alid) || Alid == null || Alid.Equals(string.Empty) || Alid.Equals(""));
             //expr = n => true;
             Task.Factory.StartNew(() =>
             {
@@ -281,10 +281,10 @@ namespace GP_GCP_GUC
             Standby = false;
             Task.Factory.StartNew(() =>
             {
-                String FileName = "Alarm";
+                string FileName = "Alarm";
                 if (FileName == "")
                     FileName = DateTime.Now.ToString("yyyyMMdd");
-                String strFilePath = $@"C:\LayoutCSV"; //\{PLCType.ToString()}
+                string strFilePath = $@"C:\LayoutCSV"; //\{PLCType.ToString()}
                 if (!Directory.Exists(strFilePath))
                 {
                     Directory.CreateDirectory(strFilePath);
