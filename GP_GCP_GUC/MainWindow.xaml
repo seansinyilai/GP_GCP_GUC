@@ -317,7 +317,6 @@
                     <RowDefinition />
                     <RowDefinition />
                     <RowDefinition />
-                    <RowDefinition />
                 </Grid.RowDefinitions>
                 <RadioButton
                     Grid.Row="0"
@@ -375,7 +374,8 @@
                 <RadioButton
                     Grid.Row="4"
                     Margin="1"
-                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.UnitMonitor}, Mode=OneWay}">
+                    IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.UnitMonitor}, Mode=OneWay}"
+                    Visibility="Hidden">
                     <Viewbox Margin="2" StretchDirection="DownOnly">
                         <TextBlock Text="{Binding CurrentGCPGUCMonitorTextDictionaryWithLanguage[UnitMonitor], Source={StaticResource LanguagesControl}, Mode=OneWay}" />
                     </Viewbox>
@@ -386,7 +386,7 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <!--  登入／登出：兩個都保持可按，換人時不必先登出  -->
-                <Grid Grid.Row="5">
+                <Grid Grid.Row="4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
@@ -413,7 +413,7 @@
                     </Button>
                 </Grid>
                 <RadioButton
-                    Grid.Row="6"
+                    Grid.Row="5"
                     Margin="1"
                     IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.ParameterSet}, Mode=OneWay}"
                     IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Manager}}">
@@ -427,7 +427,7 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <RadioButton
-                    Grid.Row="7"
+                    Grid.Row="6"
                     Margin="1"
                     IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.GEMConfig}, Mode=OneWay}"
                     IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Administrator}}">
@@ -441,7 +441,7 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <RadioButton
-                    Grid.Row="8"
+                    Grid.Row="7"
                     Margin="1"
                     IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.PPManager}, Mode=OneWay}"
                     IsEnabled="{Binding CurrentUser.Priority, Converter={StaticResource PriorityConvert}, ConverterParameter={x:Static GPCore:SysPriority.Manager}}">
@@ -455,7 +455,7 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <RadioButton
-                    Grid.Row="9"
+                    Grid.Row="8"
                     Margin="1"
                     IsChecked="{Binding SystemValue, Converter={StaticResource SubSystemConvert}, ConverterParameter={x:Static local:SubSystem.StaffManager}, Mode=OneWay}">
                     <Viewbox Margin="2" StretchDirection="DownOnly">
@@ -468,7 +468,7 @@
                     </i:Interaction.Triggers>
                 </RadioButton>
                 <!--  語言：選取的那個亮起  -->
-                <Grid Grid.Row="10">
+                <Grid Grid.Row="9">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
