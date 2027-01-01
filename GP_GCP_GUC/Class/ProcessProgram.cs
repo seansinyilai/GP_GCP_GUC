@@ -37,7 +37,7 @@ namespace GP_GCP_GUC
         {
             get
             {
-                return _ProcessProgramItems.Find(o => o.CCode.Equals("ConveyorSpeed"));
+                return _ProcessProgramItems.Find(o => o.CCode.Equals("GUCF_ConveyorSpeed"));
             }
         }
         //public IEnumerable<ProcessProgramItem> UVControlItems
@@ -189,17 +189,17 @@ namespace GP_GCP_GUC
                 }
                 );
         }
-        /// <summary>
-        /// 確認Recipe內容正確
-        /// </summary>
-        /// <returns></returns>
-        public bool CheckRecipeCCAmount(int amount)
+        /// <summary> 確認配方包含 DefineProcessProgram.txt 定義的所有參數。定義檔沒有內容時視為不正確</summary>
+        public bool CheckRecipeComplete()
         {
-            //if (ProcessProgramItems.Count.Equals(12))
-            if (ProcessProgramItems.Count.Equals(amount))
-                return true;
-            else
-                return false;
+            var define = SECSTool.GEM.CCodeDocument.CCodeStructs;
+            return define.Count > 0 && define.All(
+                cCode =>
+                {
+                    ProcessProgramItem item = ProcessProgramItems.Find(o => o.CCode.Equals(cCode.CCodeName));
+                    return item != null && cCode.PParmStructs.All(pparm => item.ProcessProgramItemParameters.Exists(o => o.PParamName.Equals(pparm.PParamName)));
+                }
+                );
         }
         #region PropertyChangedEventHandler
         public event PropertyChangedEventHandler PropertyChanged;

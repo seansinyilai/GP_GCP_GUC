@@ -20,14 +20,11 @@ namespace GP_GCP_GUC.InstallClass
         private const string Section = "IfToInstall";
         private const string Key = "YesOrNo";
 
-        /// <summary>
-        /// 匯入時一併更新的定義檔。
-        /// 不含 DefineProcessProgram.txt：repo 的範本與程式不相容（HANDOFF 2.4），覆蓋後 Host 無法下載配方
-        /// </summary>
+        /// <summary> 匯入時一併更新的定義檔</summary>
         private static readonly string[] DefinitionFiles =
         {
             "EqpSV.csv", "EqpDV.csv", "EqpEC.csv", "EqpEvent.csv", "EqpAlarm.csv",
-            "DefineReport.txt", "EventReportLink.txt", "EventDisable.txt"
+            "DefineReport.txt", "EventReportLink.txt", "EventDisable.txt", "DefineProcessProgram.txt"
         };
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

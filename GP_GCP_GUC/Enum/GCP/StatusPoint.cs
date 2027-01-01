@@ -29,68 +29,68 @@ namespace GP_GCP_GUC
         [PointInfo(Device.M, "LotManagementEnabled")]
         M5010,
         /// <summary> 搬移啟動</summary>
-        [PointInfo(Device.M, "Oven_MoveStart")]
-        M9001,
+        //[PointInfo(Device.M, "Oven_MoveStart")]
+        //M9001,
         /// <summary> 搬移停止</summary>
-        [PointInfo(Device.M, "Oven_MoveStop")]
-        M9002,
+        //[PointInfo(Device.M, "Oven_MoveStop")]
+        //M9002,
         /// <summary> 加熱系統啟動完成</summary>
-        [PointInfo(Device.M, "Oven_HeaterStarted")]
-        M9003,
+        //[PointInfo(Device.M, "Oven_HeaterStarted")]
+        //M9003,
         /// <summary> 加熱系統停止完成</summary>
-        [PointInfo(Device.M, "Oven_HeaterStopped")]
-        M9004,
+        //[PointInfo(Device.M, "Oven_HeaterStopped")]
+        //M9004,
         /// <summary> 前機連線運轉／中斷</summary>
-        [PointInfo(Device.M, "Oven_Upstream")]
-        M9005,
+        //[PointInfo(Device.M, "Oven_Upstream")]
+        //M9005,
         /// <summary> 後機連線運轉／中斷</summary>
-        [PointInfo(Device.M, "Oven_Downstream")]
-        M9006,
+        //[PointInfo(Device.M, "Oven_Downstream")]
+        //M9006,
         /// <summary> 本地／遠端模式</summary>
-        [PointInfo(Device.M, "Oven_RemoteMode")]
-        M9009,
+        //[PointInfo(Device.M, "Oven_RemoteMode")]
+        //M9009,
         /// <summary> 本地／遠端配方</summary>
-        [PointInfo(Device.M, "Oven_RemoteRecipe")]
-        M9010,
+        //[PointInfo(Device.M, "Oven_RemoteRecipe")]
+        //M9010,
         /// <summary> 設備心跳</summary>
-        [PointInfo(Device.M, "Oven_Alive")]
-        M9011,
+        //[PointInfo(Device.M, "Oven_Alive")]
+        //M9011,
         /// <summary> 準備接收面板</summary>
-        [PointInfo(Device.M, "Oven_ReadyReceive")]
-        M9020,
+        //[PointInfo(Device.M, "Oven_ReadyReceive")]
+        //M9020,
         /// <summary> 準備發送面板</summary>
-        [PointInfo(Device.M, "Oven_ReadySend")]
-        M9021,
+        //[PointInfo(Device.M, "Oven_ReadySend")]
+        //M9021,
         /// <summary> 年保養通知</summary>
-        [PointInfo(Device.M, "Oven_YearMaintain")]
-        M9022,
+        //[PointInfo(Device.M, "Oven_YearMaintain")]
+        //M9022,
         /// <summary> 季保養通知</summary>
-        [PointInfo(Device.M, "Oven_SeasonMaintain")]
-        M9023,
+        //[PointInfo(Device.M, "Oven_SeasonMaintain")]
+        //M9023,
         /// <summary> 月保養通知</summary>
-        [PointInfo(Device.M, "Oven_MonthMaintain")]
-        M9024,
+        //[PointInfo(Device.M, "Oven_MonthMaintain")]
+        //M9024,
         /// <summary> 主傳動步進訊號</summary>
-        [PointInfo(Device.M, "Oven_Step")]
-        M9030,
+        //[PointInfo(Device.M, "Oven_Step")]
+        //M9030,
         /// <summary> 進料伺服取板訊號</summary>
-        [PointInfo(Device.M, "Oven_LoadServoPick")]
-        M9031,
+        //[PointInfo(Device.M, "Oven_LoadServoPick")]
+        //M9031,
         /// <summary> 進料夾爪夾板訊號</summary>
-        [PointInfo(Device.M, "Oven_LoadClipPick")]
-        M9032,
+        //[PointInfo(Device.M, "Oven_LoadClipPick")]
+        //M9032,
         /// <summary> 進料伺服放板訊號</summary>
-        [PointInfo(Device.M, "Oven_LoadServoPut")]
-        M9033,
+        //[PointInfo(Device.M, "Oven_LoadServoPut")]
+        //M9033,
         /// <summary> 出料旋臂夾板訊號</summary>
-        [PointInfo(Device.M, "Oven_UnloadArmPick")]
-        M9034,
+        //[PointInfo(Device.M, "Oven_UnloadArmPick")]
+        //M9034,
         /// <summary> 出料夾爪放板訊號</summary>
-        [PointInfo(Device.M, "Oven_UnloadClipPut")]
-        M9035,
+        //[PointInfo(Device.M, "Oven_UnloadClipPut")]
+        //M9035,
         /// <summary> 出料旋臂放板訊號</summary>
-        [PointInfo(Device.M, "Oven_UnloadArmPut")]
-        M9036,
+        //[PointInfo(Device.M, "Oven_UnloadArmPut")]
+        //M9036,
         /// <summary> 運行模式：0 手動、1 自動</summary>
         [PointInfo(Device.D, "Oven_Mode")]
         D9030,

@@ -41,10 +41,11 @@ namespace GP_GCP_GUC
                 //CheckPopUp.Show("Recipe Name Error. Length should be <= 20", TimeSpan.FromSeconds(3));
                 //return false;
             }
-            if (!DataCollection[SelectIndex].ProcessProgram.CheckRecipeCCAmount(12))
+            //刪除時不檢查內容，舊格式的配方才能刪除
+            if (!DataCollection[SelectIndex].ProcessProgramState.Equals(ProcessProgramState.Delting) && !DataCollection[SelectIndex].ProcessProgram.CheckRecipeComplete())
             {
-                //CheckPopUp.Show("Recipe Data CC Amount Error", TimeSpan.FromSeconds(3));
-                //return false;
+                CheckPopUp.Show("Recipe Data CC Amount Error", TimeSpan.FromSeconds(3));
+                return false;
             }
             var reg1 = new System.Text.RegularExpressions.Regex(@"^[A-Za-z0-9_]+$");
             if (!reg1.IsMatch(DataCollection[SelectIndex].ProcessProgramName))
@@ -121,7 +122,7 @@ namespace GP_GCP_GUC
         {
             var current = DataCollection.FirstOrDefault(o => o.ProcessProgramName.Equals(P.ProcessProgramName));
             bool editing = current != null && (current.ProcessProgramState.Equals(ProcessProgramState.Editing) || current.ProcessProgramState.Equals(ProcessProgramState.New));
-            if (editing || !P.ProcessProgram.CheckRecipeCCAmount(12))
+            if (editing || !P.ProcessProgram.CheckRecipeComplete())
             {
                 RestoreFile(P.ProcessProgramName, current);
                 return false;

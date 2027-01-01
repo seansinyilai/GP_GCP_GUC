@@ -1,18 +1,71 @@
 // Define Formated Process Program
 // CCODE: [command code name], command Code(CCODE), process parameter number , Comment
 //  PParmName, Type, Min.Value, Max.Value, Comment
+// One CCODE per parameter. CCODE name and PParmName = PLC point description (GCP: oven, GUCF: UV). CCODE numbers must be unique.
+// Every parameter line needs 5 fields and comments must not contain commas, otherwise the rest of the file is ignored.
 
-CCODE: [TempController], 101, 13 , Comment 1
- GCP1_TempController1_SV, FT_4,      20,        999,
- GCP1_TempController2_SV, FT_4,      20,        999,
- GCP1_TempController3_SV, FT_4,      20,        999,
- StepTimeSet, FT_4,      1,        60,
- UVController1_PowerOn, FT_4,      0,        1,
- UVController1_UVPower, FT_4,      20,        100,
- UVController2_PowerOn, FT_4,      0,        1,
- UVController2_UVPower, FT_4,      20,        100,
- UVController3_PowerOn, FT_4,      0,        1,
- UVController3_UVPower, FT_4,      20,        100,
- UVController4_PowerOn, FT_4,      0,        1,
- UVController4_UVPower, FT_4,      20,        100,
- UVSpeed, FT_4,      1,        5,
+CCODE: [GCP_TempController1_SV], 101, 1, Oven zone 1 temperature setting degC
+ GCP_TempController1_SV, FT_4, 20, 999, Oven zone 1 temperature setting degC
+
+CCODE: [GCP_TempController2_SV], 102, 1, Oven zone 2 temperature setting degC
+ GCP_TempController2_SV, FT_4, 20, 999, Oven zone 2 temperature setting degC
+
+CCODE: [GCP_TempController3_SV], 103, 1, Oven zone 3 temperature setting degC
+ GCP_TempController3_SV, FT_4, 20, 999, Oven zone 3 temperature setting degC
+
+CCODE: [GCP_TempController4_SV], 104, 1, Oven zone 4 temperature setting degC
+ GCP_TempController4_SV, FT_4, 20, 999, Oven zone 4 temperature setting degC
+
+CCODE: [GCP_TempController5_SV], 105, 1, Oven zone 5 temperature setting degC
+ GCP_TempController5_SV, FT_4, 20, 999, Oven zone 5 temperature setting degC
+
+CCODE: [GCP_TempController6_SV], 106, 1, Oven zone 6 temperature setting degC
+ GCP_TempController6_SV, FT_4, 20, 999, Oven zone 6 temperature setting degC
+
+CCODE: [GCP_TempController7_SV], 107, 1, Oven zone 7 temperature setting degC
+ GCP_TempController7_SV, FT_4, 20, 999, Oven zone 7 temperature setting degC
+
+CCODE: [GCP_TempController8_SV], 108, 1, Oven zone 8 temperature setting degC
+ GCP_TempController8_SV, FT_4, 20, 999, Oven zone 8 temperature setting degC
+
+CCODE: [GCP_TempController9_SV], 109, 1, Oven zone 9 temperature setting degC
+ GCP_TempController9_SV, FT_4, 20, 999, Oven zone 9 temperature setting degC
+
+CCODE: [GCP_TempController10_SV], 110, 1, Oven zone 10 temperature setting degC
+ GCP_TempController10_SV, FT_4, 20, 999, Oven zone 10 temperature setting degC
+
+CCODE: [GCP_TempController11_SV], 111, 1, Oven zone 11 temperature setting degC
+ GCP_TempController11_SV, FT_4, 20, 999, Oven zone 11 temperature setting degC
+
+CCODE: [GCP_TempController12_SV], 112, 1, Oven zone 12 temperature setting degC
+ GCP_TempController12_SV, FT_4, 20, 999, Oven zone 12 temperature setting degC
+
+CCODE: [GUCF_UVController1_PowerOn], 113, 1, UV lamp 1 use 0:OFF 1:ON
+ GUCF_UVController1_PowerOn, INT_2, 0, 1, UV lamp 1 use 0:OFF 1:ON
+
+CCODE: [GUCF_UVController2_PowerOn], 114, 1, UV lamp 2 use 0:OFF 1:ON
+ GUCF_UVController2_PowerOn, INT_2, 0, 1, UV lamp 2 use 0:OFF 1:ON
+
+CCODE: [GUCF_UVController3_PowerOn], 115, 1, UV lamp 3 use 0:OFF 1:ON
+ GUCF_UVController3_PowerOn, INT_2, 0, 1, UV lamp 3 use 0:OFF 1:ON
+
+CCODE: [GUCF_UVController4_PowerOn], 116, 1, UV lamp 4 use 0:OFF 1:ON
+ GUCF_UVController4_PowerOn, INT_2, 0, 1, UV lamp 4 use 0:OFF 1:ON
+
+CCODE: [GUCF_UVController1_UVPower], 117, 1, UV lamp 1 power setting percent
+ GUCF_UVController1_UVPower, INT_2, 20, 100, UV lamp 1 power setting percent
+
+CCODE: [GUCF_UVController2_UVPower], 118, 1, UV lamp 2 power setting percent
+ GUCF_UVController2_UVPower, INT_2, 20, 100, UV lamp 2 power setting percent
+
+CCODE: [GUCF_UVController3_UVPower], 119, 1, UV lamp 3 power setting percent
+ GUCF_UVController3_UVPower, INT_2, 20, 100, UV lamp 3 power setting percent
+
+CCODE: [GUCF_UVController4_UVPower], 120, 1, UV lamp 4 power setting percent
+ GUCF_UVController4_UVPower, INT_2, 20, 100, UV lamp 4 power setting percent
+
+CCODE: [GCP_StepTime], 121, 1, Oven step time sec
+ GCP_StepTime, FT_4, 1, 60, Oven step time sec
+
+CCODE: [GUCF_ConveyorSpeed], 122, 1, UV conveyor speed m/min
+ GUCF_ConveyorSpeed, FT_4, 1, 5, UV conveyor speed m/min

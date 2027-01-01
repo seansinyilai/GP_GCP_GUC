@@ -68,7 +68,7 @@ flowchart LR
 
 | 選擇 | 結果 |
 |---|---|
-| 是 | 以程式目錄的 `Document\GCP.bson`、`GUCF.bson` 取代 MongoDB `GPSECS.MutiEqpBase` 的 GCP、GUCF 兩站,原資料備份在 `MutiEqpBase_backup`(只留一份);並覆蓋 `C:\ITRIinit\EqpInitData` 的 8 個定義檔,內容不同的舊檔備份成 `.bak-日期時間`。其他站別與 `DefineProcessProgram.txt` 不變。沒有 `Main` 站時,以 `Document\Main.bson` 補上空白的一站 |
+| 是 | 以程式目錄的 `Document\GCP.bson`、`GUCF.bson` 取代 MongoDB `GPSECS.MutiEqpBase` 的 GCP、GUCF 兩站,原資料備份在 `MutiEqpBase_backup`(只留一份);並覆蓋 `C:\ITRIinit\EqpInitData` 的 9 個定義檔(含配方定義 `DefineProcessProgram.txt`),內容不同的舊檔備份成 `.bak-日期時間`。其他站別不變。沒有 `Main` 站時,以 `Document\Main.bson` 補上空白的一站 |
 | 否,或直接關閉視窗 | 保留現有資料 |
 
 完成後 `YesOrNo` 會改為 `0`,之後不再詢問;匯入失敗後關閉視窗則維持 `1`,下次啟動再問。要重新匯入時,把它改回 `1` 再開程式。升級安裝不一定會改回 `1`,請自行確認。
