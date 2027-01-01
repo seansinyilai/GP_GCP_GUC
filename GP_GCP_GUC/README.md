@@ -81,6 +81,8 @@ flowchart LR
 
 ## 操作畫面
 
+操作手冊放在 `Document/Manuals`，有繁體中文、英文、韓文三種，各有 Word 與 PDF 檔。
+
 | 頁面 | 功能 | 按鈕所需權限 |
 |---|---|---|
 | 主頁 | 今日事件、SECS 通訊控制、產線摘要、投產列表、產線總覽(UV 燈設定與實際點燈狀態、烤箱狀態、模式、件數、產能、用電與 12 段溫度;點選烤箱圖卡會開啟設備監控)、選配方、開始/停止、UV 燈點燈/熄燈(UV ON/UV OFF)、新增/移除批號、Host 訊息(終端訊息與操作員呼叫) | 無限制 |
@@ -211,5 +213,6 @@ Enum/                PLC 點位、站別、溫控與 UV 清單
 ViewModel/           各頁邏輯;GCPPLC.cs(烤箱)、GUCJPLC.cs(UV 機)
 View/ MyUserControl/ WPF 畫面與彈出視窗
 Document/            SECS/GEM 初始設定與 MongoDB 匯入檔
+  Manuals/           操作手冊（中、英、韓）
 InstallClass/        啟動時準備 C:\ITRIinit 與匯入 GEM 資料
 ```
